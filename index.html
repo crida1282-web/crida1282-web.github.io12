@@ -12,7 +12,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Hub 50x</h1>
-        <p>50 classifiche GOAT (cibi inclusi) · 50 video · 50 quiz · 50 ricette · 10 giochi · Doom 3D</p>
+        <p>50×10 GOAT · 50 video · 50 quiz · 50 ricette · 10 giochi · Doom 3D</p>
       </div>
       <div class="hud-pills">
         <span id="walletBadge" class="pill gold">Crediti: 500 · Gemme: 0</span>
@@ -23,13 +23,13 @@
 
     <nav class="tabs" id="tabs" aria-label="Sezioni">
       <button class="tab active" data-tab="search" type="button">Ricerca &amp; AI</button>
-      <button class="tab" data-tab="rankings" type="button">Classifiche (50x10)</button>
+      <button class="tab" data-tab="rankings" type="button">Classifiche</button>
       <button class="tab" data-tab="videos" type="button">Video (50)</button>
       <button class="tab" data-tab="doom" type="button">Doom 3D</button>
       <button class="tab" data-tab="games" type="button">Giochi (10)</button>
       <button class="tab" data-tab="quiz" type="button">Quiz (50)</button>
       <button class="tab" data-tab="recipes" type="button">Ricette (50)</button>
-      <button class="tab" data-tab="shop" type="button">Shop &amp; Worker</button>
+      <button class="tab" data-tab="shop" type="button">Shop</button>
     </nav>
 
     <section class="searchbar card">
@@ -65,7 +65,7 @@
           <input id="rankSearch" type="search" placeholder="Filtra tra i 10 GOAT..." />
           <span id="rankMeta" class="muted"></span>
         </div>
-        <div id="rankGrid" class="grid"></div>
+        <div id="rankGrid" class="grid dense"></div>
       </section>
 
       <section id="tab-videos" class="panel">
@@ -89,12 +89,11 @@
           <div class="toolbar">
             <button id="doomBtn" class="btn" type="button">Avvia Doom 3D</button>
             <button id="doomReload" class="btn ghost" type="button">Ricarica (R)</button>
-            <button id="doomMed" class="btn ok" type="button">Medkit (40 cr)</button>
-            <button id="doomArm" class="btn gold" type="button">Armatura (60 cr)</button>
+            <button id="doomMed" class="btn ok" type="button">Medkit (40)</button>
+            <button id="doomArm" class="btn gold" type="button">Armatura (60)</button>
             <select id="doomLv"></select>
             <span id="doomHud" class="pill">Pronto</span>
           </div>
-          <div id="weaponGrid" class="grid compact"></div>
           <div class="stage-wrap">
             <canvas id="doomCanvas" width="960" height="480"></canvas>
           </div>
@@ -105,24 +104,35 @@
             <button class="btn ghost" id="dRight" type="button">↻ DX</button>
             <button class="btn danger" id="dFire" type="button">🔥 SPARA</button>
           </div>
+          <details class="armory">
+            <summary>Arsenale &amp; Potenziamenti</summary>
+            <div id="weaponGrid" class="grid compact" style="margin-top:8px"></div>
+          </details>
         </div>
       </section>
 
       <section id="tab-games" class="panel">
-        <div class="card">
-          <div class="card-head">
-            <strong>Arcade (1 solo loop attivo)</strong>
-            <button id="stopGameBtn" class="btn ghost" type="button">Ferma gioco</button>
-          </div>
-          <div id="perkGrid" class="grid compact"></div>
-          <div id="gameGrid" class="grid compact"></div>
-        </div>
         <div id="arcadeStage" class="card" style="display:none">
           <div class="card-head">
             <strong id="arcadeTitle">Gioco</strong>
-            <span id="arcadeHud" class="pill ok">0</span>
+            <div class="actions">
+              <span id="arcadeHud" class="pill ok">0</span>
+              <button id="stopGameBtn" class="btn ghost" type="button">← Giochi</button>
+            </div>
           </div>
           <div id="arcadeBody"></div>
+        </div>
+
+        <div id="arcadeLobby" class="card">
+          <div class="card-head">
+            <strong>Arcade — 10 giochi (1 loop attivo)</strong>
+            <span class="pill">Record salvati</span>
+          </div>
+          <div id="gameGrid" class="grid compact"></div>
+          <details class="armory">
+            <summary>Perk permanenti</summary>
+            <div id="perkGrid" class="grid compact" style="margin-top:8px"></div>
+          </details>
         </div>
       </section>
 
