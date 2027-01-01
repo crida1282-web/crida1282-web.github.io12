@@ -12,6 +12,13 @@ let customYt = store.get("hub50x_yt_v1", {});
 const activeEmbeds = new Set();
 let audioOn = true, actx = null, tab = "search", qScore = 0, qStreak = 0;
 
+function clipText(txt, max) {
+  if (!txt || txt.length <= max) return txt || "";
+  const cut = txt.slice(0, max);
+  const sp = cut.lastIndexOf(" ");
+  return (sp > 40 ? cut.slice(0, sp) : cut) + "…";
+}
+
 function beep(f, d = 0.05, t = "sine") {
   if (!audioOn) return;
   try {
@@ -63,31 +70,52 @@ document.querySelectorAll(".tab").forEach((el) => {
     tab = el.dataset.tab;
     document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === el));
     document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + tab));
+    if (tab !== "games" && arcade.activeGame()) arcade.stop();
     doom.sync(); arcade.sync(); updateLoopBadge();
   };
 });
 document.addEventListener("visibilitychange", () => { doom.sync(); arcade.sync(); updateLoopBadge(); });
 
-async function jget(u) { try { const r = await fetch(u); return await r.json(); } catch { return null; } }
+async function jget(u) { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch { return null; } }
 async function doSearch() {
   const q = document.getElementById("q").value.trim() || "Diego Armando Maradona";
-  document.getElementById("gLink").href = "https://www.google.com/search?q=" + encodeURIComponent(q);
-  document.getElementById("ytLink").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
-  const [w, d, b] = await Promise.all([
-    jget("https://it.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(q)),
-    jget("https://api.duckduckgo.com/?q=" + encodeURIComponent(q) + "&format=json&no_html=1"),
-    jget("https://openlibrary.org/search.json?q=" + encodeURIComponent(q) + "&limit=2")
+  const enc = encodeURIComponent(q);
+  const gUrl = "https://www.google.com/search?q=" + enc;
+  const ytUrl = "https://www.youtube.com/results?search_query=" + enc;
+  document.getElementById("gLink").href = gUrl;
+  document.getElementById("ytLink").href = ytUrl;
+
+  let w = await jget("https://it.wikipedia.org/api/rest_v1/page/summary/" + enc);
+  if (!w?.extract) w = await jget("https://en.wikipedia.org/api/rest_v1/page/summary/" + enc);
+  const [d, b] = await Promise.all([
+    jget("https://api.duckduckgo.com/?q=" + enc + "&format=json&no_html=1"),
+    jget("https://openlibrary.org/search.json?q=" + enc + "&limit=3")
   ]);
-  const summary = w?.extract || d?.AbstractText || "Nessun estratto diretto; usa i link Google o YouTube.";
+
+  const summary = w?.extract || d?.AbstractText || `Nessun estratto diretto per "${q}". Apri Google o YouTube per i risultati completi.`;
   document.getElementById("aiTitle").textContent = `Riassunto AI: "${q}"`;
-  document.getElementById("aiBody").textContent = summary.slice(0, 340);
+  document.getElementById("aiBody").textContent = clipText(summary, 520);
+
   const cards = [];
-  if (w?.extract) cards.push(`<div class="item"><span class="pill">Wikipedia</span><strong>${w.title}</strong><p class="muted">${w.extract.slice(0, 190)}</p></div>`);
-  if (d?.AbstractText) cards.push(`<div class="item"><span class="pill">DuckDuckGo</span><strong>${d.Heading || q}</strong><p class="muted">${d.AbstractText.slice(0, 190)}</p></div>`);
-  (b?.docs || []).forEach((x) => cards.push(`<div class="item"><span class="pill">Libro</span><strong>${x.title}</strong><p class="muted">${x.author_name?.[0] || ""}</p></div>`));
-  document.getElementById("searchGrid").innerHTML = cards.join("") || `<p class="muted">Nessun risultato.</p>`;
+  if (w?.extract) {
+    const thumb = w.thumbnail?.source ? `<img src="${w.thumbnail.source}" alt="${w.title}" style="width:100%;height:140px;object-fit:cover;border-radius:8px" />` : "";
+    const wikiUrl = w.content_urls?.desktop?.page || ("https://it.wikipedia.org/wiki/" + enc);
+    cards.push(`<div class="item">${thumb}<span class="pill">Wikipedia</span><strong>${w.title}</strong><p class="muted">${clipText(w.extract, 260)}</p><a href="${wikiUrl}" target="_blank" rel="noopener">Apri voce →</a></div>`);
+  }
+  if (d?.AbstractText) {
+    const ddgUrl = d.AbstractURL || ("https://duckduckgo.com/?q=" + enc);
+    cards.push(`<div class="item"><span class="pill">DuckDuckGo</span><strong>${d.Heading || q}</strong><p class="muted">${clipText(d.AbstractText, 240)}</p><a href="${ddgUrl}" target="_blank" rel="noopener">Apri fonte →</a></div>`);
+  }
+  (b?.docs || []).forEach((x) => {
+    const cover = x.cover_i ? `<img src="https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg" alt="${x.title}" style="width:100%;height:140px;object-fit:cover;border-radius:8px" />` : "";
+    const olUrl = "https://openlibrary.org" + (x.key || "");
+    cards.push(`<div class="item">${cover}<span class="pill">Libro · OpenLibrary</span><strong>${x.title}</strong><p class="muted">${x.author_name?.[0] || "Autore N/D"}${x.first_publish_year ? " · " + x.first_publish_year : ""}</p><a href="${olUrl}" target="_blank" rel="noopener">Scheda libro →</a></div>`);
+  });
+  cards.push(`<div class="item"><span class="pill warn">Web &amp; Video</span><strong>Ricerca esterna</strong><p class="muted">Confronta risultati indicizzati e video correlati.</p><div class="actions"><a href="${gUrl}" target="_blank" rel="noopener">Google →</a><a href="${ytUrl}" target="_blank" rel="noopener">YouTube →</a></div></div>`);
+  document.getElementById("searchGrid").innerHTML = cards.join("");
 }
 document.getElementById("searchBtn").onclick = doSearch;
+document.getElementById("q").addEventListener("keydown", (e) => { if (e.key === "Enter") doSearch(); });
 
 const catSelect = document.getElementById("catSelect");
 RANKING_CATS.forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c; catSelect.appendChild(o); });
@@ -96,8 +124,8 @@ function renderRank() {
   let list = (RANKINGS_DATA[c] || []).map((x) => ({ ...x, avg: Number(((x.critic + x.pub) / 2).toFixed(2)), gap: Number(Math.abs(x.pub - x.critic).toFixed(2)) }));
   if (f) list = list.filter((x) => x.name.toLowerCase().includes(f));
   list.sort((a, b) => s === "pub" ? b.pub - a.pub : s === "critic" ? b.critic - a.critic : s === "gap" ? b.gap - a.gap : b.avg - a.avg);
-  document.getElementById("rankMeta").textContent = `${RANKING_CATS.length} categorie · ${list.length} voci`;
-  document.getElementById("rankGrid").innerHTML = list.map((x, i) => `<div class="item"><strong>#${i + 1} ${x.name}</strong><p class="muted">${x.desc}</p><span class="pill">Media ${x.avg} · P ${x.pub} · C ${x.critic}</span></div>`).join("");
+  document.getElementById("rankMeta").textContent = `${RANKING_CATS.length} cat · ${list.length} voci`;
+  document.getElementById("rankGrid").innerHTML = list.map((x, i) => `<div class="item"><div class="rank-row"><strong>#${i + 1} ${x.name}</strong><span class="pill">${x.avg}</span></div><span class="muted">P ${x.pub} · C ${x.critic}</span></div>`).join("");
 }
 catSelect.onchange = document.getElementById("rankSort").onchange = document.getElementById("rankSearch").oninput = renderRank;
 
@@ -201,8 +229,8 @@ document.getElementById("saveCfg").onclick = async () => {
   await syncBalanceFromWorker();
 };
 
-document.getElementById("gameGrid").innerHTML = GAMES.map((g) => `<div class="item"><strong>${g.toUpperCase()}</strong><button type="button" class="btn ghost gg" data-g="${g}">Avvia/Ferma</button></div>`).join("");
-document.querySelectorAll(".gg").forEach((b) => { b.onclick = () => arcade.toggle(b.dataset.g); });
+document.getElementById("gameGrid").innerHTML = GAMES.map((g) => `<div class="item"><strong>${g.toUpperCase()}</strong><button type="button" class="btn ok gg" data-g="${g}">Gioca</button></div>`).join("");
+document.querySelectorAll(".gg").forEach((b) => { b.onclick = () => arcade.start(b.dataset.g); });
 document.getElementById("stopGameBtn").onclick = () => arcade.stop();
 
 document.getElementById("audioBtn").onclick = () => { audioOn = !audioOn; document.getElementById("audioBtn").textContent = "Audio: " + (audioOn ? "ON" : "OFF"); };
