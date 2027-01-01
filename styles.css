@@ -30,6 +30,8 @@ input,select{background:#070d19;border:1px solid var(--border);color:var(--text)
 .grid.compact{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .grid.dense{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
 .item{background:#070d19;border:1px solid var(--border);border-radius:11px;padding:10px;display:flex;flex-direction:column;gap:5px}
+.thumb-portrait{width:100%;height:170px;object-fit:cover;object-position:50% 18%;border-radius:8px;background:#0f172a}
+.thumb-book{width:100%;height:160px;object-fit:contain;border-radius:8px;background:#0f172a;padding:4px}
 .grid.dense .item{padding:8px 10px;gap:3px}
 .rank-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .poster{aspect-ratio:16/9;border-radius:10px;background:linear-gradient(150deg,#1a325e,#070d19);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center}
