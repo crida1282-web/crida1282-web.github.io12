@@ -22,13 +22,14 @@ function beep(f, d = 0.05, t = "sine") {
   } catch {}
 }
 
-const engine = createGamesEngine({
-  getWallet: () => wallet,
-  saveWallet,
-  beep,
-  getTab: () => tab,
-  isHidden: () => document.hidden
-});
+let doom, arcade;
+function updateLoopBadge() {
+  const b = document.getElementById("loopBadge");
+  if (document.hidden) { b.textContent = "Loop: Pausa"; b.className = "pill warn"; return; }
+  if (tab === "doom" && doom?.isRunning()) { b.textContent = "Loop: Doom"; b.className = "pill ok"; return; }
+  if (tab === "games" && arcade?.activeGame()) { b.textContent = "Loop: " + arcade.activeGame(); b.className = "pill ok"; return; }
+  b.textContent = "Loop: Stop"; b.className = "pill";
+}
 
 function saveWallet() {
   store.set("hub50x_wallet_v1", wallet);
@@ -42,6 +43,9 @@ function saveWallet() {
   document.getElementById("receipts").textContent = "Ricevute: " + (wallet.receipts.map((r) => `${r.id}:${r.pack}`).join(" | ") || "nessuna");
   renderWeapons(); renderPerks(); renderIap();
 }
+
+doom = createDoomEngine({ getWallet: () => wallet, saveWallet, beep, getTab: () => tab, isHidden: () => document.hidden, onLoopChange: updateLoopBadge });
+arcade = createArcadeEngine({ getWallet: () => wallet, saveWallet, beep, getTab: () => tab, isHidden: () => document.hidden, onLoopChange: updateLoopBadge });
 
 async function syncBalanceFromWorker() {
   const base = (wallet.workerUrl || "").replace(/\/+$/, "");
@@ -59,10 +63,10 @@ document.querySelectorAll(".tab").forEach((el) => {
     tab = el.dataset.tab;
     document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === el));
     document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + tab));
-    engine.syncLoop();
+    doom.sync(); arcade.sync(); updateLoopBadge();
   };
 });
-document.addEventListener("visibilitychange", () => engine.syncLoop());
+document.addEventListener("visibilitychange", () => { doom.sync(); arcade.sync(); updateLoopBadge(); });
 
 async function jget(u) { try { const r = await fetch(u); return await r.json(); } catch { return null; } }
 async function doSearch() {
@@ -76,12 +80,12 @@ async function doSearch() {
   ]);
   const summary = w?.extract || d?.AbstractText || "Nessun estratto diretto; usa i link Google o YouTube.";
   document.getElementById("aiTitle").textContent = `Riassunto AI: "${q}"`;
-  document.getElementById("aiBody").textContent = summary.slice(0, 320);
+  document.getElementById("aiBody").textContent = summary.slice(0, 340);
   const cards = [];
-  if (w?.extract) cards.push(`<div class="item"><span class="badge">Wikipedia</span><strong>${w.title}</strong><div class="muted">${w.extract.slice(0, 180)}</div></div>`);
-  if (d?.AbstractText) cards.push(`<div class="item"><span class="badge">DuckDuckGo</span><strong>${d.Heading || q}</strong><div class="muted">${d.AbstractText.slice(0, 180)}</div></div>`);
-  (b?.docs || []).forEach((x) => cards.push(`<div class="item"><span class="badge">Libro</span><strong>${x.title}</strong><div class="muted">${x.author_name?.[0] || ""}</div></div>`));
-  document.getElementById("searchGrid").innerHTML = cards.join("") || `<div class="muted">Nessun risultato.</div>`;
+  if (w?.extract) cards.push(`<div class="item"><span class="pill">Wikipedia</span><strong>${w.title}</strong><p class="muted">${w.extract.slice(0, 190)}</p></div>`);
+  if (d?.AbstractText) cards.push(`<div class="item"><span class="pill">DuckDuckGo</span><strong>${d.Heading || q}</strong><p class="muted">${d.AbstractText.slice(0, 190)}</p></div>`);
+  (b?.docs || []).forEach((x) => cards.push(`<div class="item"><span class="pill">Libro</span><strong>${x.title}</strong><p class="muted">${x.author_name?.[0] || ""}</p></div>`));
+  document.getElementById("searchGrid").innerHTML = cards.join("") || `<p class="muted">Nessun risultato.</p>`;
 }
 document.getElementById("searchBtn").onclick = doSearch;
 
@@ -93,7 +97,7 @@ function renderRank() {
   if (f) list = list.filter((x) => x.name.toLowerCase().includes(f));
   list.sort((a, b) => s === "pub" ? b.pub - a.pub : s === "critic" ? b.critic - a.critic : s === "gap" ? b.gap - a.gap : b.avg - a.avg);
   document.getElementById("rankMeta").textContent = `${RANKING_CATS.length} categorie · ${list.length} voci`;
-  document.getElementById("rankGrid").innerHTML = list.map((x, i) => `<div class="item"><strong>#${i + 1} ${x.name}</strong><div class="muted">${x.desc}</div><span class="badge">Media ${x.avg} · P ${x.pub} · C ${x.critic}</span></div>`).join("");
+  document.getElementById("rankGrid").innerHTML = list.map((x, i) => `<div class="item"><strong>#${i + 1} ${x.name}</strong><p class="muted">${x.desc}</p><span class="pill">Media ${x.avg} · P ${x.pub} · C ${x.critic}</span></div>`).join("");
 }
 catSelect.onchange = document.getElementById("rankSort").onchange = document.getElementById("rankSearch").oninput = renderRank;
 
@@ -106,7 +110,7 @@ function renderVid() {
     const ytUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(v.q);
     const media = (activeEmbeds.has(v.id) && ytId)
       ? `<iframe class="frame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?autoplay=1" allowfullscreen></iframe>`
-      : `<div class="poster"><span class="badge">${v.cat} · ${v.dur}</span><strong>${v.title}</strong><div class="row">${ytId ? `<button type="button" class="ok playv" data-id="${v.id}">Embed</button>` : ""}<button type="button" class="sec setv" data-id="${v.id}">ID YT</button><a href="${ytUrl}" target="_blank" rel="noopener">YouTube →</a></div></div>`;
+      : `<div class="poster"><span class="pill">${v.cat} · ${v.dur}</span><strong>${v.title}</strong><div class="actions">${ytId ? `<button type="button" class="btn ok playv" data-id="${v.id}">Embed</button>` : ""}<button type="button" class="btn ghost setv" data-id="${v.id}">ID YT</button><a href="${ytUrl}" target="_blank" rel="noopener">YouTube →</a></div></div>`;
     return `<div class="item">${media}</div>`;
   }).join("");
   document.querySelectorAll(".playv").forEach((b) => { b.onclick = () => { activeEmbeds.add(b.dataset.id); renderVid(); }; });
@@ -127,7 +131,7 @@ function nextQuiz() {
   const item = pool[Math.floor(Math.random() * pool.length)];
   const pairs = item.o.map((txt, idx) => ({ txt, ok: idx === item.a })).sort(() => Math.random() - 0.5);
   const box = document.getElementById("qBox");
-  box.innerHTML = `<span class="badge">${item.t}</span><p><strong>${item.q}</strong></p>` + pairs.map((p) => `<button type="button" class="opt" data-ok="${p.ok ? 1 : 0}">${p.txt}</button>`).join("");
+  box.innerHTML = `<span class="pill">${item.t}</span><p><strong>${item.q}</strong></p>` + pairs.map((p) => `<button type="button" class="opt" data-ok="${p.ok ? 1 : 0}">${p.txt}</button>`).join("");
   box.querySelectorAll(".opt").forEach((btn) => {
     btn.onclick = () => {
       box.querySelectorAll(".opt").forEach((b) => { b.disabled = true; });
@@ -143,7 +147,7 @@ document.getElementById("qTopic").onchange = document.getElementById("qNext").on
 function renderRec() {
   const c = document.getElementById("rCat").value, f = document.getElementById("rSearch").value.trim().toLowerCase();
   const list = RECIPES.filter((r) => (c === "all" || r.cat === c) && (!f || r.name.toLowerCase().includes(f)));
-  document.getElementById("rGrid").innerHTML = list.map((r) => `<div class="item"><span class="badge">${r.cat} · ${r.time}</span><strong>${r.name}</strong><div class="muted">${r.steps.join(" ")}</div></div>`).join("");
+  document.getElementById("rGrid").innerHTML = list.map((r) => `<div class="item"><span class="pill">${r.cat} · ${r.time}</span><strong>${r.name}</strong><p class="muted">${r.steps.join(" ")}</p></div>`).join("");
 }
 document.getElementById("rCat").onchange = document.getElementById("rSearch").oninput = renderRec;
 
@@ -156,21 +160,21 @@ function renderWeapons() {
   document.getElementById("weaponGrid").innerHTML = WEAPONS.map((w) => {
     const own = wallet.weapons.includes(w.id), eq = wallet.eq === w.id, lv = wallet.wlv[w.id] || 1, up = lv * 110;
     const dmg = Math.round(w.dmg * (1 + (lv - 1) * 0.25));
-    return `<div class="item"><strong>${w.name} Lv.${lv}</strong><div class="muted">Dmg ${dmg} · Ammo ${w.ammo}</div>${
-      own ? `<div class="row"><button type="button" class="${eq ? "ok" : "sec"} weq" data-id="${w.id}">${eq ? "Equip" : "Usa"}</button>${lv < 5 ? `<button type="button" class="gold wup" data-id="${w.id}">Up (${up})</button>` : ""}</div>`
-          : `<button type="button" class="gold wbuy" data-id="${w.id}">Compra (${w.cost})</button>`
+    return `<div class="item"><strong>${w.name} Lv.${lv}</strong><p class="muted">Dmg ${dmg} · Ammo ${w.ammo}</p>${
+      own ? `<div class="actions"><button type="button" class="btn ${eq ? "ok" : "ghost"} weq" data-id="${w.id}">${eq ? "Equip" : "Usa"}</button>${lv < 5 ? `<button type="button" class="btn gold wup" data-id="${w.id}">Up (${up})</button>` : ""}</div>`
+          : `<button type="button" class="btn gold wbuy" data-id="${w.id}">Compra (${w.cost})</button>`
     }</div>`;
   }).join("");
-  document.querySelectorAll(".weq").forEach((b) => { b.onclick = () => { wallet.eq = b.dataset.id; engine.setAmmoForEq(); saveWallet(); }; });
+  document.querySelectorAll(".weq").forEach((b) => { b.onclick = () => { wallet.eq = b.dataset.id; doom.setAmmoForEq(); saveWallet(); }; });
   document.querySelectorAll(".wup").forEach((b) => { b.onclick = () => { const id = b.dataset.id, lv = wallet.wlv[id] || 1, c = lv * 110; if (wallet.credits < c) return alert("Crediti insufficienti"); wallet.credits -= c; wallet.wlv[id] = lv + 1; saveWallet(); }; });
-  document.querySelectorAll(".wbuy").forEach((b) => { b.onclick = () => { const w = WEAPONS.find((x) => x.id === b.dataset.id); if (wallet.credits < w.cost) return alert("Crediti insufficienti"); wallet.credits -= w.cost; wallet.weapons.push(w.id); wallet.eq = w.id; engine.setAmmoForEq(); saveWallet(); }; });
+  document.querySelectorAll(".wbuy").forEach((b) => { b.onclick = () => { const w = WEAPONS.find((x) => x.id === b.dataset.id); if (wallet.credits < w.cost) return alert("Crediti insufficienti"); wallet.credits -= w.cost; wallet.weapons.push(w.id); wallet.eq = w.id; doom.setAmmoForEq(); saveWallet(); }; });
 }
 function renderPerks() {
-  document.getElementById("perkGrid").innerHTML = PERKS.map((p) => `<div class="item"><strong>${p.name}</strong><div class="muted">${p.desc}</div>${wallet.perks.includes(p.id) ? `<span class="badge ok">Attivo</span>` : `<button type="button" class="gold pb" data-id="${p.id}">Compra (${p.cost})</button>`}</div>`).join("");
+  document.getElementById("perkGrid").innerHTML = PERKS.map((p) => `<div class="item"><strong>${p.name}</strong><p class="muted">${p.desc}</p>${wallet.perks.includes(p.id) ? `<span class="pill ok">Attivo</span>` : `<button type="button" class="btn gold pb" data-id="${p.id}">Compra (${p.cost})</button>`}</div>`).join("");
   document.querySelectorAll(".pb").forEach((b) => { b.onclick = () => { const p = PERKS.find((x) => x.id === b.dataset.id); if (wallet.credits < p.cost) return alert("Crediti insufficienti"); wallet.credits -= p.cost; wallet.perks.push(p.id); saveWallet(); }; });
 }
 function renderIap() {
-  document.getElementById("iapGrid").innerHTML = PACKS.map((p) => `<div class="item"><strong>${p.pack}</strong><span class="badge gold">${p.price}</span><button type="button" class="gold ib" data-id="${p.id}">Acquista</button></div>`).join("");
+  document.getElementById("iapGrid").innerHTML = PACKS.map((p) => `<div class="item"><strong>${p.pack}</strong><span class="pill gold">${p.price}</span><button type="button" class="btn gold ib" data-id="${p.id}">Acquista</button></div>`).join("");
   document.querySelectorAll(".ib").forEach((b) => {
     b.onclick = async () => {
       const p = PACKS.find((x) => x.id === b.dataset.id);
@@ -197,9 +201,9 @@ document.getElementById("saveCfg").onclick = async () => {
   await syncBalanceFromWorker();
 };
 
-document.getElementById("gameGrid").innerHTML = GAMES.map((g) => `<div class="item"><strong>${g.toUpperCase()}</strong><button type="button" class="sec gg" data-g="${g}">Avvia/Ferma</button></div>`).join("");
-document.querySelectorAll(".gg").forEach((b) => { b.onclick = () => engine.toggleGame(b.dataset.g); });
-document.getElementById("stopGameBtn").onclick = () => engine.stopGame();
+document.getElementById("gameGrid").innerHTML = GAMES.map((g) => `<div class="item"><strong>${g.toUpperCase()}</strong><button type="button" class="btn ghost gg" data-g="${g}">Avvia/Ferma</button></div>`).join("");
+document.querySelectorAll(".gg").forEach((b) => { b.onclick = () => arcade.toggle(b.dataset.g); });
+document.getElementById("stopGameBtn").onclick = () => arcade.stop();
 
 document.getElementById("audioBtn").onclick = () => { audioOn = !audioOn; document.getElementById("audioBtn").textContent = "Audio: " + (audioOn ? "ON" : "OFF"); };
-saveWallet(); renderRank(); renderVid(); renderRec(); nextQuiz(); engine.loadDoom(0); doSearch(); engine.syncLoop(); syncBalanceFromWorker();
+saveWallet(); renderRank(); renderVid(); renderRec(); nextQuiz(); doom.loadLevel(0); doSearch(); updateLoopBadge(); syncBalanceFromWorker();
