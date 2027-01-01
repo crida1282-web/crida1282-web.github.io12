@@ -3,55 +3,58 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Hub 50x — Top 10 GOAT &amp; Arcade</title>
+  <title>Hub 50x — GOAT &amp; Arcade</title>
   <meta name="google-site-verification" content="kxM5Kb3DL2kq7Pq3_orPMCjDukJi98Pd0Ivc12C7P3Y" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>Hub 50x — 10 Migliori di Sempre</h1>
-        <div class="muted">50 classifiche GOAT (cibi inclusi) · 50 video · 50 quiz · 50 ricette · 10 giochi · Doom 3D (10 liv)</div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Hub 50x</h1>
+        <p>50 classifiche GOAT (cibi inclusi) · 50 video · 50 quiz · 50 ricette · 10 giochi · Doom 3D</p>
       </div>
-      <div class="row">
-        <span id="walletBadge" class="badge gold">Crediti: 500 · Gemme: 0</span>
-        <span id="loopBadge" class="badge">Loop: Stop</span>
-        <button id="audioBtn" class="sec" type="button">Audio: ON</button>
+      <div class="hud-pills">
+        <span id="walletBadge" class="pill gold">Crediti: 500 · Gemme: 0</span>
+        <span id="loopBadge" class="pill">Loop: Stop</span>
+        <button id="audioBtn" class="btn ghost" type="button">Audio: ON</button>
       </div>
     </header>
 
-    <nav class="tabs" id="tabs">
-      <button class="tab active" data-tab="search">Ricerca &amp; AI</button>
-      <button class="tab" data-tab="rankings">Classifiche (50x10)</button>
-      <button class="tab" data-tab="videos">Video (50)</button>
-      <button class="tab" data-tab="doom">Doom 3D (10 Liv)</button>
-      <button class="tab" data-tab="games">Giochi (10)</button>
-      <button class="tab" data-tab="quiz">Quiz (50)</button>
-      <button class="tab" data-tab="recipes">Ricette (50)</button>
-      <button class="tab" data-tab="shop">Shop &amp; Contatti</button>
+    <nav class="tabs" id="tabs" aria-label="Sezioni">
+      <button class="tab active" data-tab="search" type="button">Ricerca &amp; AI</button>
+      <button class="tab" data-tab="rankings" type="button">Classifiche (50x10)</button>
+      <button class="tab" data-tab="videos" type="button">Video (50)</button>
+      <button class="tab" data-tab="doom" type="button">Doom 3D</button>
+      <button class="tab" data-tab="games" type="button">Giochi (10)</button>
+      <button class="tab" data-tab="quiz" type="button">Quiz (50)</button>
+      <button class="tab" data-tab="recipes" type="button">Ricette (50)</button>
+      <button class="tab" data-tab="shop" type="button">Shop &amp; Worker</button>
     </nav>
 
-    <div class="box">
-      <div class="row">
-        <input id="q" type="search" value="Diego Armando Maradona" placeholder="Cerca GOAT, piatto, tema, Wikipedia, libri..." />
-        <button id="searchBtn" type="button">Cerca + AI</button>
-        <a id="gLink" class="badge" href="https://www.google.com/search?q=Diego+Armando+Maradona" target="_blank" rel="noopener">Google</a>
-        <a id="ytLink" class="badge warn" href="https://www.youtube.com/results?search_query=Diego+Armando+Maradona" target="_blank" rel="noopener">YouTube</a>
+    <section class="searchbar card">
+      <input id="q" type="search" value="Diego Armando Maradona" placeholder="Cerca GOAT, piatto, tema, Wikipedia, libri..." />
+      <div class="actions">
+        <button id="searchBtn" class="btn" type="button">Cerca + AI</button>
+        <a id="gLink" class="pill" href="https://www.google.com/search?q=Diego+Armando+Maradona" target="_blank" rel="noopener">Google</a>
+        <a id="ytLink" class="pill warn" href="https://www.youtube.com/results?search_query=Diego+Armando+Maradona" target="_blank" rel="noopener">YouTube</a>
       </div>
-    </div>
-
-    <section id="tab-search" class="panel active">
-      <div class="box">
-        <strong id="aiTitle">Riassunto AI</strong>
-        <div id="aiBody" class="muted" style="margin-top:6px"></div>
-      </div>
-      <div class="box"><div id="searchGrid" class="grid"></div></div>
     </section>
 
-    <section id="tab-rankings" class="panel">
-      <div class="box">
-        <div class="row" style="margin-bottom:10px">
+    <main>
+      <section id="tab-search" class="panel active">
+        <div class="card">
+          <div class="card-head">
+            <strong id="aiTitle">Riassunto AI</strong>
+            <span class="pill">Multi-fonte</span>
+          </div>
+          <p id="aiBody" class="muted"></p>
+        </div>
+        <div id="searchGrid" class="grid"></div>
+      </section>
+
+      <section id="tab-rankings" class="panel">
+        <div class="card toolbar">
           <select id="catSelect"></select>
           <select id="rankSort">
             <option value="avg">Media GOAT</option>
@@ -63,12 +66,10 @@
           <span id="rankMeta" class="muted"></span>
         </div>
         <div id="rankGrid" class="grid"></div>
-      </div>
-    </section>
+      </section>
 
-    <section id="tab-videos" class="panel">
-      <div class="box">
-        <div class="row" style="margin-bottom:10px">
+      <section id="tab-videos" class="panel">
+        <div class="card toolbar">
           <select id="vidCat">
             <option value="all">Tutti (50)</option>
             <option value="sport">Sport</option>
@@ -81,76 +82,71 @@
           <span id="vidMeta" class="muted"></span>
         </div>
         <div id="vidGrid" class="grid"></div>
-      </div>
-    </section>
+      </section>
 
-    <section id="tab-doom" class="panel">
-      <div class="box">
-        <div class="row" style="justify-content:space-between;margin-bottom:8px">
-          <div class="row">
-            <button id="doomBtn" type="button">Avvia Doom 3D</button>
-            <button id="doomReload" class="sec" type="button">Ricarica (R)</button>
-            <button id="doomMed" class="ok" type="button">Medkit (40 cr)</button>
-            <button id="doomArm" class="gold" type="button">Armatura (60 cr)</button>
+      <section id="tab-doom" class="panel">
+        <div class="card">
+          <div class="toolbar">
+            <button id="doomBtn" class="btn" type="button">Avvia Doom 3D</button>
+            <button id="doomReload" class="btn ghost" type="button">Ricarica (R)</button>
+            <button id="doomMed" class="btn ok" type="button">Medkit (40 cr)</button>
+            <button id="doomArm" class="btn gold" type="button">Armatura (60 cr)</button>
             <select id="doomLv"></select>
+            <span id="doomHud" class="pill">Pronto</span>
           </div>
-          <span id="doomHud" class="badge">Pronto</span>
+          <div id="weaponGrid" class="grid compact"></div>
+          <div class="stage-wrap">
+            <canvas id="doomCanvas" width="960" height="480"></canvas>
+          </div>
+          <div class="touchpad">
+            <button class="btn ghost" id="dLeft" type="button">↺ SX</button>
+            <button class="btn ghost" id="dFwd" type="button">↑ Avanti</button>
+            <button class="btn ghost" id="dBack" type="button">↓ Indietro</button>
+            <button class="btn ghost" id="dRight" type="button">↻ DX</button>
+            <button class="btn danger" id="dFire" type="button">🔥 SPARA</button>
+          </div>
         </div>
-        <div id="weaponGrid" class="grid" style="margin-bottom:10px"></div>
-        <canvas id="doomCanvas" width="900" height="440"></canvas>
-        <div class="pad">
-          <button class="sec" id="dLeft" type="button">↺ SX</button>
-          <button class="sec" id="dFwd" type="button">↑ Avanti</button>
-          <button class="sec" id="dBack" type="button">↓ Indietro</button>
-          <button class="sec" id="dRight" type="button">↻ DX</button>
-          <button class="bad" id="dFire" type="button">🔥 SPARA</button>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="tab-games" class="panel">
-      <div class="box">
-        <div class="row" style="justify-content:space-between;margin-bottom:8px">
-          <strong>Arcade (1 gioco attivo alla volta)</strong>
-          <button id="stopGameBtn" class="sec" type="button">Ferma gioco</button>
+      <section id="tab-games" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <strong>Arcade (1 solo loop attivo)</strong>
+            <button id="stopGameBtn" class="btn ghost" type="button">Ferma gioco</button>
+          </div>
+          <div id="perkGrid" class="grid compact"></div>
+          <div id="gameGrid" class="grid compact"></div>
         </div>
-        <div id="perkGrid" class="grid" style="margin-bottom:10px"></div>
-        <div id="gameGrid" class="grid"></div>
-      </div>
-      <div id="st-pong" class="box" style="display:none"><strong id="pongHud">Ping Pong Fury 3D</strong><canvas id="pongCanvas" width="860" height="360"></canvas></div>
-      <div id="st-break" class="box" style="display:none"><strong id="breakHud">Breakout</strong><canvas id="breakCanvas" width="860" height="300"></canvas></div>
-      <div id="st-snake" class="box" style="display:none"><strong id="snakeHud">Snake</strong><canvas id="snakeCanvas" width="480" height="280"></canvas><div class="pad"><button class="sec" data-sd="up" type="button">↑</button><button class="sec" data-sd="left" type="button">←</button><button class="sec" data-sd="down" type="button">↓</button><button class="sec" data-sd="right" type="button">→</button></div></div>
-      <div id="st-flappy" class="box" style="display:none"><strong id="flappyHud">Flappy Orb</strong><canvas id="flappyCanvas" width="860" height="260"></canvas></div>
-      <div id="st-space" class="box" style="display:none"><strong id="spaceHud">Space Shooter</strong><canvas id="spaceCanvas" width="860" height="300"></canvas></div>
-      <div id="st-dodge" class="box" style="display:none"><strong id="dodgeHud">Cyber Dodge</strong><canvas id="dodgeCanvas" width="860" height="300"></canvas></div>
-      <div id="st-tennis" class="box" style="display:none"><strong id="tennisHud">Tennis 3D</strong><canvas id="tennisCanvas" width="860" height="300"></canvas></div>
-      <div id="st-slither" class="box" style="display:none"><strong id="slitherHud">Slither 3D</strong><canvas id="slitherCanvas" width="860" height="300"></canvas></div>
-      <div id="st-memory" class="box" style="display:none"><strong id="memHud">Memory</strong><div id="memGrid" class="mem"></div></div>
-      <div id="st-reflex" class="box" style="display:none"><strong id="refHud">Riflessi</strong><div id="refBox" class="reflex">Clicca per iniziare</div></div>
-    </section>
-
-    <section id="tab-quiz" class="panel">
-      <div class="box">
-        <div class="row" style="margin-bottom:8px">
-          <select id="qTopic">
-            <option value="all">Tutti (50)</option>
-            <option value="Sport">Sport</option>
-            <option value="Cinema">Cinema</option>
-            <option value="Tech">Tech</option>
-            <option value="Cibo">Cibo</option>
-            <option value="Gaming">Gaming</option>
-          </select>
-          <span id="qScore" class="badge">Punti: 0</span>
-          <span id="qStreak" class="badge gold">Serie: 0</span>
-          <button id="qNext" class="sec" type="button">Prossima</button>
+        <div id="arcadeStage" class="card" style="display:none">
+          <div class="card-head">
+            <strong id="arcadeTitle">Gioco</strong>
+            <span id="arcadeHud" class="pill ok">0</span>
+          </div>
+          <div id="arcadeBody"></div>
         </div>
-        <div id="qBox"></div>
-      </div>
-    </section>
+      </section>
 
-    <section id="tab-recipes" class="panel">
-      <div class="box">
-        <div class="row" style="margin-bottom:10px">
+      <section id="tab-quiz" class="panel">
+        <div class="card">
+          <div class="toolbar">
+            <select id="qTopic">
+              <option value="all">Tutti (50)</option>
+              <option value="Sport">Sport</option>
+              <option value="Cinema">Cinema</option>
+              <option value="Tech">Tech</option>
+              <option value="Cibo">Cibo</option>
+              <option value="Gaming">Gaming</option>
+            </select>
+            <span id="qScore" class="pill">Punti: 0</span>
+            <span id="qStreak" class="pill gold">Serie: 0</span>
+            <button id="qNext" class="btn ghost" type="button">Prossima</button>
+          </div>
+          <div id="qBox"></div>
+        </div>
+      </section>
+
+      <section id="tab-recipes" class="panel">
+        <div class="card toolbar">
           <select id="rCat">
             <option value="all">Tutte (50)</option>
             <option value="Mamme">Mamme</option>
@@ -162,32 +158,37 @@
           <input id="rSearch" type="search" placeholder="Cerca ricetta..." />
         </div>
         <div id="rGrid" class="grid"></div>
-      </div>
-    </section>
+      </section>
 
-    <section id="tab-shop" class="panel">
-      <div class="box">
-        <strong>Shop Test / Wallet Locale &amp; Configurazione Worker</strong>
-        <div class="muted" style="margin:6px 0 10px">Collega il Cloudflare Worker per checkout Stripe, webhook verificato e sincronizzazione saldo.</div>
-        <div id="iapGrid" class="grid" style="margin-bottom:10px"></div>
-        <div class="row" style="margin-bottom:8px">
-          <input id="playerIdInput" type="text" value="player-demo-1" placeholder="Player ID" />
-          <input id="checkoutUrl" type="url" placeholder="Worker Base URL (es. https://worker.example)" />
-          <input id="contactEmailInput" type="email" value="dagostinoger76@gmail.com" placeholder="Email di riferimento" />
-          <button id="saveCfg" class="ok" type="button">Salva &amp; Sync</button>
+      <section id="tab-shop" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <strong>Shop &amp; Cloudflare Worker</strong>
+            <span class="pill">Stripe + KV</span>
+          </div>
+          <p class="muted">Collega il Worker per checkout reale, webhook verificato e sincronizzazione saldo.</p>
+          <div id="iapGrid" class="grid compact"></div>
+          <div class="toolbar">
+            <input id="playerIdInput" type="text" value="player-demo-1" placeholder="Player ID" />
+            <input id="checkoutUrl" type="url" placeholder="Worker Base URL (https://...)" />
+            <input id="contactEmailInput" type="email" value="dagostinoger76@gmail.com" placeholder="Email contatto" />
+            <button id="saveCfg" class="btn ok" type="button">Salva &amp; Sync</button>
+          </div>
+          <div id="receipts" class="muted"></div>
         </div>
-        <div id="receipts" class="muted"></div>
-      </div>
-    </section>
+      </section>
+    </main>
 
-    <footer>
+    <footer class="footer">
       <span>Contatto: <a id="footerEmail" href="mailto:dagostinoger76@gmail.com">dagostinoger76@gmail.com</a></span>
-      <span>GitHub Pages · Wallet locale + Worker sync</span>
+      <span>GitHub Pages · Architettura modulare</span>
     </footer>
   </div>
 
-  <script src="data.js"></script>
-  <script src="games.js"></script>
+  <script src="data/rankings-goat.js"></script>
+  <script src="data/catalog.js"></script>
+  <script src="engine/doom3d.js"></script>
+  <script src="engine/arcade.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
