@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Pubblico vs Critica — Hub Universale</title>
-  <meta name="description" content="Hub statico su GitHub Pages con sintesi multi-fonte, ricerca su più archivi, classifiche ampie Pubblico vs Critica, giochi arcade, quiz, ricette e video famiglia." />
+  <meta name="description" content="Hub statico su GitHub Pages con sintesi multi-fonte, ricerca su più archivi, classifiche ampie Pubblico vs Critica, giochi arcade con audio sbloccato, quiz, ricette passo passo e video famiglia." />
   <meta name="google-site-verification" content="kxM5Kb3DL2kq7Pq3_orPMCjDukJi98Pd0Ivc12C7P3Y" />
   <style>
-    :root{--bg:#060b14;--card:#0d1628;--card2:#121f38;--border:#22365c;--text:#edf2fb;--muted:#9fb1cf;--accent:#2f80ed;--accent2:#ef4444;--ok:#22c55e;--gold:#f59e0b;--cyan:#38bdf8}
+    :root{--bg:#060b14;--card:#0d1628;--border:#22365c;--text:#edf2fb;--muted:#9fb1cf;--accent:#2f80ed;--accent2:#ef4444;--ok:#22c55e;--gold:#f59e0b;--cyan:#38bdf8}
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at top,#10203d 0%,var(--bg) 52%);color:var(--text);line-height:1.45}
     .wrap{max-width:1120px;margin:0 auto;padding:16px}
@@ -43,6 +43,8 @@
     .ai-info{border-left:4px solid var(--gold);background:linear-gradient(180deg,#15223b 0%,#0b1324 100%)}
     .hero-info{border-left:4px solid var(--cyan)}
     .ai-bullets{margin:6px 0 0;padding-left:18px;color:var(--text);font-size:13.5px}
+    .steps-ol{margin:4px 0 0;padding-left:20px;font-size:13px;color:var(--text)}
+    .steps-ol li{margin-bottom:4px}
     .meter{height:7px;background:#16243d;border-radius:999px;overflow:hidden;display:flex;margin-top:4px}
     .meter-c{background:#38bdf8}
     .meter-p{background:#f59e0b}
@@ -67,9 +69,10 @@
     <header class="hero">
       <div>
         <h1>Pubblico vs Critica</h1>
-        <div class="muted">Confronto voti, sintesi multi-fonte, ricerca su più archivi, arcade e cucina di famiglia.</div>
+        <div class="muted">Confronto voti, sintesi multi-fonte, ricerca su più archivi, arcade e cucina passo passo.</div>
       </div>
       <div class="row">
+        <button id="globalAudioBtn" class="secondary" type="button">Audio: ON</button>
         <label class="muted" for="monthSelect">Edizione:</label>
         <select id="monthSelect"></select>
       </div>
@@ -180,7 +183,7 @@
           <input id="videoFilter" type="search" placeholder="Filtra video..." style="max-width:220px" />
         </div>
         <p class="muted" style="margin:0 0 10px">
-          Per evitare rimbalzi su YouTube senza embed attivo, puoi salvare qui l'<strong>ID video</strong> di qualsiasi clip verificata (resta nel tuo browser).
+          Salva l'<strong>ID YouTube</strong> per avviare il player qui dentro senza rimbalzi; usa "Cerca su YT" solo quando non hai ancora un ID.
         </p>
         <div id="videoList" class="grid"></div>
       </div>
@@ -188,12 +191,11 @@
 
     <section id="tab-doom" class="panel">
       <div class="box">
-        <h3 style="margin:0 0 6px">Doom 3D Raycaster (Illuminazione, Nebbia, Bobbing, Audio &amp; Record)</h3>
+        <h3 style="margin:0 0 6px">Doom 3D Raycaster</h3>
         <p class="muted" style="margin:0 0 8px">WASD/Frecce: muovi/gira · Q/E: strafe · Click/Spazio: spara · R: ricarica.</p>
         <div class="row" style="margin-bottom:8px">
           <span id="doomHud" class="badge">Liv 1 · HP 100 · Ammo 12 · Nemici: 4 · Punti: 0</span>
           <button id="doomReload" class="secondary" type="button">Ricarica (R)</button>
-          <button id="doomSound" class="secondary" type="button">Audio: ON</button>
           <button id="doomReset" class="secondary" type="button">Riavvia</button>
         </div>
         <canvas id="doomCanvas" width="820" height="440"></canvas>
@@ -301,7 +303,7 @@
         <p class="muted">Email: <strong><a href="mailto:crida1282@gmail.com" style="color:#8fd3ff;">crida1282@gmail.com</a></strong></p>
         <ul class="muted">
           <li>Sostituisci <code>TUO-LINK-AFFILIATO.example</code> con link affiliati reali e <code>rel="sponsored"</code>.</li>
-          <li>Per una vera AI generativa su domande libere serve un piccolo worker/proxy che nasconda la chiave API.</li>
+          <li>Per risposte generative libere serve un piccolo worker/proxy che nasconda la chiave API.</li>
         </ul>
       </div>
     </section>
@@ -323,68 +325,68 @@
     const START_YEAR = 2027;
     const RANKINGS_DATA = {
       "Città più belle": [
-        {name:"Roma",year:"Antichità-Oggi",tag:"Patrimonio",critic:9.9,pub:9.8,desc:"Stratificazione archeologica continua, piazze barocche, fontane e luce dorata che non ha equivalenti."},
-        {name:"Kyoto",year:"794-Oggi",tag:"Cultura",critic:9.8,pub:9.7,desc:"Santuari, giardini di muschio, quartieri in legno e ritmo stagionale curato con rigore."},
-        {name:"Venezia",year:"V sec.-Oggi",tag:"Laguna",critic:9.8,pub:9.3,desc:"Architettura sull'acqua, campi silenziosi e riflessi unici, con l'ovvia sfida dell'overtourism."},
-        {name:"Napoli",year:"VIII sec. a.C.",tag:"Mediterraneo",critic:9.7,pub:9.9,desc:"Golfo drammatico, centro storico vivo, teatro, arte e cucina tra le più identitarie d'Europa."},
-        {name:"Parigi",year:"III sec. a.C.",tag:"Arte",critic:9.6,pub:9.4,desc:"Assi monumentali, musei enciclopedici, caffè e ponti sulla Senna sempre fotogenici."},
-        {name:"Tokyo",year:"Edo-Oggi",tag:"Metropoli",critic:9.5,pub:9.8,desc:"Contrasto netto tra vicoli gastronomici, grattacieli, sicurezza e cura del dettaglio urbano."},
-        {name:"Lisbona",year:"XII sec.",tag:"Atlantico",critic:9.3,pub:9.5,desc:"Colline, azulejos, tram storici e affaccio aperto sull'estuario del Tago."},
-        {name:"New York",year:"1624-Oggi",tag:"Skyline",critic:9.4,pub:9.6,desc:"Densità culturale, parchi iconici e quartieri che inventano tendenze globali."},
-        {name:"Firenze",year:"Rinascimento",tag:"Arte",critic:9.8,pub:9.4,desc:"Concentrazione museale e urbanistica rinascimentale compatta e leggibile a piedi."},
-        {name:"Barcellona",year:"Modernismo",tag:"Mare & Design",critic:9.3,pub:9.5,desc:"Griglia di Cerdà, architetture di Gaudí e dialogo diretto tra città e spiaggia."}
+        {name:"Roma",year:"Antichità-Oggi",tag:"Patrimonio",critic:9.9,pub:9.8,desc:"Stratificazione archeologica continua, piazze barocche, fontane e luce dorata."},
+        {name:"Kyoto",year:"794-Oggi",tag:"Cultura",critic:9.8,pub:9.7,desc:"Santuari, giardini di muschio, quartieri in legno e ritmo stagionale."},
+        {name:"Venezia",year:"V sec.-Oggi",tag:"Laguna",critic:9.8,pub:9.3,desc:"Architettura sull'acqua, campi silenziosi e riflessi unici."},
+        {name:"Napoli",year:"VIII sec. a.C.",tag:"Mediterraneo",critic:9.7,pub:9.9,desc:"Golfo drammatico, centro storico vivo, teatro e cucina identitaria."},
+        {name:"Parigi",year:"III sec. a.C.",tag:"Arte",critic:9.6,pub:9.4,desc:"Assi monumentali, musei enciclopedici e ponti sulla Senna."},
+        {name:"Tokyo",year:"Edo-Oggi",tag:"Metropoli",critic:9.5,pub:9.8,desc:"Contrasto netto tra vicoli gastronomici, grattacieli e cura urbana."},
+        {name:"Lisbona",year:"XII sec.",tag:"Atlantico",critic:9.3,pub:9.5,desc:"Colline, azulejos, tram storici e affaccio sull'estuario del Tago."},
+        {name:"New York",year:"1624-Oggi",tag:"Skyline",critic:9.4,pub:9.6,desc:"Densità culturale, parchi iconici e quartieri sempre in movimento."},
+        {name:"Firenze",year:"Rinascimento",tag:"Arte",critic:9.8,pub:9.4,desc:"Concentrazione museale e urbanistica rinascimentale compatta."},
+        {name:"Barcellona",year:"Modernismo",tag:"Mare & Design",critic:9.3,pub:9.5,desc:"Griglia di Cerdà, architetture di Gaudí e dialogo con il mare."}
       ],
       "Calcio": [
-        {name:"Lionel Messi",year:"2004-Oggi",tag:"Playmaker/Ala",critic:9.8,pub:9.9,desc:"Controllo palla a velocità massima, letture da trequartista e incidenza costante nei tornei."},
-        {name:"Cristiano Ronaldo",year:"2002-Oggi",tag:"Finalizzatore",critic:9.5,pub:9.8,desc:"Etica del lavoro, attacco dell'area, stacco aereo e numeri rarissimi su più campionati."},
-        {name:"Diego Maradona",year:"1976-1997",tag:"Genio",critic:9.9,pub:9.7,desc:"Imprevedibilità totale, baricentro basso e partite capaci di spostare la storia."},
-        {name:"Pelé",year:"1956-1977",tag:"Pioniere",critic:9.7,pub:9.5,desc:"Tre Coppe del Mondo, coordinazione completa e centralità assoluta nel Novecento."},
-        {name:"Paolo Maldini",year:"1985-2009",tag:"Difensore",critic:9.7,pub:9.4,desc:"Anticipo pulito, postura e venticinque anni ai vertici senza bisogno di falli sistematici."},
-        {name:"Zinedine Zidane",year:"1989-2006",tag:"Centrocampo",critic:9.5,pub:9.5,desc:"Uscita dal pressing elegante e sangue freddo nei palcoscenici più pesanti."}
+        {name:"Lionel Messi",year:"2004-Oggi",tag:"Playmaker/Ala",critic:9.8,pub:9.9,desc:"Controllo palla a velocità massima e incidenza costante nei tornei."},
+        {name:"Cristiano Ronaldo",year:"2002-Oggi",tag:"Finalizzatore",critic:9.5,pub:9.8,desc:"Etica del lavoro, attacco dell'area e numeri su più campionati."},
+        {name:"Diego Maradona",year:"1976-1997",tag:"Genio",critic:9.9,pub:9.7,desc:"Imprevedibilità totale e partite capaci di spostare la storia."},
+        {name:"Pelé",year:"1956-1977",tag:"Pioniere",critic:9.7,pub:9.5,desc:"Tre Coppe del Mondo e centralità assoluta nel Novecento."},
+        {name:"Paolo Maldini",year:"1985-2009",tag:"Difensore",critic:9.7,pub:9.4,desc:"Anticipo pulito, postura e venticinque anni ai vertici."},
+        {name:"Zinedine Zidane",year:"1989-2006",tag:"Centrocampo",critic:9.5,pub:9.5,desc:"Uscita dal pressing elegante e sangue freddo nelle finali."}
       ],
       "Formula 1": [
-        {name:"Ayrton Senna",year:"1984-1994",tag:"Qualifica",critic:9.8,pub:9.8,desc:"Giro secco elettrico e sensibilità estrema sull'asfalto bagnato."},
-        {name:"Michael Schumacher",year:"1991-2012",tag:"Metodo",critic:9.7,pub:9.6,desc:"Ritmo costante da qualifica in gara e spinta collettiva sul box."},
+        {name:"Ayrton Senna",year:"1984-1994",tag:"Qualifica",critic:9.8,pub:9.8,desc:"Giro secco elettrico e sensibilità estrema sul bagnato."},
+        {name:"Michael Schumacher",year:"1991-2012",tag:"Metodo",critic:9.7,pub:9.6,desc:"Ritmo costante da qualifica in gara e spinta sul box."},
         {name:"Lewis Hamilton",year:"2007-Oggi",tag:"Costanza",critic:9.5,pub:9.2,desc:"Gestione pneumatici, velocità pura e longevità nell'era ibrida."},
-        {name:"Max Verstappen",year:"2015-Oggi",tag:"Aggressività",critic:9.4,pub:9.1,desc:"Staccate al limite, adattamento rapido e cinismo nei weekend completi."},
+        {name:"Max Verstappen",year:"2015-Oggi",tag:"Aggressività",critic:9.4,pub:9.1,desc:"Staccate al limite e cinismo nei weekend completi."},
         {name:"Niki Lauda",year:"1971-1985",tag:"Strategia",critic:9.4,pub:9.1,desc:"Analisi tecnica fredda e ritorno competitivo dopo il 1976."}
       ],
       "Cinema": [
         {name:"Hayao Miyazaki",year:"1979-Oggi",tag:"Animazione",critic:9.7,pub:9.6,desc:"Paesaggi vivi, tempi respirati e centralità del lavoro artigianale."},
-        {name:"Quentin Tarantino",year:"1992-Oggi",tag:"Scrittura",critic:9.4,pub:9.5,desc:"Ritmo dei dialoghi, montaggio a capitoli e musica come drammaturgia."},
-        {name:"Christopher Nolan",year:"1998-Oggi",tag:"Spettacolo",critic:9.3,pub:9.6,desc:"Architetture narrative, suono fisico e grande formato cinematografico."},
-        {name:"Martin Scorsese",year:"1967-Oggi",tag:"Regia",critic:9.7,pub:9.2,desc:"Energia della macchina da presa e studio spietato di colpa e potere."}
+        {name:"Quentin Tarantino",year:"1992-Oggi",tag:"Scrittura",critic:9.4,pub:9.5,desc:"Ritmo dei dialoghi, montaggio a capitoli e musica."},
+        {name:"Christopher Nolan",year:"1998-Oggi",tag:"Spettacolo",critic:9.3,pub:9.6,desc:"Architetture narrative, suono fisico e grande formato."},
+        {name:"Martin Scorsese",year:"1967-Oggi",tag:"Regia",critic:9.7,pub:9.2,desc:"Energia della macchina da presa e studio di colpa e potere."}
       ],
       "Serie TV": [
-        {name:"Breaking Bad",year:"2008-2013",tag:"Drama",critic:9.7,pub:9.8,desc:"Trasformazione morale misurata episodio dopo episodio fino a una chiusura netta."},
-        {name:"Chernobyl",year:"2019",tag:"Miniserie",critic:9.8,pub:9.7,desc:"Tensione tecnica, montaggio asciutto e zero retorica superflua."},
-        {name:"The Wire",year:"2002-2008",tag:"Corale",critic:9.8,pub:9.3,desc:"Ritratto sistemico di città e istituzioni senza eroi semplificati."},
-        {name:"Dark",year:"2017-2020",tag:"Sci-Fi",critic:9.2,pub:9.4,desc:"Mistero temporale intrecciato con coerenza estetica e sonora."}
+        {name:"Breaking Bad",year:"2008-2013",tag:"Drama",critic:9.7,pub:9.8,desc:"Trasformazione morale misurata fino a una chiusura netta."},
+        {name:"Chernobyl",year:"2019",tag:"Miniserie",critic:9.8,pub:9.7,desc:"Tensione tecnica, montaggio asciutto e zero retorica."},
+        {name:"The Wire",year:"2002-2008",tag:"Corale",critic:9.8,pub:9.3,desc:"Ritratto sistemico di città e istituzioni."},
+        {name:"Dark",year:"2017-2020",tag:"Sci-Fi",critic:9.2,pub:9.4,desc:"Mistero temporale intrecciato con coerenza estetica."}
       ],
       "MotoGP": [
-        {name:"Valentino Rossi",year:"1996-2021",tag:"Icona",critic:9.6,pub:9.9,desc:"Capacità di leggere l'avversario nell'ultimo giro e legame trasversale col pubblico."},
+        {name:"Valentino Rossi",year:"1996-2021",tag:"Icona",critic:9.6,pub:9.9,desc:"Lettura dell'avversario nell'ultimo giro e legame col pubblico."},
         {name:"Marc Márquez",year:"2013-Oggi",tag:"Limite",critic:9.5,pub:9.2,desc:"Angoli di piega estremi e recuperi fuori statistica."},
         {name:"Giacomo Agostini",year:"1964-1977",tag:"Palmarès",critic:9.7,pub:9.1,desc:"Dominio storico tra le classi del Motomondiale."}
       ],
       "Tennis": [
-        {name:"Roger Federer",year:"1998-2022",tag:"Stile",critic:9.7,pub:9.8,desc:"Economia del gesto, variazioni immediate e gioco d'attacco naturale."},
-        {name:"Rafael Nadal",year:"2001-2024",tag:"Intensità",critic:9.6,pub:9.7,desc:"Rotazione, copertura del campo e tenuta nei match di cinque ore."},
-        {name:"Novak Djokovic",year:"2003-Oggi",tag:"Elasticità",critic:9.7,pub:9.1,desc:"Risposta profonda, precisione chirurgica e gestione dei momenti chiave."},
-        {name:"Serena Williams",year:"1995-2022",tag:"Potenza",critic:9.7,pub:9.5,desc:"Servizio determinante e continuità al vertice per oltre due decenni."}
+        {name:"Roger Federer",year:"1998-2022",tag:"Stile",critic:9.7,pub:9.8,desc:"Economia del gesto, variazioni immediate e gioco d'attacco."},
+        {name:"Rafael Nadal",year:"2001-2024",tag:"Intensità",critic:9.6,pub:9.7,desc:"Rotazione, copertura del campo e tenuta nei match lunghi."},
+        {name:"Novak Djokovic",year:"2003-Oggi",tag:"Elasticità",critic:9.7,pub:9.1,desc:"Risposta profonda, precisione e gestione dei momenti chiave."},
+        {name:"Serena Williams",year:"1995-2022",tag:"Potenza",critic:9.7,pub:9.5,desc:"Servizio determinante e continuità al vertice."}
       ],
       "Basket": [
-        {name:"Michael Jordan",year:"1984-2003",tag:"Guardia",critic:9.9,pub:9.9,desc:"Efficienza nei playoff, tiro dalla media e impatto competitivo totale."},
-        {name:"LeBron James",year:"2003-Oggi",tag:"All-Around",critic:9.6,pub:9.3,desc:"Lettura del gioco, fisico d'eccezione e venti stagioni ad alto livello."},
-        {name:"Stephen Curry",year:"2009-Oggi",tag:"Spaziature",critic:9.5,pub:9.5,desc:"Volume e percentuali da tre punti che hanno ridefinito le difese."}
+        {name:"Michael Jordan",year:"1984-2003",tag:"Guardia",critic:9.9,pub:9.9,desc:"Efficienza nei playoff, tiro dalla media e impatto totale."},
+        {name:"LeBron James",year:"2003-Oggi",tag:"All-Around",critic:9.6,pub:9.3,desc:"Lettura del gioco, fisico d'eccezione e longevità."},
+        {name:"Stephen Curry",year:"2009-Oggi",tag:"Spaziature",critic:9.5,pub:9.5,desc:"Volume e percentuali da tre punti."}
       ],
       "Videogiochi": [
         {name:"DOOM (1993)",year:"1993",tag:"FPS",critic:9.6,pub:9.7,desc:"Movimento rapido, leggibilità delle arene e fondazione del genere."},
-        {name:"Zelda: Breath of the Wild",year:"2017",tag:"Avventura",critic:9.8,pub:9.5,desc:"Interazione tra fisica, meteo e chimica al posto dei tutorial rigidi."},
+        {name:"Zelda: Breath of the Wild",year:"2017",tag:"Avventura",critic:9.8,pub:9.5,desc:"Interazione tra fisica, meteo e chimica."},
         {name:"The Witcher 3",year:"2015",tag:"RPG",critic:9.5,pub:9.7,desc:"Scrittura delle quest secondarie e ambientazione coerente."},
         {name:"Minecraft",year:"2011-Oggi",tag:"Sandbox",critic:9.3,pub:9.8,desc:"Strumento creativo aperto con longevità rara."}
       ],
       "Scienza & Storia": [
-        {name:"Marie Curie",year:"1867-1934",tag:"Fisica/Chimica",critic:9.9,pub:9.6,desc:"Metodo sperimentale rigoroso e due premi Nobel in discipline diverse."},
+        {name:"Marie Curie",year:"1867-1934",tag:"Fisica/Chimica",critic:9.9,pub:9.6,desc:"Metodo sperimentale rigoroso e due premi Nobel."},
         {name:"Albert Einstein",year:"1879-1955",tag:"Teoria",critic:9.9,pub:9.7,desc:"Riformulazione di spazio, tempo e gravità."},
         {name:"Alan Turing",year:"1912-1954",tag:"Informatica",critic:9.8,pub:9.5,desc:"Modello formale del calcolo e crittanalisi."}
       ]
@@ -409,15 +411,15 @@
     ];
 
     const RECIPES = [
-      {name:"Pasta al Pomodoro Espresso",cat:"Mamme · Veloci",time:"15 min",steps:"Passata di qualità, aglio o cipolla, olio EVO e basilico."},
-      {name:"Frittatina di Zucchine",cat:"Mamme · Veloci",time:"12 min",steps:"Uova, zucchine sottili e parmigiano in padella antiaderente."},
-      {name:"Crema di Riso & Verdure",cat:"Mamme · Bimbi",time:"20 min",steps:"Cottura dolce con olio EVO a crudo e ricotta fresca."},
-      {name:"Polpettine Morbide al Vapore",cat:"Mamme · Bimbi",time:"25 min",steps:"Tacchino o pollo, mollica, uovo e verdura tritata."},
-      {name:"Ragù di Verdure per Freezer",cat:"Mamme · Batch",time:"50 min",steps:"Doppia dose porzionata in contenitori ermetici."},
-      {name:"Banana Bread Senza Zuccheri",cat:"Mamme · Merende",time:"45 min",steps:"Banane mature, fiocchi d'avena, uova e cannella."},
-      {name:"Carbonara",cat:"Primi",time:"20 min",steps:"Guanciale, tuorli, pecorino romano, pepe e acqua di cottura."},
-      {name:"Polpette al Sugo",cat:"Secondi",time:"40 min",steps:"Cottura lenta nel sugo di pomodoro."},
-      {name:"Tiramisù",cat:"Dolci",time:"25 min",steps:"Savoiardi al caffè, mascarpone e cacao."}
+      {name:"Pasta al Pomodoro Espresso",cat:"Mamme · Veloci",time:"15 min",steps:["Metti a bollire l'acqua salata e scalda un filo d'olio EVO con aglio o cipolla tritata.","Versa la passata di pomodoro, regola di sale e cuoci a fuoco medio per 10 minuti.","Scola la pasta al dente, saltala nel sugo e chiudi con basilico fresco."]},
+      {name:"Frittatina di Zucchine",cat:"Mamme · Veloci",time:"12 min",steps:["Grattugia le zucchine sottili e sbatti le uova con parmigiano e un pizzico di sale.","Scalda una padella antiaderente con un filo d'olio e versa il composto.","Copri 4 minuti, gira la frittatina e completa la cottura sull'altro lato."]},
+      {name:"Crema di Riso & Verdure",cat:"Mamme · Bimbi",time:"20 min",steps:["Lessa carota e zucchina a cubetti in poca acqua fino a renderle tenere.","Unisci il riso e porta a cottura mantenendo una consistenza cremosa.","Frulla o schiaccia, poi completa con olio EVO a crudo e ricotta fresca."]},
+      {name:"Polpettine Morbide al Vapore",cat:"Mamme · Bimbi",time:"25 min",steps:["Mescola carne bianca tritata, mollica ammollata, uovo e verdura finissima.","Forma piccole palline adatte alle mani dei bambini.","Cuoci al vapore per 12-15 minuti finché risultano succose e ben cotte."]},
+      {name:"Ragù di Verdure per Freezer",cat:"Mamme · Batch",time:"50 min",steps:["Trita sedano, carota, cipolla e unisci legumi o macinato in un tegame capiente.","Aggiungi passata e brodo leggero, poi sobbolli piano per 40 minuti.","Fai raffreddare del tutto, dividi in porzioni e congela."]},
+      {name:"Banana Bread Senza Zuccheri",cat:"Mamme · Merende",time:"45 min",steps:["Schiaccia le banane mature e amalgamale con uova e un goccio d'olio.","Incorpora fiocchi d'avena macinati, lievito e cannella fino a impasto omogeneo.","Versa nello stampo e inforna a 180 °C per circa 35 minuti."]},
+      {name:"Carbonara",cat:"Primi",time:"20 min",steps:["Rosola il guanciale a listarelle a fuoco dolce finché diventa croccante, poi spegni.","Mescola tuorli, pecorino romano grattugiato e pepe nero in una ciotola.","Scola la pasta, uniscila al guanciale fuori dal fuoco e manteca con la crema e acqua di cottura."]},
+      {name:"Polpette al Sugo",cat:"Secondi",time:"40 min",steps:["Impasta carne, pane, uovo, prezzemolo e formaggio, quindi forma le polpette.","Prepara un sugo semplice di pomodoro e immergi le polpette a fuoco dolce.","Cuoci coperte per 25-30 minuti girandole una volta."]},
+      {name:"Tiramisù",cat:"Dolci",time:"25 min",steps:["Monta i tuorli con lo zucchero e incorpora il mascarpone fino a crema liscia.","Inzuppa velocemente i savoiardi nel caffè freddo senza romperli.","Alterna strati di biscotti e crema, poi riposa in frigo e spolvera di cacao."]}
     ];
 
     const QUIZ_BANK = [
@@ -432,6 +434,46 @@
     const storage = {
       get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
       set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+    };
+
+    // Audio Web Audio sbloccato al primo gesto + toggle globale
+    let audioCtx = null;
+    let soundOn = storage.get("soundOn", true);
+    const globalAudioBtn = document.getElementById("globalAudioBtn");
+    function syncAudioBtn(){ globalAudioBtn.textContent = `Audio: ${soundOn ? "ON" : "OFF"}`; }
+    syncAudioBtn();
+
+    async function unlockAudio(){
+      if(!soundOn) return null;
+      try{
+        if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if(audioCtx.state === "suspended") await audioCtx.resume();
+        return audioCtx;
+      }catch(e){ return null; }
+    }
+    window.addEventListener("pointerdown", unlockAudio, {passive:true});
+    window.addEventListener("keydown", unlockAudio, {passive:true});
+
+    async function sfx(freq,dur=0.06,type="sine",gain=0.05){
+      const ctxA = await unlockAudio();
+      if(!ctxA || ctxA.state !== "running") return;
+      try{
+        const o = ctxA.createOscillator(), g = ctxA.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, ctxA.currentTime);
+        g.gain.setValueAtTime(0.0001, ctxA.currentTime);
+        g.gain.exponentialRampToValueAtTime(gain, ctxA.currentTime + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + dur);
+        o.connect(g); g.connect(ctxA.destination);
+        o.start(); o.stop(ctxA.currentTime + dur + 0.01);
+      }catch(e){}
+    }
+
+    globalAudioBtn.onclick = async () => {
+      soundOn = !soundOn;
+      storage.set("soundOn", soundOn);
+      syncAudioBtn();
+      if(soundOn) await sfx(660, 0.09, "triangle", 0.06);
     };
 
     const customVideoIds = storage.get("customVideoIds",{});
@@ -618,7 +660,13 @@
     function renderRecipes(){
       const sel=recipeCatSelect.value, list=sel==="tutte"?RECIPES:RECIPES.filter(r=>r.cat===sel);
       document.getElementById("recipeCount").textContent=`${list.length} ricette`;
-      document.getElementById("recipesList").innerHTML=list.map(r=>`<div class="item"><div class="row"><span class="badge">${r.cat}</span><span class="badge">${r.time}</span></div><strong>${r.name}</strong><div class="muted">${r.steps}</div></div>`).join("");
+      document.getElementById("recipesList").innerHTML=list.map(r=>`
+        <div class="item">
+          <div class="row"><span class="badge">${r.cat}</span><span class="badge">${r.time}</span></div>
+          <strong>${r.name}</strong>
+          <ol class="steps-ol">${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+        </div>
+      `).join("");
     }
 
     function renderLocalSearch(){
@@ -646,8 +694,8 @@
       qBox.querySelectorAll(".quiz-opt").forEach(btn=>btn.onclick=()=>{
         const i=Number(btn.dataset.i);
         qBox.querySelectorAll(".quiz-opt").forEach(b=>b.disabled=true);
-        if(i===item.a){btn.classList.add("ok");quizScore+=10;}
-        else{btn.classList.add("no");qBox.querySelector(`[data-i="${item.a}"]`).classList.add("ok");}
+        if(i===item.a){btn.classList.add("ok");quizScore+=10;sfx(760,0.08,"triangle",0.05);}
+        else{btn.classList.add("no");qBox.querySelector(`[data-i="${item.a}"]`).classList.add("ok");sfx(210,0.12,"sawtooth",0.05);}
         document.getElementById("quizScore").textContent=`Punteggio: ${quizScore}`;
       });
     }
@@ -739,10 +787,6 @@
     const keys={};
     window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;});
     window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
-    let audioCtx=null;
-    function sfx(freq,dur=0.06,type="sine",gain=0.045){
-      try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.value=gain;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);}catch(e){}
-    }
 
     // Ping Pong Neon
     const pCanvas=document.getElementById("pongCanvas"),pCtx=pCanvas.getContext("2d");
@@ -757,12 +801,12 @@
       if(keys["s"]||keys["arrowdown"])pY=Math.min(260,pY+6);
       pBall.x+=pBall.vx;pBall.y+=pBall.vy;
       pTrail.push({x:pBall.x,y:pBall.y});if(pTrail.length>12)pTrail.shift();
-      if(pBall.y<8||pBall.y>322){pBall.vy*=-1;sfx(320,0.04,"triangle",0.03);}
+      if(pBall.y<8||pBall.y>322){pBall.vy*=-1;sfx(320,0.04,"triangle",0.04);}
       pAiY+=Math.sign(pBall.y-(pAiY+35))*Math.min(4.8,Math.abs(pBall.y-(pAiY+35))*0.13);
-      if(pBall.x<34&&pBall.y>pY&&pBall.y<pY+70){pBall.vx=Math.min(9.6,Math.abs(pBall.vx)*1.07);pBall.vy+=(pBall.y-(pY+35))*0.09+spin*0.12;sfx(560,0.05,"square",0.03);}
-      if(pBall.x>786&&pBall.y>pAiY&&pBall.y<pAiY+70){pBall.vx=-Math.min(9.6,Math.abs(pBall.vx)*1.07);pBall.vy+=(pBall.y-(pAiY+35))*0.09;sfx(440,0.05,"square",0.03);}
-      if(pBall.x<0){pScore[1]++;resetPongBall(-1);}
-      if(pBall.x>820){pScore[0]++;resetPongBall(1);}
+      if(pBall.x<34&&pBall.y>pY&&pBall.y<pY+70){pBall.vx=Math.min(9.6,Math.abs(pBall.vx)*1.07);pBall.vy+=(pBall.y-(pY+35))*0.09+spin*0.12;sfx(560,0.05,"square",0.04);}
+      if(pBall.x>786&&pBall.y>pAiY&&pBall.y<pAiY+70){pBall.vx=-Math.min(9.6,Math.abs(pBall.vx)*1.07);pBall.vy+=(pBall.y-(pAiY+35))*0.09;sfx(440,0.05,"square",0.04);}
+      if(pBall.x<0){pScore[1]++;sfx(200,0.12,"sawtooth",0.05);resetPongBall(-1);}
+      if(pBall.x>820){pScore[0]++;sfx(820,0.12,"triangle",0.05);resetPongBall(1);}
       if(pScore[0]>=7||pScore[1]>=7)resetPong();
       pCtx.fillStyle="#071224";pCtx.fillRect(0,0,820,330);
       pCtx.setLineDash([8,8]);pCtx.strokeStyle="#2b4c7e";pCtx.beginPath();pCtx.moveTo(410,0);pCtx.lineTo(410,330);pCtx.stroke();pCtx.setLineDash([]);
@@ -784,13 +828,13 @@
       if(keys["a"]||keys["arrowleft"])tPx=Math.max(60,tPx-6.2);
       if(keys["d"]||keys["arrowright"])tPx=Math.min(670,tPx+6.2);
       tBall.x+=tBall.vx;tBall.y+=tBall.vy;
-      if(tBall.x<68||tBall.x>752)tBall.vx*=-1;
+      if(tBall.x<68||tBall.x>752){tBall.vx*=-1;sfx(340,0.03,"triangle",0.03);}
       tAx+=Math.sign(tBall.x-(tAx+45))*Math.min(4.8,Math.abs(tBall.x-(tAx+45))*0.11);
-      if(tBall.y>304&&tBall.y<322&&tBall.x>tPx&&tBall.x<tPx+90){tBall.vy=-Math.abs(tBall.vy)*1.04;tBall.vx+=(tBall.x-(tPx+45))*0.1;sfx(520,0.04,"triangle",0.03);}
-      if(tBall.y<46&&tBall.y>28&&tBall.x>tAx&&tBall.x<tAx+90){tBall.vy=Math.abs(tBall.vy)*1.04;tBall.vx+=(tBall.x-(tAx+45))*0.1;sfx(420,0.04,"triangle",0.03);}
+      if(tBall.y>304&&tBall.y<322&&tBall.x>tPx&&tBall.x<tPx+90){tBall.vy=-Math.abs(tBall.vy)*1.04;tBall.vx+=(tBall.x-(tPx+45))*0.1;sfx(520,0.04,"triangle",0.04);}
+      if(tBall.y<46&&tBall.y>28&&tBall.x>tAx&&tBall.x<tAx+90){tBall.vy=Math.abs(tBall.vy)*1.04;tBall.vx+=(tBall.x-(tAx+45))*0.1;sfx(420,0.04,"triangle",0.04);}
       if(tBall.y>350){tPts[1]++;tBall={x:410,y:175,vx:(Math.random()*4-2),vy:-4.5};}
       if(tBall.y<0){tPts[0]++;tBall={x:410,y:175,vx:(Math.random()*4-2),vy:4.5};}
-      if(tPts[0]>=4&&tPts[0]-tPts[1]>=2){tGames[0]++;tPts=[0,0];}
+      if(tPts[0]>=4&&tPts[0]-tPts[1]>=2){tGames[0]++;tPts=[0,0];sfx(880,0.12,"triangle",0.05);}
       if(tPts[1]>=4&&tPts[1]-tPts[0]>=2){tGames[1]++;tPts=[0,0];}
       tCtx.fillStyle="#9a3412";tCtx.fillRect(0,0,820,350);
       tCtx.strokeStyle="#ffedd5";tCtx.lineWidth=3;tCtx.strokeRect(60,20,700,310);
@@ -822,8 +866,8 @@
       const head={x:Math.max(10,Math.min(810,slSegments[0].x+Math.cos(slAngle)*spd)),y:Math.max(10,Math.min(350,slSegments[0].y+Math.sin(slAngle)*spd))};
       slSegments.unshift(head);
       if(boosting&&slSegments.length>14&&Math.random()<0.18)slSegments.pop();
-      slFoods.forEach((f,idx)=>{if(Math.hypot(f.x-head.x,f.y-head.y)<13){slScore+=10;slSegments.push({...slSegments[slSegments.length-1]});slFoods[idx]={x:12+Math.random()*796,y:12+Math.random()*336,c:["#22c55e","#38bdf8","#f59e0b","#f472b6"][Math.floor(Math.random()*4)]};}});
-      slBots.forEach(b=>{b.a+=(Math.random()-0.5)*0.22;const bh={x:Math.max(12,Math.min(808,b.x+Math.cos(b.a)*1.8)),y:Math.max(12,Math.min(348,b.y+Math.sin(b.a)*1.8))};b.x=bh.x;b.y=bh.y;b.seg.unshift(bh);b.seg.pop();if(Math.hypot(bh.x-head.x,bh.y-head.y)<10)resetSlither();});
+      slFoods.forEach((f,idx)=>{if(Math.hypot(f.x-head.x,f.y-head.y)<13){slScore+=10;slSegments.push({...slSegments[slSegments.length-1]});sfx(680,0.04,"sine",0.035);slFoods[idx]={x:12+Math.random()*796,y:12+Math.random()*336,c:["#22c55e","#38bdf8","#f59e0b","#f472b6"][Math.floor(Math.random()*4)]};}});
+      slBots.forEach(b=>{b.a+=(Math.random()-0.5)*0.22;const bh={x:Math.max(12,Math.min(808,b.x+Math.cos(b.a)*1.8)),y:Math.max(12,Math.min(348,b.y+Math.sin(b.a)*1.8))};b.x=bh.x;b.y=bh.y;b.seg.unshift(bh);b.seg.pop();if(Math.hypot(bh.x-head.x,bh.y-head.y)<10){sfx(160,0.16,"sawtooth",0.05);resetSlither();}});
       slCtx.fillStyle="#05080f";slCtx.fillRect(0,0,820,360);
       slFoods.forEach(f=>{slCtx.fillStyle=f.c;slCtx.beginPath();slCtx.arc(f.x,f.y,4.5,0,Math.PI*2);slCtx.fill();});
       slBots.forEach(b=>b.seg.forEach((p,i)=>{slCtx.fillStyle=i===0?"#fb7185":"#9f1239";slCtx.beginPath();slCtx.arc(p.x,p.y,6.5,0,Math.PI*2);slCtx.fill();}));
@@ -839,9 +883,9 @@
       snake=[{x:9,y:6},{x:8,y:6},{x:7,y:6}];dir={x:1,y:0};sScore=0;food={x:14,y:6};clearInterval(sTimer);
       sTimer=setInterval(()=>{
         const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
-        if(head.x<0||head.y<0||head.x>=24||head.y>=16||snake.some(p=>p.x===head.x&&p.y===head.y)){resetSnake();return;}
+        if(head.x<0||head.y<0||head.x>=24||head.y>=16||snake.some(p=>p.x===head.x&&p.y===head.y)){sfx(160,0.14,"sawtooth",0.05);resetSnake();return;}
         snake.unshift(head);
-        if(head.x===food.x&&head.y===food.y){sScore+=10;food={x:Math.floor(Math.random()*24),y:Math.floor(Math.random()*16)};sfx(640,0.04,"sine",0.03);}else snake.pop();
+        if(head.x===food.x&&head.y===food.y){sScore+=10;food={x:Math.floor(Math.random()*24),y:Math.floor(Math.random()*16)};sfx(640,0.04,"sine",0.04);}else snake.pop();
         document.getElementById("snakeHud").textContent=`Punti: ${sScore}`;
         sCtx.fillStyle="#05080f";sCtx.fillRect(0,0,360,240);sCtx.fillStyle="#ef4444";sCtx.fillRect(food.x*15,food.y*15,13,13);
         snake.forEach((p,i)=>{sCtx.fillStyle=i===0?"#86efac":"#22c55e";sCtx.fillRect(p.x*15,p.y*15,13,13);});
@@ -859,12 +903,12 @@
     function resetMemory(){
       const cards=[...SYMS,...SYMS].sort(()=>Math.random()-0.5);memOpen=[];memMoves=0;memMatched=0;
       const g=document.getElementById("memoryGrid");
-      g.innerHTML=cards.map((sym,idx)=>`<button type="button" class="card-btn" data-sym="${sym}">?</button>`).join("");
+      g.innerHTML=cards.map((sym)=>`<button type="button" class="card-btn" data-sym="${sym}">?</button>`).join("");
       document.getElementById("memoryHud").textContent="Mosse: 0 · Coppie: 0/8";
       g.querySelectorAll(".card-btn").forEach(btn=>btn.onclick=()=>{
         if(btn.classList.contains("open")||btn.classList.contains("done")||memOpen.length===2)return;
-        btn.textContent=btn.dataset.sym;btn.classList.add("open");memOpen.push(btn);
-        if(memOpen.length===2){memMoves++;const[a,b]=memOpen;if(a.dataset.sym===b.dataset.sym){a.classList.add("done");b.classList.add("done");memMatched++;memOpen=[];}else setTimeout(()=>{a.textContent="?";b.textContent="?";a.classList.remove("open");b.classList.remove("open");memOpen=[];},550);document.getElementById("memoryHud").textContent=`Mosse: ${memMoves} · Coppie: ${memMatched}/8`;}
+        btn.textContent=btn.dataset.sym;btn.classList.add("open");memOpen.push(btn);sfx(520,0.04,"sine",0.03);
+        if(memOpen.length===2){memMoves++;const[a,b]=memOpen;if(a.dataset.sym===b.dataset.sym){a.classList.add("done");b.classList.add("done");memMatched++;memOpen=[];sfx(780,0.08,"triangle",0.05);}else setTimeout(()=>{a.textContent="?";b.textContent="?";a.classList.remove("open");b.classList.remove("open");memOpen=[];},550);document.getElementById("memoryHud").textContent=`Mosse: ${memMoves} · Coppie: ${memMatched}/8`;}
       });
     }
     document.getElementById("memoryReset").onclick=resetMemory;
@@ -872,22 +916,21 @@
     let reflexState="idle",reflexStart=0,reflexTimer=null,reflexBest=storage.get("reflexBest",null);
     if(reflexBest!==null)document.getElementById("reflexBest").textContent=`Record: ${reflexBest} ms`;
     reflexBox.onclick=()=>{
-      if(reflexState==="idle"||reflexState==="done"){reflexState="wait";reflexBox.style.background="#7f1d1d";reflexBox.textContent="Aspetta il verde...";reflexTimer=setTimeout(()=>{reflexState="go";reflexStart=performance.now();reflexBox.style.background="#14532d";reflexBox.textContent="CLICCA ORA!";},800+Math.random()*1800);}
-      else if(reflexState==="wait"){clearTimeout(reflexTimer);reflexState="done";reflexBox.style.background="#78350f";reflexBox.textContent="Troppo presto!";}
-      else{const ms=Math.round(performance.now()-reflexStart);reflexBest=reflexBest===null?ms:Math.min(reflexBest,ms);storage.set("reflexBest",reflexBest);document.getElementById("reflexBest").textContent=`Record: ${reflexBest} ms`;reflexState="done";reflexBox.style.background="#1e3a8a";reflexBox.textContent=`${ms} ms — Riprova`;}
+      if(reflexState==="idle"||reflexState==="done"){reflexState="wait";reflexBox.style.background="#7f1d1d";reflexBox.textContent="Aspetta il verde...";reflexTimer=setTimeout(()=>{reflexState="go";reflexStart=performance.now();reflexBox.style.background="#14532d";reflexBox.textContent="CLICCA ORA!";sfx(920,0.06,"triangle",0.05);},800+Math.random()*1800);}
+      else if(reflexState==="wait"){clearTimeout(reflexTimer);reflexState="done";reflexBox.style.background="#78350f";reflexBox.textContent="Troppo presto!";sfx(180,0.1,"sawtooth",0.04);}
+      else{const ms=Math.round(performance.now()-reflexStart);reflexBest=reflexBest===null?ms:Math.min(reflexBest,ms);storage.set("reflexBest",reflexBest);document.getElementById("reflexBest").textContent=`Record: ${reflexBest} ms`;reflexState="done";reflexBox.style.background="#1e3a8a";reflexBox.textContent=`${ms} ms — Riprova`;sfx(660,0.08,"triangle",0.05);}
     };
 
     // Doom 3D Raycaster
     const MAPS=[["111111111111","100000000001","101100001101","100000000001","100101101001","100000000001","111111111111"],["111111111111","100010000001","101010111001","100000001001","101110100001","100000000001","111111111111"]];
     const canvas=document.getElementById("doomCanvas"),ctx=canvas.getContext("2d");
-    let level=0,px=1.5,py=1.5,pa=0,hp=100,ammo=12,score=0,recoil=0,hitFlash=0,tracer=0,soundOn=true,enemies=[],stepPhase=0;
+    let level=0,px=1.5,py=1.5,pa=0,hp=100,ammo=12,score=0,recoil=0,hitFlash=0,tracer=0,enemies=[],stepPhase=0;
     function spawnLevel(lv){level=lv%MAPS.length;px=1.5;py=1.5;pa=0;ammo=12;recoil=0;hitFlash=0;enemies=[{x:9.5,y:1.5,alive:true},{x:5.5,y:3.5,alive:true},{x:9.5,y:5.5,alive:true},{x:3.5,y:5.5,alive:true}];}
     function resetGame(){hp=100;score=0;spawnLevel(0);}
     function isWall(x,y){const m=MAPS[level],mx=Math.floor(x),my=Math.floor(y);return!m[my]||!m[my][mx]||m[my][mx]==="1";}
-    function reloadAmmo(){if(ammo<12){ammo=12;if(soundOn)sfx(520,0.08,"triangle",0.04);}}
-    function shoot(){if(ammo<=0){if(soundOn)sfx(140,0.05,"sawtooth",0.03);return;}ammo--;recoil=14;tracer=6;if(soundOn)sfx(190,0.09,"sawtooth",0.06);let hit=null,best=99;for(const e of enemies){if(!e.alive)continue;const dx=e.x-px,dy=e.y-py,dist=Math.hypot(dx,dy);let ang=Math.atan2(dy,dx)-pa;while(ang>Math.PI)ang-=Math.PI*2;while(ang<-Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<0.16&&dist<best){best=dist;hit=e;}}if(hit){hit.alive=false;score+=50;if(soundOn)sfx(740,0.12,"square",0.05);}if(enemies.every(e=>!e.alive)){score+=100;spawnLevel(level+1);}}
+    function reloadAmmo(){if(ammo<12){ammo=12;sfx(520,0.08,"triangle",0.05);}}
+    function shoot(){if(ammo<=0){sfx(140,0.05,"sawtooth",0.04);return;}ammo--;recoil=14;tracer=6;sfx(190,0.09,"sawtooth",0.07);let hit=null,best=99;for(const e of enemies){if(!e.alive)continue;const dx=e.x-px,dy=e.y-py,dist=Math.hypot(dx,dy);let ang=Math.atan2(dy,dx)-pa;while(ang>Math.PI)ang-=Math.PI*2;while(ang<-Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<0.16&&dist<best){best=dist;hit=e;}}if(hit){hit.alive=false;score+=50;sfx(740,0.12,"square",0.06);}if(enemies.every(e=>!e.alive)){score+=100;sfx(980,0.22,"triangle",0.07);spawnLevel(level+1);}}
     document.getElementById("doomReload").onclick=reloadAmmo;
-    document.getElementById("doomSound").onclick=e=>{soundOn=!soundOn;e.target.textContent=`Audio: ${soundOn?"ON":"OFF"}`;};
     document.getElementById("doomReset").onclick=resetGame;
     document.getElementById("fire").onclick=shoot;canvas.onclick=shoot;
     window.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();shoot();}if(e.key.toLowerCase()==="r")reloadAmmo();});
@@ -900,7 +943,7 @@
       const nx=px+(Math.cos(pa)*mf-Math.sin(pa)*st)*spd,ny=py+(Math.sin(pa)*mf+Math.cos(pa)*st)*spd;
       if(!isWall(nx,py))px=nx;if(!isWall(px,ny))py=ny;
       if(mf||st)stepPhase+=0.18;
-      for(const e of enemies){if(!e.alive)continue;const dx=px-e.x,dy=py-e.y,d=Math.hypot(dx,dy);if(d>1.1&&d<7){const ex=e.x+(dx/d)*0.015,ey=e.y+(dy/d)*0.015;if(!isWall(ex,ey)){e.x=ex;e.y=ey;}}if(d<1.05&&Math.random()<0.03){hp=Math.max(0,hp-5);hitFlash=0.35;if(hp===0)resetGame();}}
+      for(const e of enemies){if(!e.alive)continue;const dx=px-e.x,dy=py-e.y,d=Math.hypot(dx,dy);if(d>1.1&&d<7){const ex=e.x+(dx/d)*0.015,ey=e.y+(dy/d)*0.015;if(!isWall(ex,ey)){e.x=ex;e.y=ey;}}if(d<1.05&&Math.random()<0.03){hp=Math.max(0,hp-5);hitFlash=0.35;sfx(95,0.12,"sawtooth",0.06);if(hp===0)resetGame();}}
       const bob=Math.sin(stepPhase)*5;
       const sky=ctx.createLinearGradient(0,0,0,canvas.height/2);sky.addColorStop(0,"#050811");sky.addColorStop(1,"#1e293b");ctx.fillStyle=sky;ctx.fillRect(0,0,canvas.width,canvas.height/2);
       const floor=ctx.createLinearGradient(0,canvas.height/2,0,canvas.height);floor.addColorStop(0,"#1f2937");floor.addColorStop(1,"#060911");ctx.fillStyle=floor;ctx.fillRect(0,canvas.height/2,canvas.width,canvas.height/2);
