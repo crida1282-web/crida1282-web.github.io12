@@ -55,13 +55,18 @@ const GOAT_SEED = {
 
 const RANKING_CATS = Object.keys(GOAT_SEED);
 const RANKINGS_DATA = {};
-RANKING_CATS.forEach((cat) => {
-  RANKINGS_DATA[cat] = GOAT_SEED[cat].map((name, i) => ({
-    name,
-    critic: Number((9.95 - i * 0.11).toFixed(2)),
-    pub: Number((9.98 - i * 0.09).toFixed(2)),
-    desc: `#${i + 1} All-Time · ${cat}`
-  }));
+RANKING_CATS.forEach((cat, ci) => {
+  RANKINGS_DATA[cat] = GOAT_SEED[cat].map((name, i) => {
+    const wave = Math.sin((ci * 7 + i * 3) * 0.65) * 0.22;
+    const critic = Number(Math.max(7.4, Math.min(9.98, 9.82 - i * 0.14 + wave)).toFixed(2));
+    const pub = Number(Math.max(7.6, Math.min(9.99, 9.9 - i * 0.11 - wave * 0.8)).toFixed(2));
+    return {
+      name,
+      critic,
+      pub,
+      desc: `Riferimento storico in ${cat} · Posizione #${i + 1}`
+    };
+  });
 });
 
 const VIDEO_SEEDS = [
