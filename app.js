@@ -3,10 +3,12 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 
+const fallbackEmail = typeof DEFAULT_EMAIL === "string" ? DEFAULT_EMAIL : "dagostinoger76@gmail.com";
+
 let wallet = store.get("hub50x_wallet_v1", {
   credits: 500, gems: 0, weapons: ["pistol"], eq: "pistol",
   wlv: { pistol: 1, shotgun: 1, rifle: 1, plasma: 1, rail: 1 },
-  perks: [], receipts: [], workerUrl: "", playerId: "player-demo-1", email: DEFAULT_EMAIL
+  perks: [], receipts: [], workerUrl: "", playerId: "player-demo-1", email: fallbackEmail
 });
 let customYt = store.get("hub50x_yt_v1", {});
 const activeEmbeds = new Set();
@@ -41,7 +43,7 @@ function updateLoopBadge() {
 function saveWallet() {
   store.set("hub50x_wallet_v1", wallet);
   document.getElementById("walletBadge").textContent = `Crediti: ${wallet.credits} · Gemme: ${wallet.gems}`;
-  const em = wallet.email || DEFAULT_EMAIL;
+  const em = wallet.email || fallbackEmail;
   const fe = document.getElementById("footerEmail");
   fe.textContent = em; fe.href = "mailto:" + em;
   document.getElementById("checkoutUrl").value = wallet.workerUrl || "";
@@ -76,7 +78,16 @@ document.querySelectorAll(".tab").forEach((el) => {
 });
 document.addEventListener("visibilitychange", () => { doom.sync(); arcade.sync(); updateLoopBadge(); });
 
-async function jget(u) { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch { return null; } }
+async function jget(u) {
+  try {
+    const r = await fetch(u);
+    if (!r.ok) return null;
+    return await r.json();
+  } catch {
+    return null;
+  }
+}
+
 async function doSearch() {
   const q = document.getElementById("q").value.trim() || "Diego Armando Maradona";
   const enc = encodeURIComponent(q);
@@ -85,20 +96,26 @@ async function doSearch() {
   document.getElementById("gLink").href = gUrl;
   document.getElementById("ytLink").href = ytUrl;
 
+  const aiTitle = document.getElementById("aiTitle");
+  const aiBody = document.getElementById("aiBody");
+  const grid = document.getElementById("searchGrid");
+  aiTitle.textContent = `Ricerca in corso: "${q}"`;
+  aiBody.textContent = "Interrogazione Wikipedia, DuckDuckGo e OpenLibrary...";
+
   let w = await jget("https://it.wikipedia.org/api/rest_v1/page/summary/" + enc);
   if (!w?.extract) w = await jget("https://en.wikipedia.org/api/rest_v1/page/summary/" + enc);
   const [d, b] = await Promise.all([
     jget("https://api.duckduckgo.com/?q=" + enc + "&format=json&no_html=1"),
-    jget("https://openlibrary.org/search.json?q=" + enc + "&limit=3")
+    jget("https://openlibrary.org/search.json?q=" + enc + "&limit=4")
   ]);
 
   const summary = w?.extract || d?.AbstractText || `Nessun estratto diretto per "${q}". Apri Google o YouTube per i risultati completi.`;
-  document.getElementById("aiTitle").textContent = `Riassunto AI: "${q}"`;
-  document.getElementById("aiBody").textContent = clipText(summary, 520);
+  aiTitle.textContent = `Riassunto AI: "${q}"`;
+  aiBody.textContent = clipText(summary, 520);
 
   const cards = [];
   if (w?.extract) {
-    const thumb = w.thumbnail?.source ? `<img src="${w.thumbnail.source}" alt="${w.title}" style="width:100%;height:140px;object-fit:cover;border-radius:8px" />` : "";
+    const thumb = w.thumbnail?.source ? `<img class="thumb-portrait" src="${w.thumbnail.source}" alt="${w.title}" />` : "";
     const wikiUrl = w.content_urls?.desktop?.page || ("https://it.wikipedia.org/wiki/" + enc);
     cards.push(`<div class="item">${thumb}<span class="pill">Wikipedia</span><strong>${w.title}</strong><p class="muted">${clipText(w.extract, 260)}</p><a href="${wikiUrl}" target="_blank" rel="noopener">Apri voce →</a></div>`);
   }
@@ -106,33 +123,38 @@ async function doSearch() {
     const ddgUrl = d.AbstractURL || ("https://duckduckgo.com/?q=" + enc);
     cards.push(`<div class="item"><span class="pill">DuckDuckGo</span><strong>${d.Heading || q}</strong><p class="muted">${clipText(d.AbstractText, 240)}</p><a href="${ddgUrl}" target="_blank" rel="noopener">Apri fonte →</a></div>`);
   }
-  (b?.docs || []).forEach((x) => {
-    const cover = x.cover_i ? `<img src="https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg" alt="${x.title}" style="width:100%;height:140px;object-fit:cover;border-radius:8px" />` : "";
+  const qTokens = q.toLowerCase().split(/\s+/).filter((t) => t.length >= 3);
+  const books = (b?.docs || []).filter((x) => !qTokens.length || qTokens.some((t) => (x.title || "").toLowerCase().includes(t))).slice(0, 2);
+  books.forEach((x) => {
+    const cover = x.cover_i ? `<img class="thumb-book" src="https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg" alt="${x.title}" />` : "";
     const olUrl = "https://openlibrary.org" + (x.key || "");
     cards.push(`<div class="item">${cover}<span class="pill">Libro · OpenLibrary</span><strong>${x.title}</strong><p class="muted">${x.author_name?.[0] || "Autore N/D"}${x.first_publish_year ? " · " + x.first_publish_year : ""}</p><a href="${olUrl}" target="_blank" rel="noopener">Scheda libro →</a></div>`);
   });
   cards.push(`<div class="item"><span class="pill warn">Web &amp; Video</span><strong>Ricerca esterna</strong><p class="muted">Confronta risultati indicizzati e video correlati.</p><div class="actions"><a href="${gUrl}" target="_blank" rel="noopener">Google →</a><a href="${ytUrl}" target="_blank" rel="noopener">YouTube →</a></div></div>`);
-  document.getElementById("searchGrid").innerHTML = cards.join("");
+  grid.innerHTML = cards.join("");
 }
 document.getElementById("searchBtn").onclick = doSearch;
 document.getElementById("q").addEventListener("keydown", (e) => { if (e.key === "Enter") doSearch(); });
 
 const catSelect = document.getElementById("catSelect");
-RANKING_CATS.forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c; catSelect.appendChild(o); });
+const cats = typeof RANKING_CATS !== "undefined" ? RANKING_CATS : [];
+const rData = typeof RANKINGS_DATA !== "undefined" ? RANKINGS_DATA : {};
+cats.forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c; catSelect.appendChild(o); });
 function renderRank() {
   const c = catSelect.value, s = document.getElementById("rankSort").value, f = document.getElementById("rankSearch").value.trim().toLowerCase();
-  let list = (RANKINGS_DATA[c] || []).map((x) => ({ ...x, avg: Number(((x.critic + x.pub) / 2).toFixed(2)), gap: Number(Math.abs(x.pub - x.critic).toFixed(2)) }));
+  let list = (rData[c] || []).map((x) => ({ ...x, avg: Number(((x.critic + x.pub) / 2).toFixed(2)), gap: Number(Math.abs(x.pub - x.critic).toFixed(2)) }));
   if (f) list = list.filter((x) => x.name.toLowerCase().includes(f));
   list.sort((a, b) => s === "pub" ? b.pub - a.pub : s === "critic" ? b.critic - a.critic : s === "gap" ? b.gap - a.gap : b.avg - a.avg);
-  document.getElementById("rankMeta").textContent = `${RANKING_CATS.length} cat · ${list.length} voci`;
+  document.getElementById("rankMeta").textContent = `${cats.length} cat · ${list.length} voci`;
   document.getElementById("rankGrid").innerHTML = list.map((x, i) => `<div class="item"><div class="rank-row"><strong>#${i + 1} ${x.name}</strong><span class="pill">${x.avg}</span></div><span class="muted">P ${x.pub} · C ${x.critic}</span></div>`).join("");
 }
 catSelect.onchange = document.getElementById("rankSort").onchange = document.getElementById("rankSearch").oninput = renderRank;
 
+const vids = typeof VIDEOS !== "undefined" ? VIDEOS : [];
 function renderVid() {
   const c = document.getElementById("vidCat").value, f = document.getElementById("vidSearch").value.trim().toLowerCase();
-  const list = VIDEOS.filter((v) => (c === "all" || v.cat === c) && (!f || v.title.toLowerCase().includes(f)));
-  document.getElementById("vidMeta").textContent = `${list.length}/50 video`;
+  const list = vids.filter((v) => (c === "all" || v.cat === c) && (!f || v.title.toLowerCase().includes(f)));
+  document.getElementById("vidMeta").textContent = `${list.length}/${vids.length} video`;
   document.getElementById("vidGrid").innerHTML = list.map((v) => {
     const ytId = customYt[v.id] || v.yt || "";
     const ytUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(v.q);
@@ -154,8 +176,10 @@ function renderVid() {
 }
 document.getElementById("vidCat").onchange = document.getElementById("vidSearch").oninput = renderVid;
 
+const qBank = typeof QUIZ_BANK !== "undefined" ? QUIZ_BANK : [];
 function nextQuiz() {
-  const t = document.getElementById("qTopic").value, pool = t === "all" ? QUIZ_BANK : QUIZ_BANK.filter((x) => x.t === t);
+  if (!qBank.length) return;
+  const t = document.getElementById("qTopic").value, pool = t === "all" ? qBank : qBank.filter((x) => x.t === t);
   const item = pool[Math.floor(Math.random() * pool.length)];
   const pairs = item.o.map((txt, idx) => ({ txt, ok: idx === item.a })).sort(() => Math.random() - 0.5);
   const box = document.getElementById("qBox");
@@ -172,9 +196,10 @@ function nextQuiz() {
 }
 document.getElementById("qTopic").onchange = document.getElementById("qNext").onclick = nextQuiz;
 
+const recList = typeof RECIPES !== "undefined" ? RECIPES : [];
 function renderRec() {
   const c = document.getElementById("rCat").value, f = document.getElementById("rSearch").value.trim().toLowerCase();
-  const list = RECIPES.filter((r) => (c === "all" || r.cat === c) && (!f || r.name.toLowerCase().includes(f)));
+  const list = recList.filter((r) => (c === "all" || r.cat === c) && (!f || r.name.toLowerCase().includes(f)));
   document.getElementById("rGrid").innerHTML = list.map((r) => `<div class="item"><span class="pill">${r.cat} · ${r.time}</span><strong>${r.name}</strong><p class="muted">${r.steps.join(" ")}</p></div>`).join("");
 }
 document.getElementById("rCat").onchange = document.getElementById("rSearch").oninput = renderRec;
@@ -224,7 +249,7 @@ function renderIap() {
 document.getElementById("saveCfg").onclick = async () => {
   wallet.workerUrl = document.getElementById("checkoutUrl").value.trim().replace(/\/+$/, "");
   wallet.playerId = document.getElementById("playerIdInput").value.trim() || "player-demo-1";
-  wallet.email = document.getElementById("contactEmailInput").value.trim() || DEFAULT_EMAIL;
+  wallet.email = document.getElementById("contactEmailInput").value.trim() || fallbackEmail;
   saveWallet();
   await syncBalanceFromWorker();
 };
