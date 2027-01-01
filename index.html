@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Pubblico vs Critica: classifiche stabili, schede enciclopediche live, minigiochi arcade e quiz interattivi.">
+<meta name="description" content="Pubblico vs Critica: 1.000+ classifiche stabili in crescita mensile, schede Wikipedia, minigiochi arcade e quiz.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://crida1282-web.github.io/crida1282-web.github.io12/">
 <meta property="og:type" content="website">
@@ -22,16 +22,9 @@
 </script>
 <style>
   :root {
-    --bg: #0b1120;
-    --card: #1e293b;
-    --card-2: #0f172a;
-    --acc: #38bdf8;
-    --cri: #f59e0b;
-    --pub: #10b981;
-    --err: #ef4444;
-    --txt: #f8fafc;
-    --mut: #94a3b8;
-    --line: #334155;
+    --bg: #0b1120; --card: #1e293b; --card-2: #0f172a;
+    --acc: #38bdf8; --cri: #f59e0b; --pub: #10b981; --err: #ef4444;
+    --txt: #f8fafc; --mut: #94a3b8; --line: #334155;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   body { background: var(--bg); color: var(--txt); line-height: 1.5; }
@@ -55,7 +48,7 @@
     background: linear-gradient(90deg, #38bdf8, #818cf8, #10b981);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
-  .sub { color: var(--mut); max-width: 720px; margin: 0.45rem auto 1rem; font-size: 0.92rem; }
+  .sub { color: var(--mut); max-width: 740px; margin: 0.45rem auto 1rem; font-size: 0.92rem; }
   .sbox { max-width: 620px; margin: 0 auto; display: flex; gap: 0.4rem; }
   input[type="text"], input[type="number"], input[type="email"], textarea {
     padding: 0.75rem 1.05rem; border-radius: 14px; border: 2px solid var(--line);
@@ -226,26 +219,35 @@
 <script>
 const now = new Date();
 const monthsPassed = Math.max(0, (now.getFullYear() - 2026) * 12 + now.getMonth());
-const totalTarget = 1000 + monthsPassed * 10;
+const BASE_COUNT = 1000;
+const MONTHLY_GROWTH = 10;
+const totalTarget = BASE_COUNT + monthsPassed * MONTHLY_GROWTH;
 document.getElementById("liveBadge").textContent =
-  "Aggiornato al " + now.toLocaleDateString("it-IT") + " • " + totalTarget + " Classifiche • Voti curati stabili";
+  "Aggiornato al " + now.toLocaleDateString("it-IT") + " • " + totalTarget + " Classifiche (1000 + " + (monthsPassed * MONTHLY_GROWTH) + " mensili) • Voti stabili";
 
 const cats = [
   "Formula 1", "MotoGP", "Calcio", "Cinema", "Serie TV",
   "Cibo & Piatti", "Chef & Ristoranti", "Musica", "Videogiochi", "Anime & Manga"
 ];
 
+const angoli = [
+  "Confronto Storico", "Impatto Culturale", "Divisione Critica vs Fan",
+  "Picco di Carriera", "Eredità Moderna", "Sfida Diretta"
+];
+
+const epoche = ["Anni '70-'80", "Anni '90", "Anni 2000", "Anni 2010", "Era Contemporanea"];
+
 const gruppi = {
-  "Formula 1": [{ t: "Miglior Pilota di Formula 1", i: ["Ayrton Senna", "Michael Schumacher", "Lewis Hamilton", "Max Verstappen", "Alain Prost", "Niki Lauda"] }],
-  "MotoGP": [{ t: "Miglior Pilota nella Storia MotoGP", i: ["Valentino Rossi", "Giacomo Agostini", "Marc Márquez", "Casey Stoner", "Mick Doohan"] }],
-  "Calcio": [{ t: "Miglior Calciatore della Storia", i: ["Lionel Messi", "Diego Armando Maradona", "Pelé", "Cristiano Ronaldo", "Zinedine Zidane"] }],
-  "Cinema": [{ t: "Miglior Film nella Storia del Cinema", i: ["Il Padrino", "Quarto potere", "2001: Odissea nello spazio", "Pulp Fiction", "Interstellar"] }],
-  "Serie TV": [{ t: "Miglior Serie TV Drammatica", i: ["Breaking Bad", "I Soprano", "The Wire", "Better Call Saul", "Il Trono di Spade"] }],
-  "Cibo & Piatti": [{ t: "Miglior Piatto della Tradizione Italiana", i: ["Pizza Napoletana", "Spaghetti alla Carbonara", "Tiramisù", "Risotto alla milanese"] }],
-  "Chef & Ristoranti": [{ t: "Miglior Chef Italiano Contemporaneo", i: ["Massimo Bottura", "Antonino Cannavacciuolo", "Niko Romito", "Enrico Crippa"] }],
-  "Musica": [{ t: "Band più Influente del Rock/Pop", i: ["The Beatles", "Queen", "Pink Floyd", "Led Zeppelin"] }],
-  "Videogiochi": [{ t: "Miglior Videogioco della Storia", i: ["The Last of Us", "The Legend of Zelda: Breath of the Wild", "Red Dead Redemption 2", "Elden Ring"] }],
-  "Anime & Manga": [{ t: "Miglior Anime della Storia", i: ["Dragon Ball", "One Piece", "Attack on Titan", "Death Note"] }]
+  "Formula 1": [{ t: "Piloti Formula 1", i: ["Ayrton Senna", "Michael Schumacher", "Lewis Hamilton", "Max Verstappen", "Alain Prost", "Niki Lauda"] }],
+  "MotoGP": [{ t: "Piloti MotoGP", i: ["Valentino Rossi", "Giacomo Agostini", "Marc Márquez", "Casey Stoner", "Mick Doohan"] }],
+  "Calcio": [{ t: "Calciatori", i: ["Lionel Messi", "Diego Armando Maradona", "Pelé", "Cristiano Ronaldo", "Zinedine Zidane"] }],
+  "Cinema": [{ t: "Film", i: ["Il Padrino", "Quarto potere", "2001: Odissea nello spazio", "Pulp Fiction", "Interstellar"] }],
+  "Serie TV": [{ t: "Serie TV", i: ["Breaking Bad", "I Soprano", "The Wire", "Better Call Saul", "Il Trono di Spade"] }],
+  "Cibo & Piatti": [{ t: "Piatti Italiani", i: ["Pizza Napoletana", "Spaghetti alla Carbonara", "Tiramisù", "Risotto alla milanese"] }],
+  "Chef & Ristoranti": [{ t: "Chef Italiani", i: ["Massimo Bottura", "Antonino Cannavacciuolo", "Niko Romito", "Enrico Crippa"] }],
+  "Musica": [{ t: "Band Rock/Pop", i: ["The Beatles", "Queen", "Pink Floyd", "Led Zeppelin"] }],
+  "Videogiochi": [{ t: "Videogiochi", i: ["The Last of Us", "The Legend of Zelda: Breath of the Wild", "Red Dead Redemption 2", "Elden Ring"] }],
+  "Anime & Manga": [{ t: "Anime", i: ["Dragon Ball", "One Piece", "Attack on Titan", "Death Note"] }]
 };
 
 const votiReali = {
@@ -283,21 +285,42 @@ const votiReali = {
   "Antonino Cannavacciuolo": { c: 9.4, p: 9.7, m: "Tecnica solida e fortissimo impatto popolare." }
 };
 
-const classifiche = [];
-for (let g = 0; g < totalTarget; g++) {
-  const cat = cats[g % cats.length];
-  const tema = gruppi[cat][0];
-  const ed = Math.floor(g / cats.length) + 1;
-  const voci = tema.i.slice(0, 4).map((nome, k) => {
-    const d = votiReali[nome];
-    const c = d ? d.c : +(8.7 + ((nome.length + k) % 8) / 10).toFixed(1);
-    const p = d ? d.p : +(8.8 + ((nome.length * 2 + k) % 8) / 10).toFixed(1);
-    const m = d ? d.m : "Confronto stabile tra valutazione tecnica e gradimento popolare.";
-    return { nome, c, p, m };
-  });
-  classifiche.push({ cat, titolo: ed === 1 ? tema.t : `${tema.t} (Ed. #${ed})`, voci });
+function buildClassifiche() {
+  const list = [];
+  for (let g = 0; g < totalTarget; g++) {
+    const cat = cats[g % cats.length];
+    const tema = gruppi[cat][0];
+    const slot = Math.floor(g / cats.length);
+    const isMonthlyExtra = g >= BASE_COUNT;
+    const angolo = angoli[slot % angoli.length];
+    const epoca = epoche[Math.floor(slot / angoli.length) % epoche.length];
+    const rot = slot % tema.i.length;
+    const pool = [...tema.i.slice(rot), ...tema.i.slice(0, rot)].slice(0, 4);
+
+    const voci = pool.map((nome, k) => {
+      const base = votiReali[nome] || {
+        c: +(8.7 + ((nome.length + k) % 8) / 10).toFixed(1),
+        p: +(8.8 + ((nome.length * 2 + k) % 8) / 10).toFixed(1),
+        m: "Confronto stabile tra valutazione tecnica e gradimento popolare."
+      };
+      const deltaC = (((slot + k) % 3) - 1) * 0.1;
+      const deltaP = (((slot * 2 + k) % 3) - 1) * 0.1;
+      const c = Math.min(10, Math.max(7.0, +(base.c + deltaC).toFixed(1)));
+      const p = Math.min(10, Math.max(7.0, +(base.p + deltaP).toFixed(1)));
+      return { nome, c, p, m: base.m };
+    });
+
+    const pref = isMonthlyExtra ? `Speciale Mese #${Math.floor((g - BASE_COUNT) / MONTHLY_GROWTH) + 1} · ` : `#${g + 1} · `;
+    list.push({
+      cat,
+      titolo: `${pref}${tema.t} — ${angolo} (${epoca})`,
+      voci
+    });
+  }
+  return list;
 }
 
+const classifiche = buildClassifiche();
 let curCat = "Tutte", vis = 12, deb = null;
 const WIKI_API = "https://it.wikipedia.org/w/api.php";
 const WIKI_REST = "https://it.wikipedia.org/api/rest_v1/page/summary/";
@@ -336,13 +359,9 @@ async function fetchSugg(q) {
   } catch {}
 }
 
-function closeModal() {
-  document.getElementById("ov").style.display = "none";
-}
-
+function closeModal() { document.getElementById("ov").style.display = "none"; }
 function renderModalShell(html) {
-  const mod = document.getElementById("mcon");
-  const ov = document.getElementById("ov");
+  const mod = document.getElementById("mcon"), ov = document.getElementById("ov");
   mod.innerHTML = `<span class="cls" id="clsMod">×</span>${html}`;
   ov.style.display = "flex";
   document.getElementById("clsMod").onclick = closeModal;
@@ -363,10 +382,7 @@ async function openEntity(q) {
         }
       }
     }
-    if (!res.ok) {
-      renderModalShell(`<p style="padding:1.5rem;">Nessuna scheda trovata per ${q}.</p>`);
-      return;
-    }
+    if (!res.ok) { renderModalShell(`<p style="padding:1.5rem;">Nessuna scheda trovata per ${q}.</p>`); return; }
     const page = await res.json();
     renderModalShell(`
       <div class="tag">${page.description || "Wikipedia IT"}</div>
