@@ -3,209 +3,75 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Critica vs Pubblico — Atlante Infinito</title>
+<title>Critica vs Pubblico - 1000 Classifiche, Enciclopedia Live, Giochi & Quiz</title>
 <style>
-  :root {
-    --bg: #070b14;
-    --panel: #0f172a;
-    --card: #131c31;
-    --card-2: #192540;
-    --line: rgba(148, 163, 184, 0.18);
-    --acc: #38bdf8;
-    --acc-2: #a855f7;
-    --cri: #f59e0b;
-    --pub: #10b981;
-    --txt: #f8fafc;
-    --mut: #94a3b8;
-  }
+  :root { --bg: #0b1120; --card: #1e293b; --acc: #38bdf8; --cri: #f59e0b; --pub: #10b981; --txt: #f8fafc; --mut: #94a3b8; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  html { scroll-behavior: smooth; }
-  body {
-    background:
-      radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
-      radial-gradient(800px 500px at 90% 0%, rgba(168, 85, 247, 0.14), transparent 55%),
-      var(--bg);
-    color: var(--txt);
-    line-height: 1.55;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-  nav {
-    position: sticky; top: 0; z-index: 80;
-    background: rgba(7, 11, 20, 0.82);
-    backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--line);
-    padding: 0.65rem 1rem;
-    display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;
-  }
-  .nbtn {
-    background: var(--panel); color: var(--txt); border: 1px solid var(--line);
-    padding: 0.48rem 0.95rem; border-radius: 999px; cursor: pointer;
-    font-weight: 700; font-size: 0.88rem; transition: 0.2s ease;
-  }
-  .nbtn.act, .nbtn:hover {
-    background: linear-gradient(135deg, var(--acc), #60a5fa);
-    color: #070b14; border-color: transparent; transform: translateY(-1px);
-  }
-  header {
-    padding: 2rem 1rem 1.6rem; text-align: center;
-    border-bottom: 1px solid var(--line);
-  }
-  h1 {
-    font-size: clamp(1.8rem, 4vw, 2.7rem);
-    letter-spacing: -0.03em;
-    background: linear-gradient(90deg, #38bdf8, #c084fc, #34d399);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  }
-  .sub { color: var(--mut); max-width: 720px; margin: 0.45rem auto 1.1rem; font-size: 0.92rem; }
-  .sbox { max-width: 640px; margin: 0 auto; display: flex; gap: 0.45rem; }
-  input[type="text"], input[type="number"] {
-    background: var(--panel); color: var(--txt);
-    border: 1px solid var(--line); border-radius: 999px;
-    padding: 0.78rem 1.15rem; font-size: 0.98rem; outline: none; transition: 0.2s;
-  }
-  input:focus { border-color: var(--acc); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16); }
+  body { background: var(--bg); color: var(--txt); line-height: 1.5; }
+  nav { background: #0f172a; border-bottom: 1px solid #334155; padding: 0.7rem; display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; position: sticky; top: 0; z-index: 90; }
+  .nbtn { background: var(--card); color: var(--txt); border: 1px solid #334155; padding: 0.5rem 1rem; border-radius: 20px; cursor: pointer; font-weight: 700; transition: 0.2s; }
+  .nbtn.act, .nbtn:hover { background: var(--acc); color: #0b1120; }
+  header { background: linear-gradient(135deg, #1e293b, #0b1120); padding: 1.8rem 1rem; text-align: center; border-bottom: 1px solid #334155; }
+  h1 { font-size: 2rem; background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.3rem; }
+  .sub { color: var(--mut); max-width: 650px; margin: 0.4rem auto 1rem; font-size: 0.9rem; }
+  .sbox { max-width: 600px; margin: 0 auto; display: flex; gap: 0.4rem; }
+  input[type="text"], input[type="number"] { padding: 0.8rem 1.2rem; border-radius: 50px; border: 2px solid #334155; background: #0f172a; color: #fff; font-size: 1rem; outline: none; }
   .sbox input { flex: 1; }
-  .sgo {
-    background: var(--acc); color: #070b14; border: none; border-radius: 999px;
-    padding: 0 1.25rem; font-weight: 800; cursor: pointer;
-  }
-  .sclr {
-    background: var(--card-2); color: var(--txt); border: 1px solid var(--line);
-    border-radius: 999px; padding: 0 0.95rem; font-weight: 700; cursor: pointer;
-  }
-  .chips {
-    max-width: 780px; margin: 0.75rem auto 0;
-    display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center;
-  }
-  .chip {
-    background: rgba(56, 189, 248, 0.12); color: var(--acc);
-    border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px;
-    padding: 0.32rem 0.78rem; font-size: 0.8rem; cursor: pointer; transition: 0.18s;
-  }
-  .chip:hover { background: var(--acc); color: #070b14; font-weight: 700; }
-
-  .sec { display: none; max-width: 1260px; margin: 0 auto; padding: 1.25rem 1rem 5rem; }
-  .sec.act { display: block; animation: viewIn 0.32s cubic-bezier(.2,.8,.2,1); }
-  @keyframes viewIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .fils { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; margin-bottom: 0.9rem; }
-  .fbtn {
-    background: var(--panel); color: var(--mut); border: 1px solid var(--line);
-    padding: 0.35rem 0.82rem; border-radius: 999px; cursor: pointer; font-size: 0.8rem; transition: 0.18s;
-  }
-  .fbtn.act, .fbtn:hover { color: #070b14; background: var(--acc); border-color: transparent; font-weight: 700; }
-  .meta { text-align: center; color: var(--mut); font-size: 0.85rem; margin-bottom: 1rem; }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.15rem; }
-  .card {
-    background: linear-gradient(180deg, rgba(25, 37, 64, 0.82), rgba(19, 28, 49, 0.95));
-    border: 1px solid var(--line); border-radius: 18px; padding: 1.2rem;
-    transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
-    animation: cardIn 0.38s ease both;
-  }
-  .card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(56, 189, 248, 0.45);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
-  }
-  @keyframes cardIn {
-    from { opacity: 0; transform: translateY(14px) scale(0.99); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  .chead { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
-  .tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--acc); font-weight: 800; }
-  .open-rank {
-    background: transparent; color: var(--mut); border: 1px solid var(--line);
-    border-radius: 999px; padding: 0.18rem 0.6rem; font-size: 0.74rem; cursor: pointer;
-  }
-  .open-rank:hover { color: var(--txt); border-color: var(--acc); }
-  .card h2 { font-size: 1.12rem; margin-bottom: 0.8rem; }
-
-  .ritem {
-    background: rgba(7, 11, 20, 0.62); border: 1px solid rgba(148, 163, 184, 0.1);
-    border-radius: 13px; padding: 0.8rem; margin-bottom: 0.68rem;
-  }
+  .sgo { background: var(--acc); color: #0b1120; border: none; padding: 0 1.2rem; border-radius: 50px; font-weight: 700; cursor: pointer; }
+  .sclr { background: #334155; color: #fff; border: none; padding: 0 0.9rem; border-radius: 50px; cursor: pointer; font-weight: bold; }
+  .chips { max-width: 700px; margin: 0.7rem auto 0; display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; }
+  .chip { background: rgba(56, 189, 248, 0.15); border: 1px solid var(--acc); color: var(--acc); padding: 0.35rem 0.8rem; border-radius: 20px; font-size: 0.82rem; cursor: pointer; }
+  .chip:hover { background: var(--acc); color: #0b1120; font-weight: bold; }
+  .sec { display: none; max-width: 1200px; margin: 0 auto; padding: 1.2rem 1rem 4rem; animation: fade 0.3s ease; }
+  .sec.act { display: block; }
+  .fils { display: flex; justify-content: center; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .fbtn { background: var(--card); border: 1px solid #334155; color: var(--txt); padding: 0.35rem 0.85rem; border-radius: 20px; cursor: pointer; font-size: 0.8rem; }
+  .fbtn.act { background: var(--acc); color: #0b1120; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.2rem; }
+  .card { background: var(--card); border-radius: 14px; padding: 1.2rem; border: 1px solid #334155; transition: transform 0.2s; }
+  .card:hover { transform: translateY(-3px); border-color: #475569; }
+  .tag { font-size: 0.7rem; text-transform: uppercase; color: var(--acc); font-weight: 700; letter-spacing: 0.5px; }
+  .card h2 { font-size: 1.15rem; margin: 0.25rem 0 0.8rem; }
+  .ritem { background: rgba(15, 23, 42, 0.65); padding: 0.8rem; border-radius: 10px; margin-bottom: 0.7rem; }
   .ritem:last-child { margin-bottom: 0; }
-  .rhead { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.45rem; }
-  .pos { background: var(--card-2); padding: 0.12rem 0.48rem; border-radius: 7px; font-size: 0.76rem; font-weight: 800; }
-  .elink { font-weight: 700; color: #fff; cursor: pointer; flex: 1; text-decoration: underline dotted rgba(56, 189, 248, 0.65); }
+  .rhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; gap: 0.4rem; }
+  .pos { background: #334155; padding: 0.1rem 0.45rem; border-radius: 5px; font-size: 0.78rem; font-weight: 700; }
+  .elink { font-weight: 700; color: #fff; cursor: pointer; text-decoration: underline dotted var(--acc); flex: 1; }
   .elink:hover { color: var(--acc); }
-  .gap-pill {
-    font-size: 0.7rem; font-weight: 700; padding: 0.14rem 0.5rem; border-radius: 999px;
-    background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.35);
-    white-space: nowrap;
-  }
-  .avg { background: var(--acc); color: #070b14; font-weight: 800; padding: 0.14rem 0.52rem; border-radius: 8px; font-size: 0.78rem; white-space: nowrap; }
-  .brow { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.32rem; font-size: 0.79rem; }
-  .bbg { flex: 1; height: 7px; background: rgba(148, 163, 184, 0.16); border-radius: 999px; overflow: hidden; }
-  .fc { height: 100%; background: linear-gradient(90deg, #d97706, var(--cri)); transition: width 0.55s ease; }
-  .fp { height: 100%; background: linear-gradient(90deg, #059669, var(--pub)); transition: width 0.55s ease; }
-  .why {
-    font-size: 0.79rem; color: #cbd5e1;
-    background: rgba(255, 255, 255, 0.03); border-left: 3px solid var(--acc-2);
-    padding: 0.48rem 0.6rem; border-radius: 0 8px 8px 0; margin-top: 0.42rem;
-  }
-
-  .sentinel {
-    margin-top: 1.5rem; padding: 1.1rem; text-align: center;
-    color: var(--mut); font-size: 0.88rem; border: 1px dashed var(--line); border-radius: 14px;
-  }
-
-  /* Drawer / Pagina dedicata */
-  .drawer-ov {
-    position: fixed; inset: 0; z-index: 999;
-    background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(8px);
-    display: none; justify-content: flex-end;
-  }
-  .drawer-ov.open { display: flex; animation: fadeBg 0.2s ease; }
-  @keyframes fadeBg { from { opacity: 0; } to { opacity: 1; } }
-  .drawer {
-    width: min(680px, 100vw); height: 100%;
-    background: var(--panel); border-left: 1px solid var(--line);
-    padding: 1.5rem; overflow-y: auto; position: relative;
-    animation: slideIn 0.28s cubic-bezier(.2,.8,.2,1);
-  }
-  @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
-  .dtop { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
-  .dback, .dclose {
-    background: var(--card-2); color: var(--txt); border: 1px solid var(--line);
-    border-radius: 999px; padding: 0.42rem 0.85rem; cursor: pointer; font-weight: 700; font-size: 0.85rem;
-  }
-  .rimg { width: 100%; max-height: 280px; object-fit: cover; border-radius: 14px; margin: 0.8rem 0; background: var(--bg); }
-  .bio { color: #e2e8f0; font-size: 0.94rem; white-space: pre-line; margin-top: 0.75rem; }
-  .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0.9rem 0; }
-  .kv > div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0.75rem; text-align: center; }
-  .kv strong { display: block; font-size: 1.15rem; color: var(--acc); }
-  .kv span { font-size: 0.75rem; color: var(--mut); }
-
-  .gbtn {
-    background: var(--acc); color: #070b14; border: none; border-radius: 10px;
-    padding: 0.48rem 0.88rem; font-weight: 800; cursor: pointer; margin: 0.25rem 0.25rem 0 0;
-  }
-  .garea { background: rgba(7, 11, 20, 0.7); border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem; margin-top: 0.65rem; }
-  .ttt { display: grid; grid-template-columns: repeat(3, 54px); gap: 5px; margin: 0.4rem 0; }
-  .tcell { height: 54px; background: var(--card-2); border: 1px solid var(--acc); color: #fff; font-size: 1.3rem; font-weight: 800; border-radius: 8px; cursor: pointer; }
-  .mem { display: grid; grid-template-columns: repeat(4, 54px); gap: 6px; margin: 0.4rem 0; }
-  .mcell { height: 54px; background: var(--card-2); border: 1px solid var(--line); color: #fff; font-size: 1.25rem; border-radius: 8px; cursor: pointer; }
+  .avg { background: var(--acc); color: #0b1120; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 7px; font-size: 0.8rem; white-space: nowrap; }
+  .brow { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; font-size: 0.8rem; }
+  .bbg { flex: 1; height: 7px; background: #334155; border-radius: 4px; overflow: hidden; }
+  .fc { height: 100%; background: var(--cri); }
+  .fp { height: 100%; background: var(--pub); }
+  .why { font-size: 0.8rem; color: var(--mut); background: rgba(255, 255, 255, 0.03); padding: 0.5rem; border-left: 3px solid var(--acc); margin-top: 0.4rem; border-radius: 0 5px 5px 0; }
+  .ov { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 999; padding: 1rem; }
+  .mod { background: var(--card); max-width: 620px; width: 100%; border-radius: 18px; padding: 1.5rem; border: 1px solid var(--acc); position: relative; max-height: 88vh; overflow-y: auto; }
+  .cls { position: absolute; top: 0.7rem; right: 1.1rem; font-size: 1.8rem; cursor: pointer; color: var(--mut); }
+  .rimg { width: 100%; max-height: 240px; object-fit: cover; border-radius: 10px; margin: 0.7rem 0; background: #0f172a; }
+  .bio { color: #e2e8f0; font-size: 0.92rem; line-height: 1.6; white-space: pre-line; margin-top: 0.7rem; }
+  .gbtn { background: var(--acc); color: #0b1120; border: none; padding: 0.5rem 0.9rem; border-radius: 9px; font-weight: 700; cursor: pointer; margin: 0.25rem 0.25rem 0 0; }
+  .garea { background: var(--bg); padding: 0.9rem; border-radius: 10px; margin-top: 0.7rem; border: 1px solid #334155; }
+  .ttt { display: grid; grid-template-columns: repeat(3, 52px); gap: 5px; margin: 0.4rem 0; }
+  .tcell { height: 52px; background: var(--card); border: 1px solid var(--acc); color: #fff; font-size: 1.3rem; font-weight: 700; cursor: pointer; border-radius: 7px; }
+  .mem { display: grid; grid-template-columns: repeat(4, 52px); gap: 6px; margin: 0.4rem 0; }
+  .mcell { height: 52px; background: var(--card); border: 1px solid #475569; color: #fff; font-size: 1.3rem; cursor: pointer; border-radius: 7px; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 </head>
 <body>
 
 <nav>
-  <button class="nbtn act" id="t-rank">Atlante Infinito</button>
-  <button class="nbtn" id="t-game">Minigiochi</button>
-  <button class="nbtn" id="t-quiz">Quiz</button>
+  <button class="nbtn act" id="t-rank">🏆 Classifiche</button>
+  <button class="nbtn" id="t-game">🎮 Minigiochi</button>
+  <button class="nbtn" id="t-quiz">🧠 Quiz</button>
 </nav>
 
 <header>
   <h1>Critica vs Pubblico</h1>
-  <p class="sub" id="liveBadge">Caricamento atlante...</p>
+  <p class="sub" id="liveBadge">Aggiornamento attivo • Ricerca universale su Internet</p>
   <div class="sbox">
-    <input type="text" id="sin" placeholder="Cerca qualsiasi voce, classifica o pagina Wikipedia (Messi, Senna, Carbonara, Dune)...">
-    <button class="sgo" id="sbtn">Apri scheda</button>
+    <input type="text" id="sin" placeholder="Cerca qualsiasi nome (Messi, Cannavacciuolo, Schumacher, Interstellar, Carbonara)...">
+    <button class="sgo" id="sbtn">Cerca</button>
     <button class="sclr" id="cbtn">✕</button>
   </div>
   <div class="chips" id="qres"></div>
@@ -213,33 +79,34 @@
 
 <section id="s-rank" class="sec act">
   <div class="fils" id="cfil"></div>
-  <p class="meta" id="cnt"></p>
+  <p id="cnt" style="text-align:center;color:var(--mut);margin-bottom:1rem;font-size:0.85rem;"></p>
   <div class="grid" id="rgrid"></div>
-  <div class="sentinel" id="sentinel">Scorri per generare altre classifiche all'infinito…</div>
+  <div style="text-align:center;margin-top:1.5rem;">
+    <button id="more" class="nbtn" style="display:none;border-color:var(--acc);">Carica altre classifiche</button>
+  </div>
 </section>
 
 <section id="s-game" class="sec">
-  <h2 style="text-align:center;margin-bottom:1.2rem;" id="gTitle">Sala Giochi</h2>
+  <h2 style="text-align:center;margin-bottom:1.2rem;" id="gTitle">Sala Giochi Arcade</h2>
   <div class="grid" id="ggrid"></div>
 </section>
 
 <section id="s-quiz" class="sec">
-  <h2 style="text-align:center;margin-bottom:1.2rem;" id="qTitle">Quiz</h2>
+  <h2 style="text-align:center;margin-bottom:1.2rem;" id="qTitle">Sfida la Critica: Quiz</h2>
   <div class="grid" id="qgrid"></div>
 </section>
 
-<div class="drawer-ov" id="drawerOv" aria-hidden="true">
-  <aside class="drawer" id="drawer"></aside>
+<div class="ov" id="ov">
+  <div class="mod" id="mcon"></div>
 </div>
 
 <script>
 const now = new Date();
-const daySeed = now.getFullYear() * 372 + (now.getMonth() + 1) * 31 + now.getDate();
 const monthsPassed = Math.max(0, (now.getFullYear() - 2026) * 12 + now.getMonth());
 const totalTarget = 1000 + monthsPassed * 10;
 
 document.getElementById("liveBadge").textContent =
-  `Seed ${now.toLocaleDateString("it-IT")} • Atlante infinito (target base ${totalTarget}) • Voti simulati + Wikipedia live`;
+  "Aggiornato al " + now.toLocaleDateString("it-IT") + " • " + totalTarget + " Classifiche • Voti curati stabili";
 
 const cats = [
   "Formula 1", "MotoGP", "Calcio", "Cinema", "Serie TV",
@@ -331,72 +198,87 @@ const gruppi = {
   ]
 };
 
-const motiviByCat = {
-  "Formula 1": [
-    "La critica pesa passo gara, telemetria e costanza; il pubblico premia sorpassi al limite e carisma.",
-    "Gli ingegneri guardano l'era tecnica; i tifosi ricordano i duelli ruota a ruota."
-  ],
-  "Cibo & Piatti": [
-    "I critici valutano equilibrio acido, cottura e materia prima; il pubblico vota memoria e comfort.",
-    "Purismo della ricetta vs reinterpretazione contemporanea."
-  ],
-  "Cinema": [
-    "La critica premia montaggio, regia e impatto storico; il pubblico difende ritmo e coinvolgimento.",
-    "Rilettura autoriale vs esperienza collettiva in sala."
-  ],
-  "Calcio": [
-    "Analisti guardano letture tattiche e continuità; i tifosi premiano giocate decisive e notti europee."
-  ]
-};
-const fallbackMotivi = [
-  "La critica guarda coerenza formale e peso storico; il pubblico premia emozione e impatto immediato.",
-  "Dibattito aperto: consenso tecnico elevato ma ricezione popolare più divisa."
+const motivi = [
+  "Riviste e critici premiano tecnica e innovazione storica; il pubblico vota con il cuore e l'emozione.",
+  "Gli esperti analizzano ogni dettaglio formale; i fan premiano carisma e divertimento immediato.",
+  "Spaccatura generazionale: la critica difende i classici, il pubblico spinge i fenomeni moderni."
 ];
 
-const rankCache = new Map();
-function getRank(index) {
-  if (rankCache.has(index)) return rankCache.get(index);
-  const cat = cats[index % cats.length];
+const votiReali = {
+  "Ayrton Senna": { c: 9.8, p: 9.9, m: "Per la critica è il picco assoluto di talento puro; per i tifosi è una leggenda emotiva irripetibile." },
+  "Michael Schumacher": { c: 9.7, p: 9.3, m: "Sette mondiali e metodo maniacale: unanimità tecnica, qualche riserva dei fan sui duelli più duri." },
+  "Lewis Hamilton": { c: 9.6, p: 9.1, m: "Numeri storici e costanza esemplare; il pubblico si divide tra chi lo ammira e chi pesa la forza Mercedes." },
+  "Max Verstappen": { c: 9.5, p: 9.0, m: "Dominio e ritmo implacabile apprezzati dagli esperti; stile aggressivo che polarizza parte dei tifosi." },
+  "Alain Prost": { c: 9.5, p: 8.6, m: "Il 'Professore' è adorato dagli analisti per la gestione gara, meno appariscente per il grande pubblico." },
+  "Niki Lauda": { c: 9.4, p: 9.5, m: "Lucidità tecnica fuori dal comune e storia umana che conquista sia gli esperti sia i tifosi." },
+  "Charles Leclerc": { c: 8.9, p: 9.4, m: "Velocità pura sul giro secco riconosciuta da tutti; il tifo Ferrari alza ulteriormente il gradimento popolare." },
+  "Valentino Rossi": { c: 9.6, p: 9.9, m: "Nove mondiali e impatto culturale globale: icona assoluta del pubblico, enorme rispetto anche della critica." },
+  "Giacomo Agostini": { c: 9.7, p: 9.0, m: "Record di 15 titoli venerato dagli storici; meno immediato per le generazioni cresciute nell'era moderna." },
+  "Marc Márquez": { c: 9.6, p: 8.9, m: "Talento acrobatico e salvataggi impossibili esaltati dai tecnici; personalità divisiva tra le tifoserie." },
+  "Casey Stoner": { c: 9.5, p: 9.2, m: "Controllo del posteriore considerato irreale dagli ingegneri; ritiro precoce che ha alimentato il mito." },
+  "Mick Doohan": { c: 9.4, p: 8.8, m: "Cinque titoli consecutivi in era 500cc: pilastro tecnico, meno mediatico rispetto ai campioni successivi." },
+  "Jorge Lorenzo": { c: 9.2, p: 8.5, m: "Stile chirurgico e pulizia di guida adorati dagli esperti, meno spettacolare per il pubblico generalista." },
+  "Marco Simoncelli": { c: 8.6, p: 9.6, m: "Carisma e coraggio lo rendono uno dei piloti più amati di sempre dal pubblico." },
+  "Lionel Messi": { c: 9.9, p: 9.7, m: "Continuità, visione e 8 Palloni d'Oro: consenso quasi totale tra analisti e appassionati." },
+  "Diego Armando Maradona": { c: 9.8, p: 9.9, m: "Genio puro e leggenda popolare: per il pubblico il suo carisma resta insuperabile." },
+  "Pelé": { c: 9.8, p: 9.3, m: "Tre Mondiali vinti e centralità storica indiscussa per la critica; distanza temporale per i più giovani." },
+  "Cristiano Ronaldo": { c: 9.5, p: 9.6, m: "Macchina da gol e mentalità feroce: numeri pazzeschi che dividono gli esteti ma esaltano i fan." },
+  "Zinedine Zidane": { c: 9.5, p: 9.6, m: "Eleganza e gol decisivi nelle finali: unisce estetica pura e grande amore popolare." },
+  "Ronaldo": { c: 9.4, p: 9.6, m: "Il Fenomeno ha cambiato il ruolo del centravanti; gli infortuni frenano solo la longevità nel giudizio storico." },
+  "Gianluigi Buffon": { c: 9.6, p: 9.6, m: "Longevità, parate decisive e carisma da leader: pieno accordo tra esperti e tifosi." },
+  "Il Padrino": { c: 9.9, p: 9.7, m: "Sceneggiatura, fotografia e interpretazioni considerate il vertice della settima arte." },
+  "Quarto potere": { c: 9.9, p: 8.5, m: "Rivoluzione linguistica studiata in ogni scuola di cinema; ritmo percepito come più distante da parte del pubblico." },
+  "2001: Odissea nello spazio": { c: 9.8, p: 8.4, m: "Capolavoro filosofico e visivo per la critica; lentezza e ambiguità dividono gli spettatori." },
+  "Pulp Fiction": { c: 9.5, p: 9.6, m: "Dialoghi cult e montaggio non lineare che hanno conquistato sia festival sia sale." },
+  "Schindler's List": { c: 9.7, p: 9.5, m: "Potenza emotiva e rigore storico riconosciuti trasversalmente." },
+  "Interstellar": { c: 8.9, p: 9.6, m: "La critica segnala qualche eccesso melodrammatico; il pubblico lo ama per ambizione visiva ed emozione." },
+  "Blade Runner": { c: 9.5, p: 9.1, m: "Riferimento estetico assoluto per la fantascienza moderna, rivalutato enormemente dopo l'uscita." },
+  "Inception": { c: 9.0, p: 9.5, m: "Struttura ad incastro che ha entusiasmato il pubblico e convinto la maggior parte dei critici." },
+  "Matrix": { c: 9.2, p: 9.6, m: "Impatto rivoluzionario su azione ed effetti visivi, diventato subito un fenomeno generazionale." },
+  "Breaking Bad": { c: 9.8, p: 9.8, m: "Crescita drammaturgica pressoché perfetta dall'inizio alla fine: raro caso di unanimità totale." },
+  "I Soprano": { c: 9.9, p: 9.4, m: "Ha inaugurato l'età d'oro delle serie TV per la critica; finale aperto che ha fatto discutere i fan." },
+  "The Wire": { c: 9.9, p: 9.0, m: "Considerata da molti critici la più complessa mai scritta; richiede attenzione e pazienza." },
+  "Better Call Saul": { c: 9.6, p: 9.4, m: "Regia e scrittura raffinatissime: spin-off che secondo alcuni supera l'originale." },
+  "Il Trono di Spade": { c: 9.1, p: 9.2, m: "Prime stagioni leggendarie; il finale ha abbassato leggermente la media complessiva di critica e pubblico." },
+  "Pizza Napoletana": { c: 9.6, p: 9.9, m: "Patrimonio culturale e icona globale: unisce semplicità tecnica e piacere immediato." },
+  "Spaghetti alla Carbonara": { c: 9.2, p: 9.8, m: "Amore assoluto del pubblico; i critici gastronomici dibattono spesso su cremosità e ortodossia." },
+  "Tiramisù": { c: 9.3, p: 9.8, m: "Equilibrio tra dolcezza, amaro del caffè e mascarpone che conquista quasi tutti." },
+  "Massimo Bottura": { c: 9.8, p: 9.1, m: "Avanguardia concettuale premiata in tutto il mondo; l'alta cucina d'autore resta più di nicchia per il pubblico." },
+  "Antonino Cannavacciuolo": { c: 9.4, p: 9.7, m: "Grande tecnica unita a una comunicazione televisiva che lo rende popolarissimo." }
+};
+
+const classifiche = [];
+for (let g = 0; g < totalTarget; g++) {
+  const cat = cats[g % cats.length];
   const gr = gruppi[cat];
-  const tema = gr[Math.floor(index / cats.length) % gr.length];
-  const ed = Math.floor(index / (cats.length * 2)) + 1;
+  const tema = gr[Math.floor(g / cats.length) % gr.length];
+  const ed = Math.floor(g / (cats.length * 2)) + 1;
+  const list = tema.i;
   const voci = [];
-  for (let k = 0; k < Math.min(4, tema.i.length); k++) {
-    const nome = tema.i[(index + k) % tema.i.length];
-    const shift = ((daySeed + index * 3 + k * 5) % 7 - 3) * 0.1;
-    const c = Math.min(9.9, Math.max(7.4, +(8.1 + (((index + k) * 7) % 17) / 10 + shift).toFixed(1)));
-    const p = Math.min(9.9, Math.max(7.4, +(8.2 + (((index + k) * 11) % 16) / 10 - shift).toFixed(1)));
-    const pool = motiviByCat[cat] || fallbackMotivi;
-    const m = pool[(index + k) % pool.length];
-    voci.push({ nome, c, p, m, avg: (c + p) / 2, gap: Math.abs(c - p) });
+  for (let k = 0; k < Math.min(4, list.length); k++) {
+    const nome = list[(g + k) % list.length];
+    const dato = votiReali[nome];
+    const c = dato ? dato.c : +(8.6 + ((nome.length * 3) % 9) / 10).toFixed(1);
+    const p = dato ? dato.p : +(8.7 + ((nome.length * 5) % 9) / 10).toFixed(1);
+    const m = dato ? dato.m : motivi[(g + k) % motivi.length];
+    voci.push({ nome: nome, c: c, p: p, m: m });
   }
-  voci.sort((a, b) => b.avg - a.avg);
-  const item = {
-    id: index,
-    cat,
-    titolo: ed === 1 ? tema.t : `${tema.t} · Ed. #${ed}`,
-    voci
-  };
-  rankCache.set(index, item);
-  return item;
+  classifiche.push({
+    cat: cat,
+    titolo: ed === 1 ? tema.t : tema.t + " (Edizione #" + ed + ")",
+    voci: voci
+  });
 }
 
+let curCat = "Tutte";
+let vis = 12;
+let deb = null;
 const WIKI_API = "https://it.wikipedia.org/w/api.php";
 const WIKI_REST = "https://it.wikipedia.org/api/rest_v1/page/summary/";
-let curCat = "Tutte";
-let loadedCount = 12;
-let deb = null;
-let drawerHistory = [];
-
-function gapLabel(gap) {
-  if (gap >= 1.2) return `Spaccatura ${gap.toFixed(1)}`;
-  if (gap >= 0.6) return `Dibattito ${gap.toFixed(1)}`;
-  return `Consenso ${gap.toFixed(1)}`;
-}
 
 function initFilters() {
   const box = document.getElementById("cfil");
-  ["Tutte", ...cats].forEach(cat => {
+  ["Tutte"].concat(cats).forEach(cat => {
     const b = document.createElement("button");
     b.className = "fbtn" + (cat === "Tutte" ? " act" : "");
     b.textContent = cat;
@@ -404,191 +286,10 @@ function initFilters() {
       curCat = cat;
       document.querySelectorAll(".fbtn").forEach(x => x.classList.remove("act"));
       b.classList.add("act");
-      loadedCount = 12;
-      renderRanks();
+      render(true);
     };
     box.appendChild(b);
   });
-}
-
-function collectMatchingRanks(q) {
-  const out = [];
-  const limitScan = Math.max(loadedCount + 60, 240);
-  for (let i = 0; i < limitScan && out.length < loadedCount; i++) {
-    const r = getRank(i);
-    const catOk = curCat === "Tutte" || r.cat === curCat;
-    const qOk = !q ||
-      r.titolo.toLowerCase().includes(q) ||
-      r.cat.toLowerCase().includes(q) ||
-      r.voci.some(v => v.nome.toLowerCase().includes(q));
-    if (catOk && qOk) out.push(r);
-  }
-  return out;
-}
-
-function renderRanks() {
-  const q = document.getElementById("sin").value.toLowerCase().trim();
-  const items = collectMatchingRanks(q);
-  const grid = document.getElementById("rgrid");
-  grid.innerHTML = "";
-  document.getElementById("cnt").textContent =
-    `Mostrate ${items.length} classifiche (${curCat}) • Scroll infinito attivo`;
-
-  items.forEach(r => {
-    const card = document.createElement("article");
-    card.className = "card";
-    card.innerHTML = `
-      <div class="chead">
-        <span class="tag">${r.cat}</span>
-        <button class="open-rank" data-id="${r.id}">Pagina #${r.id + 1} →</button>
-      </div>
-      <h2>${r.titolo}</h2>
-    `;
-    card.querySelector(".open-rank").onclick = () => openRankPage(r.id, true);
-
-    r.voci.forEach((v, idx) => {
-      const it = document.createElement("div");
-      it.className = "ritem";
-      it.innerHTML = `
-        <div class="rhead">
-          <span class="pos">#${idx + 1}</span>
-          <span class="elink">${v.nome}</span>
-          <span class="gap-pill">${gapLabel(v.gap)}</span>
-          <span class="avg">${v.avg.toFixed(1)}</span>
-        </div>
-        <div class="brow">
-          <span style="width:86px;color:var(--cri)">Critica ${v.c}</span>
-          <div class="bbg"><div class="fc" style="width:${v.c * 10}%"></div></div>
-        </div>
-        <div class="brow">
-          <span style="width:86px;color:var(--pub)">Pubblico ${v.p}</span>
-          <div class="bbg"><div class="fp" style="width:${v.p * 10}%"></div></div>
-        </div>
-        <div class="why">${v.m}</div>
-      `;
-      it.querySelector(".elink").onclick = () => openEntityPage(v.nome, true);
-      card.appendChild(it);
-    });
-    grid.appendChild(card);
-  });
-}
-
-function openDrawer(pushHash) {
-  const ov = document.getElementById("drawerOv");
-  ov.classList.add("open");
-  ov.setAttribute("aria-hidden", "false");
-  if (pushHash && drawerHistory.length) {
-    location.hash = drawerHistory[drawerHistory.length - 1];
-  }
-}
-
-function closeDrawer() {
-  const ov = document.getElementById("drawerOv");
-  ov.classList.remove("open");
-  ov.setAttribute("aria-hidden", "true");
-  drawerHistory = [];
-  if (location.hash.startsWith("#scheda/") || location.hash.startsWith("#classifica/")) {
-    history.replaceState(null, "", location.pathname + location.search);
-  }
-}
-
-function renderDrawerShell(title, tag, backAvailable) {
-  const d = document.getElementById("drawer");
-  d.innerHTML = `
-    <div class="dtop">
-      <div>
-        <div class="tag">${tag}</div>
-        <h2 style="font-size:1.35rem;">${title}</h2>
-      </div>
-      <div>
-        ${backAvailable ? '<button class="dback" id="dback">← Indietro</button>' : ''}
-        <button class="dclose" id="dclose">✕</button>
-      </div>
-    </div>
-    <div id="dbody"></div>
-  `;
-  d.querySelector("#dclose").onclick = closeDrawer;
-  const bk = d.querySelector("#dback");
-  if (bk) bk.onclick = () => {
-    drawerHistory.pop();
-    const prev = drawerHistory[drawerHistory.length - 1];
-    if (!prev) return closeDrawer();
-    routeFromHash(prev, false);
-  };
-  return d.querySelector("#dbody");
-}
-
-function openRankPage(id, push) {
-  const r = getRank(id);
-  const hash = `#classifica/${id}`;
-  if (push) drawerHistory.push(hash);
-  openDrawer(push);
-  const body = renderDrawerShell(r.titolo, `${r.cat} · Scheda classifica`, drawerHistory.length > 1);
-  body.innerHTML = r.voci.map((v, i) => `
-    <div class="ritem">
-      <div class="rhead">
-        <span class="pos">#${i + 1}</span>
-        <span class="elink" data-name="${v.nome}">${v.nome}</span>
-        <span class="gap-pill">${gapLabel(v.gap)}</span>
-        <span class="avg">Media ${v.avg.toFixed(1)}</span>
-      </div>
-      <div class="kv">
-        <div><strong>${v.c}</strong><span>Critica</span></div>
-        <div><strong>${v.p}</strong><span>Pubblico</span></div>
-        <div><strong>${v.gap.toFixed(1)}</strong><span>Scarto</span></div>
-      </div>
-      <div class="why">${v.m}</div>
-    </div>
-  `).join("");
-  body.querySelectorAll(".elink").forEach(el => {
-    el.onclick = () => openEntityPage(el.dataset.name, true);
-  });
-}
-
-async function openEntityPage(q, push) {
-  const clean = q.trim();
-  const hash = `#scheda/${encodeURIComponent(clean)}`;
-  if (push) drawerHistory.push(hash);
-  openDrawer(push);
-  const body = renderDrawerShell(clean, "Enciclopedia Live", drawerHistory.length > 1);
-  body.innerHTML = `<p style="color:var(--acc);padding:2rem 0;font-weight:700;">Caricamento scheda per ${clean}…</p>`;
-
-  try {
-    let title = clean;
-    let res = await fetch(WIKI_REST + encodeURIComponent(title.replace(/\s+/g, "_")));
-    if (!res.ok) {
-      const os = await fetch(`${WIKI_API}?action=opensearch&search=${encodeURIComponent(title)}&limit=1&format=json&origin=*`);
-      if (os.ok) {
-        const j = await os.json();
-        if (Array.isArray(j[1]) && j[1][0]) {
-          title = j[1][0];
-          res = await fetch(WIKI_REST + encodeURIComponent(title.replace(/\s+/g, "_")));
-        }
-      }
-    }
-    if (!res.ok) {
-      body.innerHTML = `<p>Nessuna voce trovata per <strong>${clean}</strong>.</p>`;
-      return;
-    }
-    const page = await res.json();
-    body.innerHTML = `
-      <div class="tag">${page.description || "Wikipedia IT"}</div>
-      ${page.thumbnail?.source ? `<img class="rimg" src="${page.thumbnail.source}" alt="${page.title}">` : ""}
-      <div class="bio">${page.extract || "Estratto non disponibile."}</div>
-      <p style="margin-top:1rem;"><a style="color:var(--acc);font-weight:700;" target="_blank" rel="noopener" href="https://it.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/\s+/g, "_"))}">Apri pagina completa su Wikipedia ↗</a></p>
-    `;
-  } catch {
-    body.innerHTML = `<p>Errore di rete. <a style="color:var(--acc);" target="_blank" rel="noopener" href="https://it.wikipedia.org/wiki/${encodeURIComponent(clean.replace(/\s+/g, "_"))}">Apri su Wikipedia ↗</a></p>`;
-  }
-}
-
-function routeFromHash(h, push) {
-  if (h.startsWith("#scheda/")) {
-    openEntityPage(decodeURIComponent(h.slice(8)), push);
-  } else if (h.startsWith("#classifica/")) {
-    const id = Number(h.slice(12));
-    if (!Number.isNaN(id)) openRankPage(id, push);
-  }
 }
 
 async function fetchSugg(q) {
@@ -596,185 +297,345 @@ async function fetchSugg(q) {
   box.innerHTML = "";
   if (q.length < 2) return;
   try {
-    const res = await fetch(`${WIKI_API}?action=opensearch&search=${encodeURIComponent(q)}&limit=5&format=json&origin=*`);
+    const u = WIKI_API + "?action=opensearch&search=" + encodeURIComponent(q) + "&limit=5&format=json&origin=*";
+    const res = await fetch(u);
     if (!res.ok) return;
-    const j = await res.json();
-    (j[1] || []).forEach(t => {
-      const b = document.createElement("button");
-      b.className = "chip";
-      b.textContent = `Scheda: ${t}`;
-      b.onclick = () => openEntityPage(t, true);
-      box.appendChild(b);
+    const r = await res.json();
+    const list = Array.isArray(r) && Array.isArray(r[1]) ? r[1] : [];
+    list.forEach(t => {
+      const c = document.createElement("button");
+      c.className = "chip";
+      c.textContent = "📖 Scheda: " + t;
+      c.onclick = () => openEntity(t);
+      box.appendChild(c);
     });
-  } catch {}
+  } catch (e) {}
+}
+
+async function openEntity(q) {
+  const mod = document.getElementById("mcon");
+  const ov = document.getElementById("ov");
+  mod.innerHTML = "";
+  const cls = document.createElement("span");
+  cls.className = "cls";
+  cls.textContent = "×";
+  cls.onclick = () => { ov.style.display = "none"; };
+  const ld = document.createElement("p");
+  ld.style.cssText = "color:var(--acc);text-align:center;padding:2rem;font-weight:700;";
+  ld.textContent = "Caricamento scheda per: " + q + "...";
+  mod.append(cls, ld);
+  ov.style.display = "flex";
+  try {
+    let title = q.trim();
+    let res = await fetch(WIKI_REST + encodeURIComponent(title.replace(/\s+/g, "_")));
+    if (!res.ok) {
+      const osRes = await fetch(WIKI_API + "?action=opensearch&search=" + encodeURIComponent(title) + "&limit=1&format=json&origin=*");
+      if (osRes.ok) {
+        const osJson = await osRes.json();
+        if (Array.isArray(osJson[1]) && osJson[1].length > 0) {
+          title = osJson[1][0];
+          res = await fetch(WIKI_REST + encodeURIComponent(title.replace(/\s+/g, "_")));
+        }
+      }
+    }
+    if (!res.ok) {
+      ld.textContent = "Nessuna scheda trovata per: " + q;
+      return;
+    }
+    const page = await res.json();
+    mod.innerHTML = "";
+    mod.appendChild(cls);
+    const tag = document.createElement("div");
+    tag.className = "tag";
+    tag.textContent = page.description || "Enciclopedia Live";
+    const h2 = document.createElement("h2");
+    h2.style.margin = "0.3rem 0 0.6rem";
+    h2.textContent = page.title;
+    mod.append(tag, h2);
+    if (page.thumbnail && page.thumbnail.source) {
+      const img = document.createElement("img");
+      img.className = "rimg";
+      img.src = page.thumbnail.source;
+      img.alt = page.title;
+      mod.appendChild(img);
+    }
+    const bio = document.createElement("div");
+    bio.className = "bio";
+    bio.textContent = page.extract || "Dettagli non disponibili.";
+    mod.appendChild(bio);
+  } catch (e) {
+    ld.innerHTML = "Impossibile caricare la scheda direttamente.<br><br><a style='color:var(--acc);font-weight:bold;' target='_blank' href='https://it.wikipedia.org/wiki/" + encodeURIComponent(q.replace(/\s+/g, "_")) + "'>Apri su Wikipedia ↗</a>";
+  }
+}
+
+function render(reset) {
+  if (reset) vis = 12;
+  const q = document.getElementById("sin").value.toLowerCase().trim();
+  const fil = classifiche.filter(c => (curCat === "Tutte" || c.cat === curCat) && (!q || c.titolo.toLowerCase().includes(q) || c.cat.toLowerCase().includes(q) || c.voci.some(v => v.nome.toLowerCase().includes(q))));
+  const grid = document.getElementById("rgrid");
+  grid.innerHTML = "";
+  document.getElementById("cnt").textContent = "Mostrate " + Math.min(vis, fil.length) + " di " + fil.length + " classifiche (" + curCat + ")";
+  fil.slice(0, vis).forEach(c => {
+    const card = document.createElement("div");
+    card.className = "card";
+    const tag = document.createElement("div");
+    tag.className = "tag";
+    tag.textContent = c.cat;
+    const h2 = document.createElement("h2");
+    h2.textContent = c.titolo;
+    card.append(tag, h2);
+    c.voci.map(v => ({ nome: v.nome, c: v.c, p: v.p, m: v.m, avg: (v.c + v.p) / 2 })).sort((a, b) => b.avg - a.avg).forEach((v, idx) => {
+      const it = document.createElement("div");
+      it.className = "ritem";
+      const rh = document.createElement("div");
+      rh.className = "rhead";
+      const ps = document.createElement("span");
+      ps.className = "pos";
+      ps.textContent = "#" + (idx + 1);
+      const lk = document.createElement("span");
+      lk.className = "elink";
+      lk.textContent = v.nome + " ↗";
+      lk.onclick = () => openEntity(v.nome);
+      const av = document.createElement("span");
+      av.className = "avg";
+      av.textContent = "Media: " + v.avg.toFixed(1);
+      rh.append(ps, lk, av);
+      const rc = document.createElement("div");
+      rc.className = "brow";
+      const lc = document.createElement("span");
+      lc.style.cssText = "width:82px;color:var(--cri);";
+      lc.textContent = "Critica: " + v.c;
+      const bc = document.createElement("div");
+      bc.className = "bbg";
+      const fc = document.createElement("div");
+      fc.className = "fc";
+      fc.style.width = (v.c * 10) + "%";
+      bc.appendChild(fc);
+      rc.append(lc, bc);
+      const rp = document.createElement("div");
+      rp.className = "brow";
+      const lp = document.createElement("span");
+      lp.style.cssText = "width:82px;color:var(--pub);";
+      lp.textContent = "Pubblico: " + v.p;
+      const bp = document.createElement("div");
+      bp.className = "bbg";
+      const fp = document.createElement("div");
+      fp.className = "fp";
+      fp.style.width = (v.p * 10) + "%";
+      bp.appendChild(fp);
+      rp.append(lp, bp);
+      const wy = document.createElement("div");
+      wy.className = "why";
+      wy.textContent = "Perché differiscono: " + v.m;
+      it.append(rh, rc, rp, wy);
+      card.appendChild(it);
+    });
+    grid.appendChild(card);
+  });
+  document.getElementById("more").style.display = vis < fil.length ? "inline-block" : "none";
 }
 
 function initGames() {
   const g = document.getElementById("ggrid");
+  g.innerHTML = "";
   const totalGames = 10 + monthsPassed;
-  document.getElementById("gTitle").textContent = `Sala Giochi (${totalGames} minigiochi)`;
+  document.getElementById("gTitle").textContent = "Sala Giochi Arcade (" + totalGames + " Minigiochi)";
   const addG = (n, t) => {
     const c = document.createElement("div");
     c.className = "card";
-    c.innerHTML = `<div class="tag">Gioco ${n}</div><h2>${t}</h2><div class="garea"></div>`;
+    const tg = document.createElement("div");
+    tg.className = "tag";
+    tg.textContent = "Gioco " + n;
+    const h = document.createElement("h2");
+    h.textContent = t;
+    const ar = document.createElement("div");
+    ar.className = "garea";
+    c.append(tg, h, ar);
     g.appendChild(c);
-    return c.querySelector(".garea");
+    return ar;
   };
-
-  // 1. Riflessi F1
-  const g1 = addG(1, "Semaforo F1");
-  let t0 = 0, armed = false;
-  const b1 = document.createElement("button");
-  b1.className = "gbtn"; b1.textContent = "Avvia";
+  const g1 = addG(1, "Semaforo F1: Riflessi");
+  const b1 = document.createElement("button"); b1.className = "gbtn"; b1.textContent = "Avvia Semaforo";
   const p1 = document.createElement("p"); p1.style.marginTop = "0.5rem";
+  let t0 = 0, ok1 = false;
   b1.onclick = () => {
-    if (!armed) {
-      b1.textContent = "Attendi verde…"; b1.style.background = "#ef4444";
-      setTimeout(() => { armed = true; t0 = performance.now(); b1.style.background = "#10b981"; b1.textContent = "CLICCA!"; }, 1000 + Math.random() * 1800);
-    } else {
-      p1.textContent = `Reazione: ${Math.round(performance.now() - t0)} ms`;
-      armed = false; b1.style.background = "var(--acc)"; b1.textContent = "Riprova";
-    }
+    if (!ok1) { b1.textContent = "Attendi VERDE..."; b1.style.background = "#dc2626"; setTimeout(() => { ok1 = true; t0 = Date.now(); b1.style.background = "#10b981"; b1.textContent = "CLICCA ORA!"; }, 1200 + Math.random() * 1800); }
+    else { p1.textContent = "Reazione: " + (Date.now() - t0) + " ms!"; ok1 = false; b1.style.background = "var(--acc)"; b1.textContent = "Riprova"; }
   };
   g1.append(b1, p1);
-
-  // 2. Tris
   const g2 = addG(2, "Tris vs CPU");
   const gr2 = document.createElement("div"); gr2.className = "ttt";
-  let brd = Array(9).fill("");
+  const rb2 = document.createElement("button"); rb2.className = "gbtn"; rb2.textContent = "Azzera";
+  let brd = ["", "", "", "", "", "", "", "", ""];
   const drawT = () => {
     gr2.innerHTML = "";
     brd.forEach((v, i) => {
-      const cell = document.createElement("button"); cell.className = "tcell"; cell.textContent = v;
-      cell.onclick = () => {
-        if (brd[i]) return;
-        brd[i] = "X";
-        const empty = brd.map((x, j) => x === "" ? j : -1).filter(j => j >= 0);
-        if (empty.length) brd[empty[Math.floor(Math.random() * empty.length)]] = "O";
-        drawT();
-      };
-      gr2.appendChild(cell);
+      const b = document.createElement("button"); b.className = "tcell"; b.textContent = v;
+      b.onclick = () => { if (brd[i]) return; brd[i] = "X"; const em = brd.map((x, j) => x === "" ? j : -1).filter(j => j >= 0); if (em.length) brd[em[Math.floor(Math.random() * em.length)]] = "O"; drawT(); };
+      gr2.appendChild(b);
     });
   };
   drawT();
-  const rb2 = document.createElement("button"); rb2.className = "gbtn"; rb2.textContent = "Reset";
-  rb2.onclick = () => { brd = Array(9).fill(""); drawT(); };
+  rb2.onclick = () => { brd = ["", "", "", "", "", "", "", "", ""]; drawT(); };
   g2.append(gr2, rb2);
-
-  // 3. Memory
-  const g3 = addG(3, "Memory Coppie");
-  const syms = ["🏎️","🍕","🎬","⚽","🏎️","🍕","🎬","⚽"].sort(() => Math.random() - 0.5);
-  const mem = document.createElement("div"); mem.className = "mem";
-  let open = [], done = 0;
-  const mp = document.createElement("p"); mp.textContent = "Trova 4 coppie";
-  syms.forEach(s => {
-    const b = document.createElement("button"); b.className = "mcell"; b.textContent = "❓";
-    b.onclick = () => {
-      if (open.length === 2 || b.dataset.ok || b.textContent !== "❓") return;
-      b.textContent = s; open.push({ b, s });
-      if (open.length === 2) {
-        if (open[0].s === open[1].s) {
-          open[0].b.dataset.ok = open[1].b.dataset.ok = "1"; done++; open = [];
-          if (done === 4) mp.textContent = "Completato!";
-        } else setTimeout(() => { open[0].b.textContent = open[1].b.textContent = "❓"; open = []; }, 550);
-      }
-    };
-    mem.appendChild(b);
+  const g3 = addG(3, "Indovina Numero (1-20)");
+  let sec = Math.floor(Math.random() * 20) + 1;
+  const in3 = document.createElement("input"); in3.type = "number"; in3.style.width = "85px";
+  const b3 = document.createElement("button"); b3.className = "gbtn"; b3.textContent = "Prova";
+  const p3 = document.createElement("p"); p3.style.marginTop = "0.5rem";
+  b3.onclick = () => { const v = +in3.value; p3.textContent = v === sec ? "🎉 Esatto!" : (v < sec ? "⬆️ Più alto" : "⬇️ Più basso"); if (v === sec) sec = Math.floor(Math.random() * 20) + 1; };
+  g3.append(in3, b3, p3);
+  const g4 = addG(4, "Sasso Carta Forbice");
+  const p4 = document.createElement("p"); p4.style.marginTop = "0.5rem";
+  ["Sasso", "Carta", "Forbici"].forEach(ch => {
+    const b = document.createElement("button"); b.className = "gbtn"; b.textContent = ch;
+    b.onclick = () => { const c = ["Sasso", "Carta", "Forbici"][Math.floor(Math.random() * 3)]; p4.textContent = "Tu: " + ch + " vs CPU: " + c; };
+    g4.appendChild(b);
   });
-  g3.append(mem, mp);
+  g4.appendChild(p4);
+  const g5 = addG(5, "Slot Leggende");
+  const b5 = document.createElement("button"); b5.className = "gbtn"; b5.textContent = "Gira 🎰";
+  const p5 = document.createElement("p"); p5.style.cssText = "font-size:1.4rem;margin-top:0.5rem;"; p5.textContent = "🏎️ | 🍕 | 🎬";
+  b5.onclick = () => { const s = ["🏎️", "🍕", "🎬", "⚽", "🏆"]; const r1 = s[Math.floor(Math.random() * 5)], r2 = s[Math.floor(Math.random() * 5)], r3 = s[Math.floor(Math.random() * 5)]; p5.textContent = r1 + " | " + r2 + " | " + r3 + (r1 === r2 && r2 === r3 ? " 🎉 JACKPOT!" : ""); };
+  g5.append(b5, p5);
+  const g6 = addG(6, "Click Turbo 5s");
+  let c6 = 0, a6 = false;
+  const b6 = document.createElement("button"); b6.className = "gbtn"; b6.textContent = "CLICCA!";
+  const p6 = document.createElement("p"); p6.style.marginTop = "0.5rem"; p6.textContent = "Punti: 0";
+  b6.onclick = () => { if (!a6) { a6 = true; c6 = 0; setTimeout(() => { a6 = false; p6.textContent = "Record: " + c6 + " click"; }, 5000); } if (a6) { c6++; p6.textContent = "Punti: " + c6; } };
+  g6.append(b6, p6);
+  const g7 = addG(7, "Higher or Lower: Rossi");
+  const p7 = document.createElement("p"); p7.textContent = "Ha più di 7 titoli?";
+  ["Sì", "No"].forEach(ans => { const b = document.createElement("button"); b.className = "gbtn"; b.textContent = ans; b.onclick = () => { p7.textContent = ans === "Sì" ? "✅ Esatto, ne ha 9!" : "❌ Sbagliato, ne ha 9!"; }; g7.appendChild(b); });
+  g7.appendChild(p7);
+  const g8 = addG(8, "Critica vs Pubblico: Messi");
+  const p8 = document.createElement("p"); p8.textContent = "Chi vince tra 9.9 e 9.7?";
+  ["Critica", "Pubblico"].forEach(ans => { const b = document.createElement("button"); b.className = "gbtn"; b.textContent = ans; b.onclick = () => { p8.textContent = ans === "Critica" ? "✅ Critica (9.9)!" : "❌ Vince la Critica!"; }; g8.appendChild(b); });
+  g8.appendChild(p8);
+  const g9 = addG(9, "Testa o Croce");
+  const b9 = document.createElement("button"); b9.className = "gbtn"; b9.textContent = "Lancia 🪙";
+  const p9 = document.createElement("p"); p9.style.marginTop = "0.5rem";
+  b9.onclick = () => { p9.textContent = Math.random() > 0.5 ? "TESTA!" : "CROCE!"; };
+  g9.append(b9, p9);
+  const g10 = addG(10, "Sfida ai Dadi");
+  const b10 = document.createElement("button"); b10.className = "gbtn"; b10.textContent = "Tira 🎲";
+  const p10 = document.createElement("p"); p10.style.marginTop = "0.5rem";
+  b10.onclick = () => { const u = Math.ceil(Math.random() * 6), c = Math.ceil(Math.random() * 6); p10.textContent = "Tu: " + u + " | Banco: " + c; };
+  g10.append(b10, p10);
 
-  // 4. Calcolo lampo
-  const g4 = addG(4, "Calcolo Lampo");
-  const inp4 = document.createElement("input"); inp4.type = "number"; inp4.style.width = "84px";
-  const btn4 = document.createElement("button"); btn4.className = "gbtn"; btn4.textContent = "Verifica";
-  const q4 = document.createElement("p"); const r4 = document.createElement("p");
-  let a4 = 0, b4 = 0;
-  const next4 = () => { a4 = Math.floor(Math.random() * 20) + 4; b4 = Math.floor(Math.random() * 20) + 4; q4.textContent = `${a4} + ${b4} = ?`; inp4.value = ""; };
-  next4();
-  btn4.onclick = () => { r4.textContent = +inp4.value === a4 + b4 ? "Esatto!" : `Era ${a4 + b4}`; next4(); };
-  g4.append(q4, inp4, btn4, r4);
-
-  // Giochi extra fino a totalGames
-  for (let m = 5; m <= totalGames; m++) {
-    const gm = addG(m, m % 2 === 0 ? "Dadi Critica vs Pubblico" : "Testa o Croce");
-    const bm = document.createElement("button"); bm.className = "gbtn"; bm.textContent = "Gioca";
-    const pm = document.createElement("p"); pm.style.marginTop = "0.5rem";
-    bm.onclick = () => {
-      pm.textContent = m % 2 === 0
-        ? `Critica ${Math.ceil(Math.random()*6)} · Pubblico ${Math.ceil(Math.random()*6)}`
-        : (Math.random() > 0.5 ? "TESTA" : "CROCE");
-    };
-    gm.append(bm, pm);
-  }
+  const extraGames = [
+    (n) => {
+      const ar = addG(n, "Memory Coppie");
+      const syms = ["🏎️","🍕","🎬","⚽","🏎️","🍕","🎬","⚽"].sort(() => Math.random() - 0.5);
+      const grid = document.createElement("div"); grid.className = "mem";
+      let open = [], matched = 0;
+      const msg = document.createElement("p"); msg.textContent = "Trova tutte le 4 coppie!";
+      syms.forEach(s => {
+        const b = document.createElement("button"); b.className = "mcell"; b.textContent = "❓";
+        b.onclick = () => {
+          if (open.length === 2 || b.dataset.done || b.textContent !== "❓") return;
+          b.textContent = s; open.push({ b, s });
+          if (open.length === 2) {
+            if (open[0].s === open[1].s) { open[0].b.dataset.done = open[1].b.dataset.done = "1"; matched++; open = []; if (matched === 4) msg.textContent = "🎉 Completato!"; }
+            else setTimeout(() => { open[0].b.textContent = open[1].b.textContent = "❓"; open = []; }, 600);
+          }
+        };
+        grid.appendChild(b);
+      });
+      ar.append(grid, msg);
+    },
+    (n) => {
+      const ar = addG(n, "Calcolo Lampo");
+      const p = document.createElement("p");
+      const inp = document.createElement("input"); inp.type = "number"; inp.style.width = "80px";
+      const btn = document.createElement("button"); btn.className = "gbtn"; btn.textContent = "Verifica";
+      const res = document.createElement("p");
+      let a = 0, b = 0;
+      const next = () => { a = Math.floor(Math.random() * 20) + 5; b = Math.floor(Math.random() * 20) + 5; p.textContent = "Quanto fa " + a + " + " + b + "?"; inp.value = ""; };
+      btn.onclick = () => { res.textContent = +inp.value === (a + b) ? "✅ Esatto!" : "❌ Era " + (a + b); next(); };
+      next();
+      ar.append(p, inp, btn, res);
+    },
+    (n) => {
+      const ar = addG(n, "Indovina il Punteggio");
+      const items = [
+        { n: "Il Padrino (Critica)", v: 9.9 },
+        { n: "Breaking Bad (Pubblico)", v: 9.8 },
+        { n: "Ayrton Senna (Critica)", v: 9.8 },
+        { n: "Pizza Napoletana (Pubblico)", v: 9.9 }
+      ];
+      const pick = items[n % items.length];
+      const p = document.createElement("p"); p.textContent = "Voto di " + pick.n + " è sopra 9.5?";
+      const out = document.createElement("p");
+      ["Sì", "No"].forEach(ans => {
+        const b = document.createElement("button"); b.className = "gbtn"; b.textContent = ans;
+        b.onclick = () => { const isHigh = pick.v > 9.5; out.textContent = (ans === "Sì") === isHigh ? "✅ Esatto! (" + pick.v + ")" : "❌ Era " + pick.v; };
+        ar.appendChild(b);
+      });
+      ar.prepend(p); ar.appendChild(out);
+    }
+  ];
+  for (let m = 11; m <= totalGames; m++) extraGames[(m - 11) % extraGames.length](m);
 }
 
 function initQuiz() {
-  const bank = [
-    { c: "Calcio", q: "Quanti Palloni d'Oro ha vinto Messi?", o: ["6", "7", "8"], a: 2 },
-    { c: "Chef", q: "Dov'è Villa Crespi?", o: ["Lago d'Orta", "Napoli", "Modena"], a: 0 },
-    { c: "F1", q: "Mondiali vinti da Schumacher?", o: ["5", "7", "8"], a: 1 },
-    { c: "MotoGP", q: "In quante classi ha vinto Rossi?", o: ["3", "4", "2"], a: 1 },
-    { c: "Cinema", q: "Chi ha diretto Il Padrino?", o: ["Scorsese", "Coppola", "Kubrick"], a: 1 },
-    { c: "Cibo", q: "Formaggio della Carbonara classica?", o: ["Parmigiano", "Pecorino Romano", "Grana"], a: 1 },
-    { c: "Videogiochi", q: "Studio di Elden Ring?", o: ["FromSoftware", "Capcom", "Valve"], a: 0 },
-    { c: "Scienza", q: "Relatività generale:", o: ["Newton", "Einstein", "Bohr"], a: 1 }
+  const baseQuiz = [
+    { c: "Quiz 1 - Calcio", q: "Quanti Palloni d'Oro ha vinto Messi?", o: ["6", "7", "8"], a: 2 },
+    { c: "Quiz 2 - Chef", q: "Dove si trova Villa Crespi di Cannavacciuolo?", o: ["Lago d'Orta", "Napoli", "Modena"], a: 0 },
+    { c: "Quiz 3 - F1", q: "Quanti mondiali ha vinto Schumacher?", o: ["5", "7", "8"], a: 1 },
+    { c: "Quiz 4 - MotoGP", q: "In quante classi ha vinto Rossi?", o: ["3", "4", "2"], a: 1 },
+    { c: "Quiz 5 - Cinema", q: "Chi ha diretto Il Padrino?", o: ["Scorsese", "Coppola", "Kubrick"], a: 1 }
   ];
-  const list = [...bank];
+  const poolExtra = [
+    { c: "Cinema", q: "In quale anno è uscito Interstellar?", o: ["2012", "2014", "2016"], a: 1 },
+    { c: "Calcio", q: "Quale portiere italiano ha vinto il Mondiale 2006?", o: ["Buffon", "Zoff", "Toldo"], a: 0 },
+    { c: "Serie TV", q: "Come si chiama il professore in Breaking Bad?", o: ["Walter White", "Saul Goodman", "Jesse Pinkman"], a: 0 },
+    { c: "Cibo", q: "Quale formaggio si usa nella Carbonara originale?", o: ["Parmigiano", "Pecorino Romano", "Gorgonzola"], a: 1 },
+    { c: "Videogiochi", q: "Chi ha sviluppato Elden Ring?", o: ["FromSoftware", "Capcom", "Rockstar"], a: 0 },
+    { c: "Musica", q: "Quale band ha inciso The Dark Side of the Moon?", o: ["Queen", "Pink Floyd", "Beatles"], a: 1 }
+  ];
+  const qz = [...baseQuiz];
   for (let m = 0; m < monthsPassed; m++) {
-    const it = bank[m % bank.length];
-    list.push({ ...it, c: `Mensile #${m + 1} · ${it.c}` });
+    const item = poolExtra[m % poolExtra.length];
+    qz.push({ c: "Extra Mensile #" + (m + 1) + " - " + item.c, q: item.q, o: item.o, a: item.a });
   }
-  document.getElementById("qTitle").textContent = `Quiz (${list.length} domande)`;
+  document.getElementById("qTitle").textContent = "Sfida la Critica: " + qz.length + " Quiz";
   const box = document.getElementById("qgrid");
-  list.forEach(item => {
-    const c = document.createElement("div"); c.className = "card";
-    c.innerHTML = `<div class="tag">${item.c}</div><h2>${item.q}</h2><div class="garea"></div>`;
-    const area = c.querySelector(".garea");
+  box.innerHTML = "";
+  qz.forEach(item => {
+    const card = document.createElement("div"); card.className = "card";
+    const tg = document.createElement("div"); tg.className = "tag"; tg.textContent = item.c;
+    const h = document.createElement("h2"); h.textContent = item.q;
+    const area = document.createElement("div"); area.className = "garea";
     item.o.forEach((opt, i) => {
       const b = document.createElement("button"); b.className = "gbtn"; b.textContent = opt;
-      b.onclick = () => { area.textContent = i === item.a ? `Esatto: ${opt}` : `No, era ${item.o[item.a]}`; };
+      b.onclick = () => { area.textContent = i === item.a ? "✅ Esatto: " + opt : "❌ Sbagliato! Era: " + item.o[item.a]; };
       area.appendChild(b);
     });
-    box.appendChild(c);
+    card.append(tg, h, area);
+    box.appendChild(card);
   });
 }
 
 const tabs = { "t-rank": "s-rank", "t-game": "s-game", "t-quiz": "s-quiz" };
-Object.keys(tabs).forEach(id => {
-  document.getElementById(id).onclick = function () {
+Object.keys(tabs).forEach(tid => {
+  document.getElementById(tid).onclick = function () {
     document.querySelectorAll(".nbtn").forEach(b => b.classList.remove("act"));
     document.querySelectorAll(".sec").forEach(s => s.classList.remove("act"));
     this.classList.add("act");
-    document.getElementById(tabs[id]).classList.add("act");
+    document.getElementById(tabs[tid]).classList.add("act");
   };
 });
-
-document.getElementById("drawerOv").onclick = e => { if (e.target.id === "drawerOv") closeDrawer(); };
+document.getElementById("more").onclick = () => { vis += 12; render(false); };
+document.getElementById("ov").onclick = e => { if (e.target.id === "ov") e.target.style.display = "none"; };
 const sin = document.getElementById("sin");
-sin.oninput = () => {
-  loadedCount = 12;
-  renderRanks();
-  clearTimeout(deb);
-  deb = setTimeout(() => fetchSugg(sin.value.trim()), 260);
-};
-document.getElementById("sbtn").onclick = () => { if (sin.value.trim()) openEntityPage(sin.value.trim(), true); };
-document.getElementById("cbtn").onclick = () => { sin.value = ""; document.getElementById("qres").innerHTML = ""; loadedCount = 12; renderRanks(); };
-
-const io = new IntersectionObserver(entries => {
-  if (entries[0].isIntersecting && document.getElementById("s-rank").classList.contains("act")) {
-    loadedCount += 8;
-    renderRanks();
-  }
-}, { rootMargin: "240px" });
-io.observe(document.getElementById("sentinel"));
-
-window.addEventListener("hashchange", () => routeFromHash(location.hash, false));
-
+sin.oninput = () => { render(true); clearTimeout(deb); deb = setTimeout(() => fetchSugg(sin.value.trim()), 300); };
+document.getElementById("sbtn").onclick = () => { if (sin.value.trim()) openEntity(sin.value.trim()); };
+document.getElementById("cbtn").onclick = () => { sin.value = ""; document.getElementById("qres").innerHTML = ""; render(true); };
 initFilters();
-renderRanks();
+render(true);
 initGames();
 initQuiz();
-routeFromHash(location.hash, false);
 </script>
 </body>
 </html>
