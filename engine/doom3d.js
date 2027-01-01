@@ -145,9 +145,9 @@ function createDoomEngine(ctx) {
       dX.fillStyle = "rgba(0,0,0,.72)";
       dX.fillRect(0, 0, W, H);
       dX.fillStyle = "#f87171";
-      dX.font = "bold 44px system-ui,sans-serif";
+      dX.font = "bold 40px system-ui,sans-serif";
       dX.textAlign = "center";
-      dX.fillText("GAME OVER — Clicca Avvia per riprovare", W / 2, H / 2);
+      dX.fillText("GAME OVER — Clicca Riprova", W / 2, H / 2);
       dX.textAlign = "start";
     }
     document.getElementById("doomHud").textContent =
