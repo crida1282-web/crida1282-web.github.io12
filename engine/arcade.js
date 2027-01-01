@@ -1,4 +1,118 @@
-if (g === "pong") {
+const PERKS = [
+  { id: "grip", name: "Grip Spin", cost: 120, desc: "Più controllo in Ping Pong Fury" },
+  { id: "shield", name: "Scudo", cost: 160, desc: "1 colpo extra in Dodge" },
+  { id: "x2", name: "Crediti x2", cost: 220, desc: "Doppi crediti nei giochi" }
+];
+
+const GAMES = ["pong","break","snake","flappy","space","dodge","tennis","slither","memory","reflex"];
+
+function createArcadeEngine(ctx) {
+  const { getWallet, saveWallet, beep, getTab, isHidden, onLoopChange } = ctx;
+  const stage = document.getElementById("arcadeStage");
+  const lobby = document.getElementById("arcadeLobby");
+  const titleEl = document.getElementById("arcadeTitle");
+  const hudEl = document.getElementById("arcadeHud");
+  const bodyEl = document.getElementById("arcadeBody");
+
+  let active = null, raf = null, timer = null, isInterval = false;
+  let best = {};
+  try { best = JSON.parse(localStorage.getItem("hub50x_best_v1") || "{}"); } catch {}
+  function setBest(k, v) {
+    if (!best[k] || v > best[k]) {
+      best[k] = v;
+      try { localStorage.setItem("hub50x_best_v1", JSON.stringify(best)); } catch {}
+    }
+  }
+
+  function stopTimers() {
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    if (timer && isInterval) { clearInterval(timer); }
+    timer = null;
+    isInterval = false;
+  }
+
+  function stop() {
+    stopTimers();
+    active = null;
+    stage.style.display = "none";
+    lobby.style.display = "flex";
+    bodyEl.innerHTML = "";
+    onLoopChange?.();
+  }
+
+  function start(g) {
+    stopTimers();
+    active = g;
+    lobby.style.display = "none";
+    stage.style.display = "flex";
+    titleEl.textContent = g.toUpperCase();
+    mount(g);
+    sync();
+    stage.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function drawGameOver(x, w, h, label) {
+    x.fillStyle = "rgba(0,0,0,.72)";
+    x.fillRect(0, 0, w, h);
+    x.fillStyle = "#f87171";
+    x.font = "bold 34px system-ui,sans-serif";
+    x.textAlign = "center";
+    x.fillText(`GAME OVER · ${label}`, w / 2, h / 2 - 8);
+    x.fillStyle = "#e2e8f0";
+    x.font = "16px system-ui,sans-serif";
+    x.fillText("Clicca il canvas per rigiocare", w / 2, h / 2 + 24);
+    x.textAlign = "start";
+  }
+
+  function mount(g) {
+    if (g === "memory") {
+      const s = ["🔥","⚡","🎯","🛡️","🚀","💎","🎮","🏆"], d = [...s, ...s].sort(() => Math.random() - 0.5);
+      let open = [], done = 0;
+      bodyEl.innerHTML = `<div class="mem">${d.map((x) => `<button type="button" data-s="${x}">?</button>`).join("")}</div>`;
+      hudEl.textContent = `Coppie 0/8 · Record ${best.memory || 0}`;
+      bodyEl.querySelectorAll("button").forEach((b) => {
+        b.onclick = () => {
+          if (open.length === 2 || b.classList.contains("done")) return;
+          b.textContent = b.dataset.s; open.push(b);
+          if (open.length === 2) {
+            const [a, c] = open;
+            if (a.dataset.s === c.dataset.s) {
+              a.classList.add("done"); c.classList.add("done"); done++; open = [];
+              setBest("memory", done); hudEl.textContent = `Coppie ${done}/8 · Record ${best.memory || 0}`;
+              if (done === 8) { getWallet().credits += 80; saveWallet(); }
+            } else setTimeout(() => { a.textContent = c.textContent = "?"; open = []; }, 500);
+          }
+        };
+      });
+      return;
+    }
+
+    if (g === "reflex") {
+      bodyEl.innerHTML = `<div id="refBox" class="reflex">Clicca per iniziare</div>`;
+      const box = document.getElementById("refBox");
+      let st = "idle", t0 = 0;
+      hudEl.textContent = `Record ${best.reflex || 0} ms`;
+      box.onclick = () => {
+        if (st !== "go") {
+          st = "wait"; box.style.background = "#7f1d1d"; box.textContent = "Aspetta il verde...";
+          setTimeout(() => { if (active !== "reflex") return; st = "go"; t0 = performance.now(); box.style.background = "#14532d"; box.textContent = "CLICCA!"; }, 700 + Math.random() * 1400);
+        } else {
+          const ms = Math.round(performance.now() - t0);
+          if (!best.reflex || ms < best.reflex) { best.reflex = ms; try { localStorage.setItem("hub50x_best_v1", JSON.stringify(best)); } catch {} }
+          if (ms < 260) { getWallet().credits += 25; saveWallet(); }
+          st = "done"; box.style.background = "#172554"; box.textContent = `${ms} ms — Riprova`;
+          hudEl.textContent = `Ultimo ${ms} ms · Record ${best.reflex} ms`;
+        }
+      };
+      return;
+    }
+
+    const w = g === "snake" ? 480 : 920, h = g === "snake" ? 280 : 340;
+    bodyEl.innerHTML = `<canvas id="arcCanvas" width="${w}" height="${h}"></canvas>` +
+      (g === "snake" ? `<div class="touchpad"><button class="btn ghost" data-sd="up" type="button">↑</button><button class="btn ghost" data-sd="left" type="button">←</button><button class="btn ghost" data-sd="down" type="button">↓</button><button class="btn ghost" data-sd="right" type="button">→</button></div>` : "");
+    const c = document.getElementById("arcCanvas"), x = c.getContext("2d");
+
+    if (g === "pong") {
       let padX = 460, cpuX = 460, prevX = 460, spin = 0, sc = [0, 0];
       let ball = { x: 460, y: -18, z: 0.45, vx: 2.6, vy: 1.4, vz: 0.015, s: 0 };
       const movePad = (e) => { const r = c.getBoundingClientRect(); prevX = padX; padX = Math.max(150, Math.min(770, (e.clientX - r.left) * (w / r.width))); spin = (padX - prevX) * 0.08; };
@@ -31,4 +145,138 @@ if (g === "pong") {
         x.fillStyle = "#ef4444"; x.fillRect(padX - 64, 310, 128, 16);
         hudEl.textContent = `Tu ${sc[0]} - ${sc[1]} CPU · Record ${best.pong || 0}`;
       }};
+    } else if (g === "break") {
+      let pad = 460, b = { x: 460, y: 240, vx: 4.5, vy: -4.5 }, sc = 0, over = false, bricks = [];
+      const reset = () => { over = false; sc = 0; b = { x: 460, y: 220, vx: 4.5, vy: -4.5 }; bricks = []; for (let r = 0; r < 3; r++) for (let col = 0; col < 10; col++) bricks.push({ x: 25 + col * 87, y: 20 + r * 24, w: 78, h: 16, ok: true }); };
+      reset();
+      c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); pad = (e.clientX - r.left) * (w / r.width); };
+      c.onclick = () => { if (over) reset(); };
+      timer = { loop: () => {
+        if (!over) {
+          b.x += b.vx; b.y += b.vy;
+          if (b.x < 10 || b.x > w - 10) b.vx *= -1;
+          if (b.y < 10) b.vy *= -1;
+          if (b.y > h - 34 && Math.abs(b.x - pad) < 62) b.vy = -Math.abs(b.vy);
+          if (b.y > h + 15) over = true;
+          for (const k of bricks) if (k.ok && b.x > k.x && b.x < k.x + k.w && b.y > k.y && b.y < k.y + k.h) { k.ok = false; b.vy *= -1; sc += 10; setBest("break", sc); getWallet().credits += 5; saveWallet(); break; }
+        }
+        x.fillStyle = "#040812"; x.fillRect(0, 0, w, h);
+        bricks.forEach((k) => { if (k.ok) { x.fillStyle = "#38bdf8"; x.fillRect(k.x, k.y, k.w, k.h); } });
+        x.fillStyle = "#fff"; x.fillRect(pad - 58, h - 26, 116, 10);
+        x.fillStyle = "#f59e0b"; x.beginPath(); x.arc(b.x, b.y, 8, 0, Math.PI * 2); x.fill();
+        if (over) drawGameOver(x, w, h, `Punti ${sc}`);
+        hudEl.textContent = `Punti ${sc} · Record ${best.break || 0}`;
+      }};
+    } else if (g === "snake") {
+      let sn = [{ x: 6, y: 6 }], sd = { x: 1, y: 0 }, sf = { x: 15, y: 6 }, sc = 0, over = false;
+      const reset = () => { sn = [{ x: 6, y: 6 }]; sd = { x: 1, y: 0 }; sc = 0; over = false; };
+      c.onclick = () => { if (over) reset(); };
+      bodyEl.querySelectorAll("[data-sd]").forEach((b) => { b.onclick = () => { const m = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] }[b.dataset.sd]; if (m && (m[0] !== -sd.x || m[1] !== -sd.y)) sd = { x: m[0], y: m[1] }; }; });
+      isInterval = true;
+      timer = setInterval(() => {
+        if (isHidden() || getTab() !== "games" || over) return;
+        const hd = { x: sn[0].x + sd.x, y: sn[0].y + sd.y };
+        if (hd.x < 0 || hd.y < 0 || hd.x >= 24 || hd.y >= 14 || sn.some((p) => p.x === hd.x && p.y === hd.y)) { over = true; drawGameOver(x, w, h, `Punti ${sc}`); return; }
+        sn.unshift(hd);
+        if (hd.x === sf.x && hd.y === sf.y) { sc += 10; setBest("snake", sc); sf = { x: Math.floor(Math.random() * 24), y: Math.floor(Math.random() * 14) }; getWallet().credits += 10; saveWallet(); }
+        else sn.pop();
+        x.fillStyle = "#040812"; x.fillRect(0, 0, w, h);
+        x.fillStyle = "#ef4444"; x.fillRect(sf.x * 20, sf.y * 20, 18, 18);
+        sn.forEach((p) => { x.fillStyle = "#22c55e"; x.fillRect(p.x * 20, p.y * 20, 18, 18); });
+        hudEl.textContent = `Punti ${sc} · Record ${best.snake || 0}`;
+      }, 130);
+    } else if (g === "flappy") {
+      let y = 160, vy = 0, pipe = { x: 760, gap: 150 }, sc = 0, over = false;
+      const reset = () => { y = 160; vy = 0; pipe = { x: 760, gap: 150 }; sc = 0; over = false; };
+      c.onclick = () => { if (over) reset(); else vy = -5.8; };
+      timer = { loop: () => {
+        if (!over) {
+          vy += 0.3; y += vy; pipe.x -= 3.4;
+          if (pipe.x < -40) { pipe = { x: w, gap: 70 + Math.random() * 190 }; sc++; setBest("flappy", sc); getWallet().credits += 10; saveWallet(); }
+          if (y < 10 || y > h - 10 || (pipe.x < 130 && pipe.x > 90 && (y < pipe.gap - 44 || y > pipe.gap + 44))) over = true;
+        }
+        x.fillStyle = "#061024"; x.fillRect(0, 0, w, h);
+        x.fillStyle = "#22c55e"; x.fillRect(pipe.x, 0, 42, pipe.gap - 44); x.fillRect(pipe.x, pipe.gap + 44, 42, h);
+        x.fillStyle = "#f59e0b"; x.beginPath(); x.arc(110, y, 12, 0, Math.PI * 2); x.fill();
+        if (over) drawGameOver(x, w, h, `Punti ${sc}`);
+        hudEl.textContent = `Punti ${sc} · Record ${best.flappy || 0}`;
+      }};
+    } else if (g === "space") {
+      let px = 460, bullets = [], sc = 0;
+      const enemies = Array.from({ length: 6 }, (_, i) => ({ x: 90 + i * 140, y: 45, d: 2.1 }));
+      c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); px = (e.clientX - r.left) * (w / r.width); };
+      c.onclick = () => { bullets.push({ x: px, y: h - 32 }); };
+      timer = { loop: () => {
+        bullets.forEach((b) => { b.y -= 7.5; }); bullets = bullets.filter((b) => b.y > 0);
+        enemies.forEach((e) => { e.x += e.d; if (e.x < 24 || e.x > w - 24) e.d *= -1; for (const b of bullets) if (Math.abs(b.x - e.x) < 22 && Math.abs(b.y - e.y) < 16) { b.y = -40; e.y = 40 + Math.random() * 55; sc += 15; setBest("space", sc); getWallet().credits += 15; saveWallet(); } });
+        x.fillStyle = "#040812"; x.fillRect(0, 0, w, h);
+        x.fillStyle = "#38bdf8"; x.fillRect(px - 20, h - 26, 40, 12);
+        x.fillStyle = "#facc15"; bullets.forEach((b) => x.fillRect(b.x - 2, b.y, 4, 11));
+        x.fillStyle = "#ef4444"; enemies.forEach((e) => x.fillRect(e.x - 16, e.y - 10, 32, 18));
+        hudEl.textContent = `Punti ${sc} · Record ${best.space || 0}`;
+      }};
+    } else if (g === "dodge") {
+      let py = 170, sc = 0, over = false, shield = getWallet().perks.includes("shield") ? 1 : 0;
+      let obs = Array.from({ length: 6 }, (_, i) => ({ x: w + i * 170, y: 30 + Math.random() * (h - 60), v: 4.5 }));
+      const reset = () => { over = false; sc = 0; shield = getWallet().perks.includes("shield") ? 1 : 0; obs = Array.from({ length: 6 }, (_, i) => ({ x: w + i * 170, y: 30 + Math.random() * (h - 60), v: 4.5 })); };
+      c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); py = (e.clientY - r.top) * (h / r.height); };
+      c.onclick = () => { if (over) reset(); };
+      timer = { loop: () => {
+        if (!over) {
+          obs.forEach((o) => { o.x -= o.v; if (o.x < -24) { o.x = w + 30; o.y = 30 + Math.random() * (h - 60); sc += 5; setBest("dodge", sc); getWallet().credits += 5; saveWallet(); } if (Math.abs(o.x - 84) < 22 && Math.abs(o.y - py) < 20) { if (shield > 0) { shield--; o.x = w + 80; } else over = true; } });
+        }
+        x.fillStyle = "#040812"; x.fillRect(0, 0, w, h);
+        x.fillStyle = "#22c55e"; x.fillRect(70, py - 15, 28, 30);
+        x.fillStyle = "#f43f5e"; obs.forEach((o) => x.fillRect(o.x - 15, o.y - 15, 30, 30));
+        if (over) drawGameOver(x, w, h, `Punti ${sc}`);
+        hudEl.textContent = `Punti ${sc} · Record ${best.dodge || 0}`;
+      }};
+    } else if (g === "tennis") {
+      let py = 170, cy = 170, sc = [0, 0], b = { x: 460, y: 170, vx: 5.2, vy: 3.1 };
+      c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); py = Math.max(40, Math.min(h - 40, (e.clientY - r.top) * (h / r.height))); };
+      timer = { loop: () => {
+        cy += Math.max(-4.5, Math.min(4.5, (b.y - cy) * 0.08));
+        b.x += b.vx; b.y += b.vy;
+        if (b.y < 28 || b.y > h - 28) b.vy *= -1;
+        if (b.x < 68 && Math.abs(b.y - py) < 42) { b.vx = Math.abs(b.vx); beep(520); }
+        if (b.x > w - 68 && Math.abs(b.y - cy) < 42) { b.vx = -Math.abs(b.vx); beep(440); }
+        if (b.x < 20) { sc[1]++; b = { x: 460, y: 170, vx: 5.2, vy: 3.1 }; }
+        if (b.x > w - 20) { sc[0]++; setBest("tennis", sc[0]); b = { x: 460, y: 170, vx: -5.2, vy: -3.1 }; }
+        x.fillStyle = "#9a3412"; x.fillRect(0, 0, w, h); x.strokeStyle = "#fff"; x.strokeRect(34, 24, w - 68, h - 48);
+        x.fillStyle = "#fff"; x.fillRect(46, py - 38, 12, 76); x.fillRect(w - 58, cy - 38, 12, 76);
+        x.fillStyle = "#bef264"; x.beginPath(); x.arc(b.x, b.y, 9, 0, Math.PI * 2); x.fill();
+        hudEl.textContent = `Tu ${sc[0]} - ${sc[1]} CPU · Record ${best.tennis || 0}`;
+      }};
+    } else if (g === "slither") {
+      const segs = Array.from({ length: 12 }, (_, i) => ({ x: 460 - i * 8, y: 170 }));
+      let ang = 0, food = { x: 640, y: 170 }, sc = 0;
+      c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); ang = Math.atan2((e.clientY - r.top) * (h / r.height) - segs[0].y, (e.clientX - r.left) * (w / r.width) - segs[0].x); };
+      timer = { loop: () => {
+        segs.unshift({ x: Math.max(12, Math.min(w - 12, segs[0].x + Math.cos(ang) * 3.6)), y: Math.max(12, Math.min(h - 12, segs[0].y + Math.sin(ang) * 3.6)) });
+        if (Math.hypot(segs[0].x - food.x, segs[0].y - food.y) < 18) {
+          sc += 10; setBest("slither", sc); getWallet().credits += 10; saveWallet();
+          food = { x: 40 + Math.random() * (w - 80), y: 40 + Math.random() * (h - 80) };
+        } else segs.pop();
+        x.fillStyle = "#040812"; x.fillRect(0, 0, w, h);
+        x.fillStyle = "#f59e0b"; x.beginPath(); x.arc(food.x, food.y, 8, 0, Math.PI * 2); x.fill();
+        segs.forEach((p, i) => { x.fillStyle = i === 0 ? "#4ade80" : "#16a34a"; x.beginPath(); x.arc(p.x, p.y, i === 0 ? 10 : 8, 0, Math.PI * 2); x.fill(); });
+        hudEl.textContent = `Punti ${sc} · Record ${best.slither || 0}`;
+      }};
     }
+  }
+
+  function sync() {
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    if (active && getTab() === "games" && !isHidden() && timer && typeof timer.loop === "function") {
+      const tick = () => {
+        if (!active || getTab() !== "games" || isHidden()) return;
+        timer.loop();
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }
+    onLoopChange?.();
+  }
+
+  return { start, stop, sync, activeGame: () => active };
+}
