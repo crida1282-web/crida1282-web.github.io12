@@ -1,0 +1,10 @@
+name = "hub-stripe-worker"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://TUO-UTENTE.github.io"
+
+[[kv_namespaces]]
+binding = "WALLET_KV"
+id = "INSERISCI_QUI_IL_TUO_KV_NAMESPACE_ID"
