@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="1.000 classifiche (100 per categoria), quiz e minigiochi su Formula 1, MotoGP, Calcio, Cinema, Serie TV, Cibo, Musica, Videogiochi e Anime." />
-  <title>Classifiche, Quiz e Minigiochi</title>
+  <meta name="description" content="Motore di ricerca universale con Wikipedia, ricette, 1.000 classifiche (100 per categoria), quiz, minigiochi e gioco 3D stile Doom." />
+  <title>Classifiche, Ricerca, Ricette &amp; Giochi 3D</title>
  <meta name="google-site-verification" content="kxM5Kb3DL2kq7Pq3_orPMCjDukJi98Pd0Ivc12C7P3Y" />
 
   <style>
@@ -15,6 +15,7 @@
       --text: #eef3fb;
       --muted: #9fb0cc;
       --accent: #22a6f2;
+      --danger: #ff4d5a;
       --border: rgba(255, 255, 255, 0.1);
     }
     * { box-sizing: border-box; }
@@ -25,7 +26,7 @@
       color: var(--text);
       padding: 16px;
     }
-    .wrap { max-width: 860px; margin: 0 auto; }
+    .wrap { max-width: 940px; margin: 0 auto; }
     .nav, .filters, .choices { display: flex; gap: 8px; flex-wrap: wrap; }
     .nav { margin-bottom: 14px; }
     .nav button, .chip, .btn, select, input[type="search"] {
@@ -47,6 +48,11 @@
       background: var(--accent);
       border-color: transparent;
       color: #061322;
+    }
+    .btn.danger {
+      background: var(--danger);
+      border-color: transparent;
+      color: #fff;
     }
     .box {
       background: var(--card);
@@ -94,14 +100,40 @@
       color: #8fd3ff;
       margin-bottom: 6px;
     }
+    .searchmatch { background: rgba(34,166,242,0.28); color: #fff; border-radius: 4px; padding: 0 2px; }
+    #doom-canvas {
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      display: block;
+      margin: 10px auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+    .touch-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .touch-controls .btn {
+      min-width: 72px;
+      user-select: none;
+      touch-action: manipulation;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="nav">
-      <button class="active" data-tab="classifiche">Classifiche</button>
+      <button class="active" data-tab="ricerca">Ricerca Globale</button>
+      <button data-tab="classifiche">Classifiche</button>
+      <button data-tab="giochi3d">Giochi 3D</button>
       <button data-tab="minigiochi">Minigiochi</button>
       <button data-tab="quiz">Quiz</button>
+      <button data-tab="ricette">Ricette</button>
       <button data-tab="info">Contatti &amp; Info</button>
     </div>
 
@@ -111,23 +143,57 @@
 
     <div class="box">
       <div class="row">
-        <input id="search-input" type="search" placeholder="Cerca su 1.000 classifiche, quiz e minigiochi..." />
+        <input id="search-input" type="search" placeholder="Cerca qualsiasi cosa: forchetta, Quentin Tarantino, Carbonara, Senna, Il Padrino..." />
         <button class="btn" id="clear-search" type="button">Pulisci</button>
-        <select id="month-select" aria-label="Seleziona mese"></select>
+        <select id="month-select" aria-label="Seleziona mese del 2027"></select>
       </div>
       <div id="search-summary" class="muted" style="margin-top:8px;"></div>
+      <div id="search-jumps" class="choices" style="margin-top:8px;"></div>
     </div>
 
+    <!-- RICERCA GLOBALE (WIKIPEDIA + INTERNA) -->
+    <section id="tab-ricerca" class="box">
+      <div class="row">
+        <div>
+          <h3 style="margin:0;">Motore di Ricerca Universale</h3>
+          <div class="muted" id="wiki-status">Scrivi qualsiasi parola per cercare risposte su Wikipedia e nei nostri contenuti interni.</div>
+        </div>
+      </div>
+      <div id="wiki-results"></div>
+    </section>
+
     <!-- CLASSIFICHE -->
-    <section id="tab-classifiche" class="box">
+    <section id="tab-classifiche" class="box hidden">
       <div class="filters" id="cat-filters"></div>
       <div class="row" style="margin-top:10px;">
         <div id="rankings-count" class="muted"></div>
-        <div class="muted">Archivio fisso: 100 per categoria (1.000 totali).</div>
+        <div class="muted">100 classifiche per categoria (1.000 fisse) + 10 extra/mese.</div>
       </div>
       <div id="rankings-list"></div>
       <div class="row" style="margin-top:14px;">
         <button class="btn primary" id="load-more-rankings" type="button">Carica altre 20 classifiche</button>
+      </div>
+    </section>
+
+    <!-- GIOCHI 3D (STILE DOOM) -->
+    <section id="tab-giochi3d" class="box hidden">
+      <div class="row">
+        <div>
+          <h3 style="margin:0;">Doom Mini 3D (Raycaster)</h3>
+          <div class="muted">Comandi PC: <strong>W / S</strong> o ↑ / ↓ muovi, <strong>A / D</strong> o ← / → gira, <strong>Spazio</strong> o click sul gioco spara.</div>
+        </div>
+        <div class="row">
+          <span class="badge" id="doom-hud">Nemici: 0 · Punti: 0</span>
+          <button class="btn primary" id="doom-restart" type="button">Riavvia</button>
+        </div>
+      </div>
+      <canvas id="doom-canvas" width="640" height="360"></canvas>
+      <div class="touch-controls">
+        <button class="btn" data-key="left" type="button">⟲ Gira SX</button>
+        <button class="btn" data-key="up" type="button">↑ Avanti</button>
+        <button class="btn" data-key="down" type="button">↓ Indietro</button>
+        <button class="btn" data-key="right" type="button">Gira DX ⟳</button>
+        <button class="btn danger" id="doom-fire" type="button">🔥 SPARA</button>
       </div>
     </section>
 
@@ -149,11 +215,17 @@
       <div id="quiz-list"></div>
     </section>
 
+    <!-- RICETTE -->
+    <section id="tab-ricette" class="box hidden">
+      <h3 style="margin-top:0;">Ricette &amp; Preparazioni</h3>
+      <div id="recipes-list"></div>
+    </section>
+
     <!-- CONTATTI & INFO -->
     <section id="tab-info" class="box hidden">
       <h3>Contatti, Collaborazioni &amp; Sponsor</h3>
       <p class="muted">Email contatti: <strong>inserisci-la-tua-email@esempio.it</strong></p>
-      <p class="muted">Archivio con <strong>1.000 classifiche</strong> (100 per categoria), <strong>10 extra mensili</strong> in evidenza, <strong>1 minigioco mensile</strong> e <strong>1 quiz mensile</strong>.</p>
+      <p class="muted">Ogni mese (dal <strong>2027</strong>): <strong>10 classifiche extra</strong>, <strong>1 minigioco mensile</strong> e <strong>1 quiz mensile</strong>, oltre alle 1.000 classifiche fisse, ricette, ricerca Wikipedia e Doom Mini 3D.</p>
     </section>
 
     <div id="ad-bottom" class="box ad-box">
@@ -162,6 +234,8 @@
   </div>
 
   <script>
+    const START_YEAR = 2027;
+
     const CATEGORIES = [
       "Formula 1", "MotoGP", "Calcio", "Cinema",
       "Serie TV", "Cibo & Piatti", "Chef & Ristoranti",
@@ -169,14 +243,9 @@
     ];
 
     const ANGLES = [
-      "Confronto Storico (All-Time)",
-      "Edizione Critica & Giuria",
-      "Selezione Pubblico",
-      "Impatto Culturale",
-      "Classici & Riferimenti",
-      "Sfida Diretta",
-      "Edizione Speciale",
-      "Top Selezione"
+      "Confronto Storico (All-Time)", "Edizione Critica & Giuria", "Selezione Pubblico",
+      "Impatto Culturale", "Classici & Riferimenti", "Sfida Diretta",
+      "Edizione Speciale", "Top Selezione"
     ];
 
     const ROSTER_BY_CAT = {
@@ -191,6 +260,39 @@
       "Videogiochi": ["The Witcher 3", "Zelda: Breath of the Wild", "Red Dead Redemption 2", "Elden Ring", "Portal 2"],
       "Anime & Manga": ["Berserk", "Monster", "Fullmetal Alchemist", "Hunter x Hunter", "One Piece"]
     };
+
+    const RECIPES = [
+      {
+        title: "Carbonara Romana",
+        time: "20 min",
+        ingredients: "320g rigatoni, 150g guanciale, 4 tuorli, 80g Pecorino Romano DOP, pepe nero.",
+        steps: "Rosola il guanciale in padella senza olio. Mescola tuorli, pecorino e pepe con un filo d'acqua di cottura. Scola la pasta al dente, unisci guanciale e crema fuori dal fuoco."
+      },
+      {
+        title: "Pizza Margherita",
+        time: "30 min (+ lievitazione)",
+        ingredients: "Impasto pizza, pomodoro pelato, mozzarella fior di latte, basilico fresco, olio EVO, sale.",
+        steps: "Stendi l'impasto, distribuisci pomodoro salato e un filo d'olio. Inforna alla massima temperatura; aggiungi mozzarella a metà cottura e basilico a crudo."
+      },
+      {
+        title: "Pasta alla Gricia",
+        time: "20 min",
+        ingredients: "320g tonnarelli o rigatoni, 150g guanciale, 90g Pecorino Romano, pepe nero.",
+        steps: "Rendi croccante il guanciale e conserva il grasso. Manteca la pasta al dente in padella con acqua di cottura, pecorino grattugiato e pepe nero."
+      },
+      {
+        title: "Tiramisù Classico",
+        time: "25 min (+ riposo)",
+        ingredients: "300g savoiardi, 500g mascarpone, 4 uova fresche, 100g zucchero, caffè espresso, cacao amaro.",
+        steps: "Monta tuorli e zucchero con il mascarpone, poi incorpora gli albumi a neve. Alterna strati di savoiardi inzuppati nel caffè e crema. Spolvera di cacao e lascia in frigo 3 ore."
+      },
+      {
+        title: "Ramen Veloce",
+        time: "30 min",
+        ingredients: "Noodles, brodo caldo, salsa di soia, aglio, zenzero, uovo sodo/barzotto, cipollotto.",
+        steps: "Insaporisci il brodo con aglio, zenzero e salsa di soia. Cuoci i noodles e servi nella ciotola con brodo bollente, uovo tagliato a metà e cipollotto fresco."
+      }
+    ];
 
     const BASE_GAMES = [
       { id: "g-1", title: "Sfida Rapida: Dadi", prompt: "Tira due dadi e somma il risultato.", options: ["Tira 2d6"], dice: true },
@@ -231,18 +333,18 @@
       return h >>> 0;
     }
 
-    function getMonthKeys(count = 12) {
-      const now = new Date();
+    function getYearMonths(year = START_YEAR) {
       const keys = [];
-      for (let i = 0; i < count; i++) {
-        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-        keys.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
-      }
+      for (let m = 1; m <= 12; m++) keys.push(`${year}-${String(m).padStart(2, "0")}`);
       return keys;
     }
 
-    // 100 classifiche per categoria = 1.000 classifiche fisse
-    function buildCatalog1000(activeMonth) {
+    function monthIndexFromKey(monthKey) {
+      return Math.max(1, Number(monthKey.split("-")[1] || 1));
+    }
+
+    function buildCatalogWithMonthlyExtras(activeMonth) {
+      const mIdx = monthIndexFromKey(activeMonth);
       const all = [];
       CATEGORIES.forEach((cat, catIdx) => {
         const pool = ROSTER_BY_CAT[cat];
@@ -254,62 +356,86 @@
             const score = Number(Math.min(9.9, Math.max(7.3, 9.5 - i * 0.35 + delta)).toFixed(2));
             return { name, score };
           }).sort((a, b) => b.score - a.score);
-
-          const isMonthlyExtra = n <= 1; // 1 extra mensile per categoria = 10 extra al mese
           const angle = ANGLES[(catIdx + n) % ANGLES.length];
-
           all.push({
             id: `rank-${catIdx}-${n}`,
             category: cat,
             num: n,
-            isMonthlyExtra,
-            title: isMonthlyExtra
-              ? `${cat} #${n} — Extra Mensile ${activeMonth} (${angle})`
-              : `${cat} #${n} — ${angle}`,
+            isMonthlyExtra: false,
+            title: `${cat} #${n} — ${angle}`,
             entries
           });
         }
+        const extraSeed = hashStr(`extra-${activeMonth}-${cat}-${catIdx}`);
+        const extraEntries = pool.map((name, i) => {
+          const delta = (((extraSeed + i * 59) % 13) - 6) * 0.04;
+          const score = Number(Math.min(9.95, Math.max(7.4, 9.4 - i * 0.3 + delta)).toFixed(2));
+          return { name, score };
+        }).sort((a, b) => b.score - a.score);
+        all.push({
+          id: `extra-${activeMonth}-${catIdx}`,
+          category: cat,
+          num: 100 + mIdx,
+          isMonthlyExtra: true,
+          title: `${cat} — Extra Mensile ${activeMonth} (#${catIdx + 1} del mese)`,
+          entries: extraEntries
+        });
       });
       return all;
     }
 
-    function buildMonthlyGame(monthKey) {
-      const seed = hashStr(`game-${monthKey}`);
-      const cat = CATEGORIES[seed % CATEGORIES.length];
-      const names = ROSTER_BY_CAT[cat];
-      const a = names[seed % names.length];
-      const b = names[(seed + 2) % names.length];
-      return {
-        id: `game-${monthKey}`,
-        title: `Speciale Mensile ${monthKey} · ${cat}`,
-        prompt: `Sfida rapida: tra "${a}" e "${b}", quale scegli per il mese ${monthKey}?`,
-        options: [a, b],
-        answer: a
-      };
+    function buildMonthlyGamesUpTo(activeMonth) {
+      const mIdx = monthIndexFromKey(activeMonth);
+      const list = [];
+      for (let m = 1; m <= mIdx; m++) {
+        const key = `${START_YEAR}-${String(m).padStart(2, "0")}`;
+        const seed = hashStr(`game-${key}`);
+        const cat = CATEGORIES[seed % CATEGORIES.length];
+        const names = ROSTER_BY_CAT[cat];
+        const a = names[seed % names.length];
+        const b = names[(seed + 2) % names.length];
+        list.push({
+          id: `game-${key}`,
+          isMonthly: true,
+          title: `Minigioco Mensile ${key} · ${cat}`,
+          prompt: `Sfida del mese ${key}: tra "${a}" e "${b}", quale scegli?`,
+          options: [a, b],
+          answer: a
+        });
+      }
+      return list;
     }
 
-    function buildMonthlyQuiz(monthKey) {
-      const seed = hashStr(`quiz-${monthKey}`);
-      const cat = CATEGORIES[(seed + 3) % CATEGORIES.length];
-      const names = ROSTER_BY_CAT[cat];
-      const correct = names[seed % names.length];
-      const opts = [...new Set([correct, names[(seed + 1) % names.length], names[(seed + 3) % names.length]])];
-      return {
-        id: `quiz-${monthKey}`,
-        tag: `MENSILE ${monthKey} · ${cat.toUpperCase()}`,
-        q: `Quale voce fa parte della selezione mensile di ${cat}?`,
-        options: opts,
-        answer: correct
-      };
+    function buildMonthlyQuizUpTo(activeMonth) {
+      const mIdx = monthIndexFromKey(activeMonth);
+      const list = [];
+      for (let m = 1; m <= mIdx; m++) {
+        const key = `${START_YEAR}-${String(m).padStart(2, "0")}`;
+        const seed = hashStr(`quiz-${key}`);
+        const cat = CATEGORIES[(seed + 3) % CATEGORIES.length];
+        const names = ROSTER_BY_CAT[cat];
+        const correct = names[seed % names.length];
+        const opts = [...new Set([correct, names[(seed + 1) % names.length], names[(seed + 3) % names.length]])];
+        list.push({
+          id: `quiz-${key}`,
+          isMonthly: true,
+          tag: `QUIZ MENSILE ${key} · ${cat.toUpperCase()}`,
+          q: `Quale voce fa parte della selezione mensile ${key} di ${cat}?`,
+          options: opts,
+          answer: correct
+        });
+      }
+      return list;
     }
 
-    const monthKeys = getMonthKeys(12);
+    const monthKeys = getYearMonths(START_YEAR);
     let activeMonth = monthKeys[0];
     let activeCategory = "Tutte";
     let searchQuery = "";
     let visibleLimit = 20;
     let playedGames = new Set();
     let answeredQuiz = new Map();
+    let wikiTimer = null;
 
     const monthSelect = document.getElementById("month-select");
     monthKeys.forEach(k => {
@@ -326,28 +452,14 @@
       renderAll();
     };
 
-    const searchInput = document.getElementById("search-input");
-    searchInput.addEventListener("input", (e) => {
-      searchQuery = e.target.value.trim().toLowerCase();
-      visibleLimit = 20;
-      renderAll();
-    });
-    document.getElementById("clear-search").onclick = () => {
-      searchInput.value = "";
-      searchQuery = "";
-      visibleLimit = 20;
-      renderAll();
-    };
-
+    function openTab(tab) {
+      document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      ["ricerca", "classifiche", "giochi3d", "minigiochi", "quiz", "ricette", "info"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+    }
     document.querySelectorAll(".nav button").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.tab;
-        ["classifiche", "minigiochi", "quiz", "info"].forEach(t => {
-          document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
-        });
-      };
+      btn.onclick = () => openTab(btn.dataset.tab);
     });
 
     function matchesSearch(text) {
@@ -355,8 +467,67 @@
       return text.toLowerCase().includes(searchQuery);
     }
 
+    async function searchWikipedia(query) {
+      const statusEl = document.getElementById("wiki-status");
+      const resultsEl = document.getElementById("wiki-results");
+      const q = query.trim();
+
+      if (q.length < 2) {
+        statusEl.textContent = "Scrivi almeno 2 lettere per cercare su Wikipedia.";
+        resultsEl.innerHTML = "";
+        return;
+      }
+
+      statusEl.textContent = `Cerco "${q}" su Wikipedia...`;
+      const url = "https://it.wikipedia.org/w/api.php?action=query&list=search&srprop=snippet&format=json&origin=*&srlimit=6&srsearch=" + encodeURIComponent(q);
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const hits = (data.query && data.query.search) || [];
+        if (!hits.length) {
+          statusEl.textContent = `Nessuna voce trovata su Wikipedia per "${q}".`;
+          resultsEl.innerHTML = "";
+          return;
+        }
+        statusEl.textContent = `Risultati Wikipedia per "${q}" (${hits.length} voci):`;
+        resultsEl.innerHTML = hits.map(h => {
+          const pageUrl = "https://it.wikipedia.org/wiki/" + encodeURIComponent(h.title.replace(/ /g, "_"));
+          return `
+            <div class="item">
+              <div class="row">
+                <strong>${h.title}</strong>
+                <a href="${pageUrl}" target="_blank" rel="noopener noreferrer" style="color:#8fd3ff;">Apri voce</a>
+              </div>
+              <p class="muted" style="margin:6px 0 0;">${h.snippet}</p>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        statusEl.textContent = "Errore temporaneo nel collegamento a Wikipedia.";
+      }
+    }
+
+    const searchInput = document.getElementById("search-input");
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      if (searchQuery) activeCategory = "Tutte";
+      visibleLimit = 20;
+      renderAll();
+      clearTimeout(wikiTimer);
+      wikiTimer = setTimeout(() => searchWikipedia(e.target.value), 350);
+    });
+    document.getElementById("clear-search").onclick = () => {
+      searchInput.value = "";
+      searchQuery = "";
+      visibleLimit = 20;
+      document.getElementById("wiki-results").innerHTML = "";
+      document.getElementById("wiki-status").textContent = "Scrivi qualsiasi parola per cercare risposte su Wikipedia e nei nostri contenuti interni.";
+      renderAll();
+    };
+
     function renderRankings() {
-      const catalog = buildCatalog1000(activeMonth);
+      const catalog = buildCatalogWithMonthlyExtras(activeMonth);
       const filtersEl = document.getElementById("cat-filters");
       filtersEl.innerHTML = "";
       ["Tutte", ...CATEGORIES].forEach(cat => {
@@ -366,18 +537,12 @@
         b.onclick = () => { activeCategory = cat; visibleLimit = 20; renderRankings(); };
         filtersEl.appendChild(b);
       });
-
       const filtered = catalog.filter(r => {
-        const catOk = activeCategory === "Tutte" || r.category === activeCategory;
-        if (!catOk) return false;
-        const hay = `${r.title} ${r.category} ${r.entries.map(e => e.name).join(" ")}`;
-        return matchesSearch(hay);
+        if (activeCategory !== "Tutte" && r.category !== activeCategory) return false;
+        return matchesSearch(`${r.title} ${r.category} ${r.entries.map(e => e.name).join(" ")}`);
       });
-
       const slice = filtered.slice(0, visibleLimit);
-      document.getElementById("rankings-count").textContent =
-        `Mostrate ${slice.length} di ${filtered.length} classifiche (catalogo totale: ${catalog.length})`;
-
+      document.getElementById("rankings-count").textContent = `Mostrate ${slice.length} di ${filtered.length} classifiche (${activeMonth})`;
       const listEl = document.getElementById("rankings-list");
       listEl.innerHTML = "";
       if (!slice.length) {
@@ -388,7 +553,7 @@
           card.className = "item";
           card.innerHTML = `
             ${r.isMonthlyExtra ? `<span class="badge">EXTRA MENSILE ${activeMonth}</span>` : ""}
-            <div class="muted">${r.category.toUpperCase()} · #${r.num}/100</div>
+            <div class="muted">${r.category.toUpperCase()} · ${r.isMonthlyExtra ? "SPECIALE MESE" : `#${r.num}/100`}</div>
             <h3 style="margin:4px 0 10px;">${r.title}</h3>
           `;
           r.entries.forEach((entry, idx) => {
@@ -396,10 +561,7 @@
             row.className = "item";
             const pct = Math.max(0, Math.min(100, (entry.score / 10) * 100));
             row.innerHTML = `
-              <div class="row">
-                <strong>#${idx + 1} ${entry.name}</strong>
-                <span>Media ${entry.score.toFixed(2)}</span>
-              </div>
+              <div class="row"><strong>#${idx + 1} ${entry.name}</strong><span>Media ${entry.score.toFixed(2)}</span></div>
               <div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div>
             `;
             card.appendChild(row);
@@ -407,18 +569,15 @@
           listEl.appendChild(card);
         });
       }
-
-      const moreBtn = document.getElementById("load-more-rankings");
-      moreBtn.classList.toggle("hidden", visibleLimit >= filtered.length);
+      document.getElementById("load-more-rankings").classList.toggle("hidden", visibleLimit >= filtered.length);
       return filtered.length;
     }
 
     function renderGames() {
-      const games = [...BASE_GAMES, buildMonthlyGame(activeMonth)]
+      const games = [...BASE_GAMES, ...buildMonthlyGamesUpTo(activeMonth)]
         .filter(g => matchesSearch(`${g.title} ${g.prompt} ${g.options.join(" ")}`));
       const remaining = games.filter(g => !playedGames.has(g.id));
-      document.getElementById("games-progress").textContent =
-        `Rimasti ${remaining.length} di ${games.length} minigiochi`;
+      document.getElementById("games-progress").textContent = `Rimasti ${remaining.length} di ${games.length} minigiochi`;
       const list = document.getElementById("games-list");
       list.innerHTML = "";
       if (!games.length) {
@@ -426,13 +585,13 @@
         return 0;
       }
       if (!remaining.length) {
-        list.innerHTML = `<div class="item">Hai completato tutti i minigiochi di questo giro. Premi <strong>Ricomincia giro</strong>.</div>`;
+        list.innerHTML = `<div class="item">Hai completato tutti i minigiochi. Premi <strong>Ricomincia giro</strong>.</div>`;
         return games.length;
       }
       remaining.forEach(g => {
         const card = document.createElement("div");
         card.className = "item";
-        card.innerHTML = `<div class="muted">${g.title}</div><p style="margin:6px 0;">${g.prompt}</p><div class="choices"></div><div class="muted" style="margin-top:8px;"></div>`;
+        card.innerHTML = `${g.isMonthly ? `<span class="badge">MENSILE</span>` : ""}<div class="muted">${g.title}</div><p style="margin:6px 0;">${g.prompt}</p><div class="choices"></div><div class="muted" style="margin-top:8px;"></div>`;
         const choicesEl = card.querySelector(".choices");
         const outEl = card.querySelectorAll(".muted")[1];
         g.options.forEach(opt => {
@@ -461,7 +620,7 @@
     }
 
     function renderQuiz() {
-      const questions = [...BASE_QUIZ, buildMonthlyQuiz(activeMonth)]
+      const questions = [...BASE_QUIZ, ...buildMonthlyQuizUpTo(activeMonth)]
         .filter(q => matchesSearch(`${q.tag} ${q.q} ${q.options.join(" ")} ${q.answer}`));
       let correct = 0;
       answeredQuiz.forEach((val, id) => {
@@ -479,7 +638,7 @@
         const card = document.createElement("div");
         card.className = "item";
         const chosen = answeredQuiz.get(q.id);
-        card.innerHTML = `<div class="muted">${q.tag}</div><h3 style="margin:6px 0;">${q.q}</h3><div class="choices"></div><div class="muted" style="margin-top:8px;"></div>`;
+        card.innerHTML = `${q.isMonthly ? `<span class="badge">MENSILE</span>` : ""}<div class="muted">${q.tag}</div><h3 style="margin:6px 0;">${q.q}</h3><div class="choices"></div><div class="muted" style="margin-top:8px;"></div>`;
         const choicesEl = card.querySelector(".choices");
         const outEl = card.querySelectorAll(".muted")[1];
         q.options.forEach(opt => {
@@ -495,10 +654,29 @@
       return questions.length;
     }
 
-    document.getElementById("load-more-rankings").onclick = () => {
-      visibleLimit += 20;
-      renderRankings();
-    };
+    function renderRecipes() {
+      const matches = RECIPES.filter(r => matchesSearch(`${r.title} ${r.ingredients} ${r.steps}`));
+      const list = document.getElementById("recipes-list");
+      list.innerHTML = "";
+      if (!matches.length) {
+        list.innerHTML = `<div class="item">Nessuna ricetta interna trovata per "${searchQuery}". Guarda nei risultati Wikipedia in Ricerca Globale.</div>`;
+        return 0;
+      }
+      matches.forEach(r => {
+        const card = document.createElement("div");
+        card.className = "item";
+        card.innerHTML = `
+          <span class="badge">RICETTA · ${r.time}</span>
+          <h3 style="margin:4px 0 6px;">${r.title}</h3>
+          <p class="muted" style="margin:0 0 6px;"><strong>Ingredienti:</strong> ${r.ingredients}</p>
+          <p style="margin:0;"><strong>Preparazione:</strong> ${r.steps}</p>
+        `;
+        list.appendChild(card);
+      });
+      return matches.length;
+    }
+
+    document.getElementById("load-more-rankings").onclick = () => { visibleLimit += 20; renderRankings(); };
     document.getElementById("reset-games").onclick = () => { playedGames.clear(); renderGames(); };
     document.getElementById("reset-quiz").onclick = () => { answeredQuiz.clear(); renderQuiz(); };
 
@@ -506,13 +684,197 @@
       const rCount = renderRankings();
       const gCount = renderGames();
       const qCount = renderQuiz();
+      const recCount = renderRecipes();
       const summary = document.getElementById("search-summary");
-      summary.textContent = searchQuery
-        ? `Risultati per "${searchQuery}": ${rCount} classifiche, ${gCount} minigiochi, ${qCount} quiz.`
-        : `Archivio ${activeMonth}: ${rCount} classifiche (100/categoria), ${gCount} minigiochi, ${qCount} quiz.`;
+      const jumps = document.getElementById("search-jumps");
+      jumps.innerHTML = "";
+      if (!searchQuery) {
+        summary.textContent = `Mese ${activeMonth}: ${rCount} classifiche, ${gCount} minigiochi, ${qCount} quiz, ${recCount} ricette + gioco 3D stile Doom.`;
+      } else {
+        summary.textContent = `Risultati per "${searchQuery}": ${rCount} classifiche, ${gCount} minigiochi, ${qCount} quiz, ${recCount} ricette (più Wikipedia).`;
+        [
+          { label: "Ricerca Wikipedia", tab: "ricerca" },
+          { label: `Classifiche (${rCount})`, tab: "classifiche" },
+          { label: `Ricette (${recCount})`, tab: "ricette" },
+          { label: `Quiz (${qCount})`, tab: "quiz" },
+          { label: `Minigiochi (${gCount})`, tab: "minigiochi" }
+        ].forEach(b => {
+          const el = document.createElement("button");
+          el.className = "chip";
+          el.type = "button";
+          el.textContent = b.label;
+          el.onclick = () => openTab(b.tab);
+          jumps.appendChild(el);
+        });
+      }
     }
+
+    // --- DOOM MINI 3D (RAYCASTER) ---
+    const canvas = document.getElementById("doom-canvas");
+    const ctx = canvas.getContext("2d");
+    const MAP = [
+      [1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,0,0,0,0,0,1],
+      [1,0,1,0,0,0,1,0,0,1],
+      [1,0,1,0,0,0,1,0,0,1],
+      [1,0,0,0,1,0,0,0,0,1],
+      [1,0,0,0,1,0,0,1,0,1],
+      [1,0,1,0,0,0,0,1,0,1],
+      [1,0,0,0,0,0,0,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1]
+    ];
+    let player, enemies, score, flashTimer = 0;
+    const keys = { up: false, down: false, left: false, right: false };
+
+    function resetDoom() {
+      player = { x: 1.5, y: 1.5, angle: 0 };
+      enemies = [
+        { x: 4.5, y: 2.5, alive: true },
+        { x: 7.5, y: 3.5, alive: true },
+        { x: 5.5, y: 6.5, alive: true },
+        { x: 2.5, y: 7.5, alive: true }
+      ];
+      score = 0;
+      updateDoomHud();
+    }
+
+    function updateDoomHud() {
+      const alive = enemies.filter(e => e.alive).length;
+      document.getElementById("doom-hud").textContent = alive
+        ? `Nemici: ${alive} · Punti: ${score}`
+        : `Livello ripulito! Punti: ${score}`;
+    }
+
+    function fireDoom() {
+      flashTimer = 6;
+      const fov = 0.22;
+      let hit = null, bestDist = 999;
+      enemies.forEach(e => {
+        if (!e.alive) return;
+        const dx = e.x - player.x, dy = e.y - player.y;
+        const dist = Math.hypot(dx, dy);
+        let diff = Math.atan2(dy, dx) - player.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        if (Math.abs(diff) < fov && dist < bestDist) {
+          bestDist = dist; hit = e;
+        }
+      });
+      if (hit) {
+        hit.alive = false;
+        score += 100;
+        updateDoomHud();
+      }
+    }
+
+    function canMove(nx, ny) {
+      const mx = Math.floor(nx), my = Math.floor(ny);
+      return MAP[my] && MAP[my][mx] === 0;
+    }
+
+    function loopDoom() {
+      if (!document.getElementById("tab-giochi3d").classList.contains("hidden")) {
+        const speed = 0.06, rot = 0.05;
+        if (keys.left) player.angle -= rot;
+        if (keys.right) player.angle += rot;
+        if (keys.up) {
+          const nx = player.x + Math.cos(player.angle) * speed;
+          const ny = player.y + Math.sin(player.angle) * speed;
+          if (canMove(nx, player.y)) player.x = nx;
+          if (canMove(player.x, ny)) player.y = ny;
+        }
+        if (keys.down) {
+          const nx = player.x - Math.cos(player.angle) * speed;
+          const ny = player.y - Math.sin(player.angle) * speed;
+          if (canMove(nx, player.y)) player.x = nx;
+          if (canMove(player.x, ny)) player.y = ny;
+        }
+
+        const w = canvas.width, h = canvas.height;
+        ctx.fillStyle = "#111622"; ctx.fillRect(0, 0, w, h / 2);
+        ctx.fillStyle = "#2b2f3a"; ctx.fillRect(0, h / 2, w, h / 2);
+
+        const rays = 160, fov = Math.PI / 3;
+        const zbuf = new Array(rays);
+        for (let i = 0; i < rays; i++) {
+          const ra = player.angle - fov / 2 + (i / rays) * fov;
+          let dist = 0, hitWall = false;
+          const rx = Math.cos(ra), ry = Math.sin(ra);
+          while (!hitWall && dist < 12) {
+            dist += 0.04;
+            const mx = Math.floor(player.x + rx * dist);
+            const my = Math.floor(player.y + ry * dist);
+            if (!MAP[my] || MAP[my][mx] === 1) hitWall = true;
+          }
+          const corrDist = dist * Math.cos(ra - player.angle);
+          zbuf[i] = corrDist;
+          const wallH = Math.min(h, h / Math.max(0.2, corrDist));
+          const shade = Math.max(40, Math.min(220, Math.floor(230 - corrDist * 24)));
+          ctx.fillStyle = `rgb(${shade * 0.6},${shade * 0.35},${shade * 0.45})`;
+          ctx.fillRect(i * (w / rays), (h - wallH) / 2, w / rays + 1, wallH);
+        }
+
+        // Nemici
+        enemies.forEach(e => {
+          if (!e.alive) return;
+          const dx = e.x - player.x, dy = e.y - player.y;
+          const dist = Math.hypot(dx, dy);
+          let angle = Math.atan2(dy, dx) - player.angle;
+          while (angle > Math.PI) angle -= Math.PI * 2;
+          while (angle < -Math.PI) angle += Math.PI * 2;
+          if (Math.abs(angle) < fov / 2) {
+            const screenX = (0.5 + angle / fov) * w;
+            const rayIdx = Math.floor((screenX / w) * rays);
+            if (rayIdx >= 0 && rayIdx < rays && dist < zbuf[rayIdx]) {
+              const size = Math.min(h * 0.7, (h * 0.55) / Math.max(0.3, dist));
+              ctx.fillStyle = "#ff4d5a";
+              ctx.fillRect(screenX - size / 4, h / 2 - size / 2, size / 2, size);
+              ctx.fillStyle = "#fff";
+              ctx.fillRect(screenX - size / 10, h / 2 - size / 4, size / 5, size / 10);
+            }
+          }
+        });
+
+        // Mirino & arma
+        ctx.strokeStyle = "#22a6f2";
+        ctx.beginPath(); ctx.moveTo(w / 2 - 10, h / 2); ctx.lineTo(w / 2 + 10, h / 2);
+        ctx.moveTo(w / 2, h / 2 - 10); ctx.lineTo(w / 2, h / 2 + 10); ctx.stroke();
+
+        ctx.fillStyle = flashTimer > 0 ? "#ffd166" : "#4a5568";
+        ctx.fillRect(w / 2 - 22, h - 75, 44, 75);
+        if (flashTimer > 0) flashTimer--;
+      }
+      requestAnimationFrame(loopDoom);
+    }
+
+    window.addEventListener("keydown", e => {
+      if (e.code === "KeyW" || e.code === "ArrowUp") keys.up = true;
+      if (e.code === "KeyS" || e.code === "ArrowDown") keys.down = true;
+      if (e.code === "KeyA" || e.code === "ArrowLeft") keys.left = true;
+      if (e.code === "KeyD" || e.code === "ArrowRight") keys.right = true;
+      if (e.code === "Space" && !document.getElementById("tab-giochi3d").classList.contains("hidden")) {
+        e.preventDefault(); fireDoom();
+      }
+    });
+    window.addEventListener("keyup", e => {
+      if (e.code === "KeyW" || e.code === "ArrowUp") keys.up = false;
+      if (e.code === "KeyS" || e.code === "ArrowDown") keys.down = false;
+      if (e.code === "KeyA" || e.code === "ArrowLeft") keys.left = false;
+      if (e.code === "KeyD" || e.code === "ArrowRight") keys.right = false;
+    });
+    canvas.addEventListener("click", fireDoom);
+    document.getElementById("doom-fire").addEventListener("click", fireDoom);
+    document.getElementById("doom-restart").addEventListener("click", resetDoom);
+    document.querySelectorAll(".touch-controls [data-key]").forEach(btn => {
+      const k = btn.dataset.key;
+      btn.addEventListener("pointerdown", () => keys[k] = true);
+      btn.addEventListener("pointerup", () => keys[k] = false);
+      btn.addEventListener("pointerleave", () => keys[k] = false);
+    });
+
+    resetDoom();
+    loopDoom();
     renderAll();
   </script>
 </body>
 </html>
-  
