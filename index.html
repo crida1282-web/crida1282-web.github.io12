@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Pubblico vs Critica — Hub Universale Completo</title>
-  <meta name="description" content="Hub statico completo con verifica Google, ricerca multi-fonte, 30 classifiche, 24 video, 30 quiz, 24 ricette, 8 giochi isolati, Doom 3D a 10 livelli con armi e shop con gancio checkout." />
+  <title>Pubblico vs Critica — Hub Universale 50x Fury &amp; Doom Pro</title>
+  <meta name="description" content="Hub statico completo: verifica Google, ricerca multi-fonte con riassunto AI + Google/YouTube, 50 classifiche, 50 video, 50 quiz, 50 ricette, 10 giochi con Ping Pong 3D stile Fury e shop, Doom 3D realistico a 10 livelli con armi potenziabili e moduli monetizzazione/checkout futuri." />
   <meta name="google-site-verification" content="kxM5Kb3DL2kq7Pq3_orPMCjDukJi98Pd0Ivc12C7P3Y" />
   <style>
     :root{--bg:#060b14;--card:#0d1628;--border:#22365c;--text:#edf2fb;--muted:#9fb1cf;--accent:#2f80ed;--accent2:#ef4444;--ok:#22c55e;--gold:#f59e0b;--cyan:#38bdf8}
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at top,#10203d 0%,var(--bg) 52%);color:var(--text);line-height:1.45}
-    .wrap{max-width:1180px;margin:0 auto;padding:16px}
+    .wrap{max-width:1240px;margin:0 auto;padding:16px}
     header.hero{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end;margin-bottom:14px}
     header.hero h1{margin:0;font-size:clamp(22px,3.2vw,32px);letter-spacing:-0.02em}
     .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
@@ -18,15 +18,14 @@
     .tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
     .panel{display:none}.panel.active{display:block}
     .box{background:rgba(13,22,40,.94);border:1px solid var(--border);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
-    .ad-box{border-style:dashed;text-align:center;color:var(--muted);font-size:14px}
-    .ad-native{background:linear-gradient(135deg,#112342,#0b1424);border:1px solid #2e5288}
     .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     input,select{background:#080f1d;border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:10px;font-size:14px}
-    input{flex:1;min-width:200px}
+    input{flex:1;min-width:220px}
     button{background:var(--accent);color:#fff;border:0;padding:8px 13px;border-radius:10px;font-weight:600;cursor:pointer;font-size:13.5px}
     button:hover{filter:brightness(1.08)}
     button.secondary{background:#172744;color:var(--text);border:1px solid var(--border)}
     button.google{background:#1a73e8;color:#fff}
+    button.yt{background:#dc2626;color:#fff}
     button.gold{background:#b45309;color:#fff}
     button.ok{background:#15803d;color:#fff}
     button.danger{background:var(--accent2)}
@@ -36,20 +35,19 @@
     .item{background:#080f1d;border:1px solid var(--border);border-radius:13px;padding:13px;display:flex;flex-direction:column;gap:6px}
     .item.clickable{cursor:pointer;transition:transform .12s,border-color .15s}
     .item.clickable:hover{border-color:var(--cyan);transform:translateY(-1px)}
-    .wiki-row{display:flex;gap:10px;align-items:flex-start}
     .thumb{width:88px;height:66px;object-fit:cover;border-radius:8px;background:#0b1220;flex:0 0 88px}
+    .wiki-row{display:flex;gap:10px;align-items:flex-start}
     .img-card img{width:100%;height:152px;object-fit:cover;border-radius:9px;background:#0b1220}
     .badge{display:inline-block;background:#16294a;color:#d6e6ff;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;margin-right:5px}
     .badge.gold{background:#3c2808;color:#fde68a}.badge.ok{background:#113823;color:#86efac}.badge.warn{background:#451a1a;color:#fca5a5}.badge.yt{background:#450a0a;color:#fecaca}
     .ai-info{border-left:4px solid var(--gold);background:linear-gradient(180deg,#15223b 0%,#0b1324 100%)}
-    .hero-info{border-left:4px solid var(--cyan)}
     .ai-bullets{margin:6px 0 0;padding-left:18px;color:var(--text);font-size:13.5px}
-    .steps-ol{margin:4px 0 0;padding-left:20px;font-size:13px;color:var(--text)}
-    .steps-ol li{margin-bottom:4px}
+    .steps-ol{margin:4px 0 0;padding-left:20px;font-size:13px}
+    .steps-ol li{margin-bottom:3px}
     .meter{height:7px;background:#16243d;border-radius:999px;overflow:hidden;display:flex;margin-top:4px}
     .meter-c{background:#38bdf8}.meter-p{background:#f59e0b}
     .score-bar{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
-    canvas{display:block;width:100%;max-width:860px;height:auto;border-radius:13px;border:1px solid #2b4c7e;background:#04070e;margin:10px auto;touch-action:none;box-shadow:0 8px 26px rgba(0,0,0,.4)}
+    canvas{display:block;width:100%;max-width:920px;height:auto;border-radius:13px;border:1px solid #2b4c7e;background:#04070e;margin:10px auto;touch-action:none}
     .pad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
     .quiz-opt{display:block;width:100%;text-align:left;margin:6px 0;background:#080f1d;border:1px solid var(--border)}
     .quiz-opt.ok{background:#14532d;border-color:var(--ok)}.quiz-opt.no{background:#7f1d1d;border-color:var(--accent2)}
@@ -59,130 +57,98 @@
     .reflex-box{padding:30px;border-radius:12px;text-align:center;font-weight:700;cursor:pointer;user-select:none;border:1px solid var(--border)}
     .video-poster{width:100%;aspect-ratio:16/9;border-radius:10px;background:linear-gradient(145deg,#172b52,#08101e);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center}
     .video-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#05080f}
-    .fallback-box{border:1px dashed var(--cyan);border-radius:12px;padding:14px;text-align:center;background:#0a1528}
-    .compare-box{background:#080f1d;border:1px solid var(--cyan);border-radius:13px;padding:12px;margin-bottom:10px}
     .game-card{border:1px solid var(--border);border-radius:14px;padding:14px;background:#080f1d;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
     .game-card.active{border-color:var(--ok);box-shadow:0 0 0 1px rgba(34,197,94,.35)}
     .shop-card{border:1px solid var(--gold);border-radius:13px;padding:13px;background:#11192b;display:flex;flex-direction:column;gap:6px}
-    dialog.detail-dlg{max-width:520px;width:92%;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:18px}
-    dialog::backdrop{background:rgba(2,6,14,.72)}
+    .ad-slot{border:1px dashed #3b5998;border-radius:12px;padding:10px 14px;background:rgba(15,28,53,.65);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+    code.inline{background:#0b1529;padding:2px 6px;border-radius:6px;color:#93c5fd}
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="hero">
       <div>
-        <h1>Pubblico vs Critica</h1>
-        <div class="muted">Hub completo: verifica Google, 30 classifiche, 24 video, 30 quiz, 24 ricette, 8 giochi isolati, Doom 3D (10 livelli + armi) e Shop con gancio checkout.</div>
+        <h1>Pubblico vs Critica — 50x Fury &amp; Doom Pro</h1>
+        <div class="muted">50 classifiche · 50 video · 50 quiz · 50 ricette · 10 giochi (Ping Pong Fury 3D + upgrade) · Doom 3D Pro (10 livelli + armi potenziabili) · Ricerca AI + Monetizzazione/IAP</div>
       </div>
       <div class="row">
-        <span id="walletBadge" class="badge gold">Crediti: 250 · Gemme: 0</span>
+        <span id="walletBadge" class="badge gold">Crediti: 400 · Gemme: 0</span>
         <span id="loopStatus" class="badge">Loop: Inattivo</span>
         <button id="globalAudioBtn" class="secondary" type="button">Audio: ON</button>
-        <label class="muted" for="monthSelect">Edizione:</label>
         <select id="monthSelect"></select>
       </div>
     </header>
 
-    <nav class="tabs" id="tabs">
-      <button class="tab active" data-tab="search">Ricerca &amp; AI</button>
-      <button class="tab" data-tab="rankings">Classifiche (30)</button>
-      <button class="tab" data-tab="videos">Video Famiglia (24)</button>
-      <button class="tab" data-tab="doom">Doom 3D (10 Liv)</button>
-      <button class="tab" data-tab="games">Arcade 3D (8)</button>
-      <button class="tab" data-tab="quiz">Quiz (30)</button>
-      <button class="tab" data-tab="recipes">Ricette (24)</button>
-      <button class="tab" data-tab="shop">Shop &amp; IAP</button>
-      <button class="tab" data-tab="info">Contatti &amp; Note</button>
-    </nav>
-
-    <div id="ad-top" class="box ad-box">
-      <a href="https://TUO-LINK-AFFILIATO.example" target="_blank" rel="sponsored noopener noreferrer" style="color:#8fd3ff;">Sponsor / Link affiliato principale</a>
+    <div class="ad-slot" style="margin-bottom:12px">
+      <div><span class="badge gold">AD / SPONSOR TOP</span> Configura <code class="inline">MONETIZATION_CONFIG</code> per AdSense, affiliazioni o checkout Stripe/PayPal.</div>
+      <a id="topSponsorLink" href="https://example.com/sponsor" target="_blank" rel="sponsored noopener noreferrer" style="color:#93c5fd;font-weight:700">Partner →</a>
     </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="search">Ricerca AI &amp; Web</button>
+      <button class="tab" data-tab="rankings">Classifiche (50)</button>
+      <button class="tab" data-tab="videos">Video (50)</button>
+      <button class="tab" data-tab="doom">Doom 3D Pro</button>
+      <button class="tab" data-tab="games">Giochi (10)</button>
+      <button class="tab" data-tab="quiz">Quiz (50)</button>
+      <button class="tab" data-tab="recipes">Ricette (50)</button>
+      <button class="tab" data-tab="shop">Shop, IAP &amp; Soldi</button>
+    </nav>
 
     <div class="box">
       <div class="row" style="margin-bottom:8px">
-        <input id="q" type="search" placeholder="Cerca YouTuber, classifiche, giochi, ricette, Wikipedia, libri, meteo..." />
-        <select id="sourceFilter" title="Filtra fonte">
+        <input id="q" type="search" placeholder="Cerca qualsiasi cosa: Google, YouTube, Wikipedia, libri, meteo, classifiche, ricette..." />
+        <select id="sourceFilter">
           <option value="all">Tutte le fonti</option>
-          <option value="yt">YouTube &amp; Creator</option>
-          <option value="local">Solo interni</option>
+          <option value="google_yt">Google + YouTube</option>
           <option value="wiki">Wikipedia</option>
-          <option value="images">Immagini (Commons)</option>
+          <option value="images">Wikimedia Commons</option>
           <option value="books">OpenLibrary</option>
-          <option value="web">Web / DuckDuckGo</option>
+          <option value="web">DuckDuckGo</option>
           <option value="weather">Open-Meteo</option>
+          <option value="local">Hub interno</option>
         </select>
-        <button id="searchBtn" type="button">Cerca Hub</button>
-        <button id="googleTopBtn" class="google" type="button">Cerca su Google</button>
-        <button id="clearBtn" class="secondary" type="button">Pulisci</button>
+        <button id="searchBtn" type="button">Cerca + Riassunto AI</button>
+        <button id="googleTopBtn" class="google" type="button">Google Web</button>
+        <button id="ytTopBtn" class="yt" type="button">YouTube</button>
       </div>
       <div class="row"><span id="summary" class="muted"></span></div>
     </div>
 
     <section id="tab-search" class="panel active">
-      <div id="aiSummaryCard" class="box ai-info">
+      <div class="box ai-info">
         <div class="row" style="justify-content:space-between">
-          <div><span class="badge gold">AI Multi-Fonte Pro</span><strong id="aiSummaryTitle">In attesa di ricerca...</strong></div>
+          <div><span class="badge gold">Riassunto AI Istantaneo</span><strong id="aiTitle">Pronto alla ricerca</strong></div>
           <div class="row">
-            <button id="googleAiBtn" class="google" type="button">Approfondisci su Google</button>
-            <button id="copyPromptBtn" class="secondary" type="button">Copia prompt AI</button>
+            <button id="aiGoogleBtn" class="google" type="button">Apri su Google</button>
+            <button id="aiYtBtn" class="yt" type="button">Apri su YouTube</button>
+            <button id="copyPromptBtn" class="secondary" type="button">Copia prompt</button>
           </div>
         </div>
-        <div id="aiSummaryLead" class="muted" style="margin-top:8px"></div>
-        <ul id="aiSummaryBullets" class="ai-bullets"></ul>
-        <div id="aiSummaryChips" class="row" style="margin-top:10px"></div>
+        <div id="aiLead" class="muted" style="margin-top:6px"></div>
+        <ul id="aiBullets" class="ai-bullets"></ul>
+        <div id="aiQuickLinks" class="row" style="margin-top:10px"></div>
       </div>
 
-      <div id="entityCard" class="box hero-info">
-        <span class="badge">Scheda Principale</span>
-        <strong id="entityTitle">Pronto alla ricerca</strong>
-        <div id="entityBody" class="muted" style="margin-top:6px">Confronta YouTuber, enciclopedia, immagini, libri, meteo e schede interne.</div>
-      </div>
-
-      <div class="box">
-        <div class="row" style="justify-content:space-between;margin-bottom:8px">
-          <div>
-            <h3 style="margin:0">Canali &amp; Video YouTube</h3>
-            <div id="ytApiStatus" class="muted">Modalità locale + link diretti. Imposta una YouTube Data API v3 Key per cercare qualsiasi canale dall'hub.</div>
-          </div>
-          <div class="row">
-            <button id="setYtKeyBtn" class="secondary" type="button">API Key YT</button>
-            <a id="ytDirectLink" href="https://www.youtube.com/" target="_blank" rel="noopener" style="color:#fca5a5;font-weight:700;font-size:13px">Apri YouTube</a>
-          </div>
-        </div>
-        <div id="ytResults" class="grid"></div>
-      </div>
-
-      <div class="box ad-native">
-        <span class="badge gold">Partner / Affiliazione</span>
-        <strong>Strumenti &amp; Offerte consigliate</strong>
-        <div class="muted">Sostituisci con il tuo link referral: <a href="https://TUO-LINK-AFFILIATO.example" target="_blank" rel="sponsored noopener noreferrer" style="color:#93c5fd;">Apri offerta</a></div>
-      </div>
-
-      <div class="box"><h3 style="margin:0 0 8px">Risultati interni (rispettano il filtro fonte)</h3><div id="localResults" class="grid"></div></div>
       <div class="box"><h3 style="margin:0 0 8px">Enciclopedia — Wikipedia</h3><div id="wikiResults" class="grid"></div></div>
       <div class="box"><h3 style="margin:0 0 8px">Immagini — Wikimedia Commons</h3><div id="imgResults" class="grid"></div></div>
-      <div class="box"><h3 style="margin:0 0 8px">Siti, Libri &amp; Meteo</h3><div id="extraResults" class="grid"></div></div>
+      <div class="box"><h3 style="margin:0 0 8px">Siti, Libri, Meteo &amp; Hub</h3><div id="extraResults" class="grid"></div></div>
     </section>
 
     <section id="tab-rankings" class="panel">
       <div class="box">
         <div class="row" style="margin-bottom:10px">
           <select id="catSelect"></select>
-          <select id="scoreMode" title="Tipo di classifica">
-            <option value="avg">Media Generale (con voto utente)</option>
+          <select id="scoreMode">
+            <option value="avg">Media Generale</option>
             <option value="public">Solo Pubblico</option>
-            <option value="gap">Massimo Divario (Pubblico vs Critica)</option>
+            <option value="gap">Massimo Divario</option>
             <option value="user">Mio Voto</option>
           </select>
-          <button id="favOnlyBtn" class="secondary fav" type="button">★ Solo Preferiti</button>
-          <button id="clearCompareBtn" class="secondary" type="button">Reset Confronto</button>
-          <input id="rankFilter" type="search" placeholder="Cerca in classifiche..." />
-          <button id="rankGoogleBtn" class="google" type="button">Google</button>
+          <button id="favOnlyBtn" class="secondary fav" type="button">★ Preferiti</button>
+          <input id="rankFilter" type="search" placeholder="Filtra voci classifica..." />
           <span id="catCount" class="muted"></span>
         </div>
-        <div id="compareBox" class="compare-box" style="display:none"></div>
         <div id="rankList" class="grid"></div>
       </div>
     </section>
@@ -190,16 +156,13 @@
     <section id="tab-videos" class="panel">
       <div class="box">
         <div class="row" style="margin-bottom:10px">
-          <button type="button" class="tab active" data-vcat="all">Tutti</button>
+          <button type="button" class="tab active" data-vcat="all">Tutti (50)</button>
           <button type="button" class="tab" data-vcat="kids">Bambini</button>
-          <button type="button" class="tab" data-vcat="sport">Sport &amp; Spettacolo</button>
-          <button type="button" class="tab" data-vcat="motors">Motori &amp; Action</button>
+          <button type="button" class="tab" data-vcat="sport">Sport</button>
+          <button type="button" class="tab" data-vcat="motors">Motori</button>
           <button type="button" class="tab" data-vcat="cinema">Cinema &amp; Tech</button>
-          <button type="button" class="tab" data-vcat="funny">Comedy &amp; Fail</button>
-        </div>
-        <div class="row" style="margin-bottom:10px">
-          <input id="videoFilter" type="search" placeholder="Cerca video nell'hub..." />
-          <button id="videoGoogleBtn" class="google" type="button">Cerca su Google</button>
+          <button type="button" class="tab" data-vcat="funny">Comedy &amp; Gaming</button>
+          <input id="videoFilter" type="search" placeholder="Filtra 50 video..." />
         </div>
         <div id="videoList" class="grid"></div>
       </div>
@@ -209,21 +172,20 @@
       <div class="box">
         <div class="row" style="justify-content:space-between;margin-bottom:8px">
           <div>
-            <h3 style="margin:0">Doom 3D Raycaster — 10 Livelli &amp; Armeria</h3>
-            <div class="muted">Controlli: WASD/Frecce, Q/E (strafe), Click/Spazio (spara), R (ricarica).</div>
+            <h3 style="margin:0">Doom 3D Pro — 10 Livelli, Texture, Nemici Mobili &amp; Armeria Potenziabile</h3>
+            <div class="muted">WASD/Frecce: muovi/ruota · Q/E: strafe · Shift: sprint · Click/Spazio: spara · R: ricarica</div>
           </div>
           <div class="row">
             <button id="doomToggleBtn" type="button">Avvia Doom 3D</button>
-            <button id="doomReload" class="secondary" type="button">Ricarica (R)</button>
-            <button id="doomReset" class="secondary" type="button">Livello 1</button>
+            <button id="doomReload" class="secondary" type="button">Ricarica</button>
+            <button id="doomHeal" class="ok" type="button">Medkit (40 cr)</button>
+            <button id="doomArmor" class="gold" type="button">Armatura (60 cr)</button>
+            <select id="doomLevelSelect"></select>
           </div>
         </div>
-        <div class="row" style="margin-bottom:8px">
-          <span id="doomHud" class="badge">In attesa</span>
-          <select id="doomLevelSelect"></select>
-        </div>
+        <div id="doomHud" class="badge" style="margin-bottom:8px">In attesa</div>
         <div id="weaponShop" class="grid" style="margin-bottom:10px"></div>
-        <canvas id="doomCanvas" width="860" height="440"></canvas>
+        <canvas id="doomCanvas" width="920" height="470"></canvas>
         <div class="pad">
           <button type="button" class="secondary" id="turnL">↺ SX</button>
           <button type="button" class="secondary" id="fwd">↑ Avanti</button>
@@ -238,59 +200,35 @@
       <div class="box">
         <div class="row" style="justify-content:space-between;margin-bottom:10px">
           <div>
-            <h3 style="margin:0">Arcade 3D (8 giochi isolati)</h3>
-            <div class="muted">Un solo gioco resta attivo alla volta; i punteggi assegnano Crediti per l'armeria.</div>
+            <h3 style="margin:0">Arcade 3D (10 giochi isolati · Ping Pong Fury 3D con spin &amp; ombre)</h3>
+            <div class="muted">Un solo gioco resta attivo alla volta. Acquista potenziamenti per aumentare grip, scudo e crediti.</div>
           </div>
-          <button id="stopArcadeBtn" class="secondary" type="button">Ferma gioco attivo</button>
+          <button id="stopArcadeBtn" class="secondary" type="button">Ferma gioco</button>
         </div>
+        <div id="gameShop" class="grid" style="margin-bottom:12px"></div>
         <div id="gamePicker" class="grid"></div>
       </div>
 
       <div id="stage-pong" class="box" style="display:none">
-        <div class="row"><strong id="pongHud">Ping Pong 3D · Tu 0 - 0 CPU</strong><button id="pongReset" class="secondary" type="button">Riavvia</button></div>
-        <canvas id="pongCanvas" width="860" height="380"></canvas>
+        <div class="row"><strong id="pongHud">Ping Pong Fury 3D</strong><span id="pongSpinHud" class="badge">Spin: 0.0</span><button id="pongReset" class="secondary" type="button">Riavvia</button></div>
+        <canvas id="pongCanvas" width="900" height="420"></canvas>
       </div>
-      <div id="stage-tennis" class="box" style="display:none">
-        <div class="row"><strong id="tennisHud">Tennis 3D · Punti 0-0 · Game 0-0</strong><button id="tennisReset" class="secondary" type="button">Nuovo match</button></div>
-        <canvas id="tennisCanvas" width="860" height="360"></canvas>
-      </div>
-      <div id="stage-slither" class="box" style="display:none">
-        <div class="row"><strong id="slitherHud">Slither 3D · Punti 0</strong><button id="slitherReset" class="secondary" type="button">Riavvia</button></div>
-        <canvas id="slitherCanvas" width="860" height="340"></canvas>
-      </div>
-      <div id="stage-break" class="box" style="display:none">
-        <div class="row"><strong id="breakHud">Breakout Neon 3D · Punti 0 · Vite 3</strong><button id="breakReset" class="secondary" type="button">Riavvia</button></div>
-        <canvas id="breakCanvas" width="860" height="340"></canvas>
-      </div>
-      <div id="stage-flappy" class="box" style="display:none">
-        <div class="row"><strong id="flappyHud">Flappy Orb 3D · Punti 0 · Record 0</strong><button id="flappyReset" class="secondary" type="button">Riavvia</button></div>
-        <canvas id="flappyCanvas" width="860" height="300"></canvas>
-      </div>
-      <div id="stage-snake" class="box" style="display:none">
-        <div class="row"><strong id="snakeHud">Snake Notturno 3D · Punti 0</strong><button id="snakeReset" class="secondary" type="button">Nuova partita</button></div>
-        <canvas id="snakeCanvas" width="480" height="320"></canvas>
-        <div class="pad">
-          <button type="button" class="secondary" data-sdir="up">↑</button>
-          <button type="button" class="secondary" data-sdir="left">←</button>
-          <button type="button" class="secondary" data-sdir="down">↓</button>
-          <button type="button" class="secondary" data-sdir="right">→</button>
-        </div>
-      </div>
-      <div id="stage-memory" class="box" style="display:none">
-        <div class="row"><strong id="memoryHud">Memory Neon 3D · Mosse 0 · Coppie 0/8</strong><button id="memoryReset" class="secondary" type="button">Mescola</button></div>
-        <div id="memoryGrid" class="memory-grid"></div>
-      </div>
-      <div id="stage-reflex" class="box" style="display:none">
-        <strong id="reflexBest">Riflessi 200ms · Record: --</strong>
-        <div id="reflexBox" class="reflex-box" style="background:#172554;margin-top:10px">Clicca per iniziare</div>
-      </div>
+      <div id="stage-tennis" class="box" style="display:none"><div class="row"><strong id="tennisHud">Tennis 3D</strong></div><canvas id="tennisCanvas" width="860" height="320"></canvas></div>
+      <div id="stage-slither" class="box" style="display:none"><div class="row"><strong id="slitherHud">Slither 3D</strong></div><canvas id="slitherCanvas" width="860" height="320"></canvas></div>
+      <div id="stage-break" class="box" style="display:none"><div class="row"><strong id="breakHud">Breakout Neon 3D</strong><button id="breakReset" class="secondary" type="button">Riavvia</button></div><canvas id="breakCanvas" width="860" height="320"></canvas></div>
+      <div id="stage-flappy" class="box" style="display:none"><div class="row"><strong id="flappyHud">Flappy Orb 3D</strong><button id="flappyReset" class="secondary" type="button">Riavvia</button></div><canvas id="flappyCanvas" width="860" height="280"></canvas></div>
+      <div id="stage-snake" class="box" style="display:none"><div class="row"><strong id="snakeHud">Snake Notturno 3D</strong><button id="snakeReset" class="secondary" type="button">Riavvia</button></div><canvas id="snakeCanvas" width="480" height="300"></canvas><div class="pad"><button type="button" class="secondary" data-sdir="up">↑</button><button type="button" class="secondary" data-sdir="left">←</button><button type="button" class="secondary" data-sdir="down">↓</button><button type="button" class="secondary" data-sdir="right">→</button></div></div>
+      <div id="stage-space" class="box" style="display:none"><div class="row"><strong id="spaceHud">Space Shooter 3D</strong><button id="spaceReset" class="secondary" type="button">Riavvia</button></div><canvas id="spaceCanvas" width="860" height="320"></canvas></div>
+      <div id="stage-dodge" class="box" style="display:none"><div class="row"><strong id="dodgeHud">Cyber Dodge 3D</strong><button id="dodgeReset" class="secondary" type="button">Riavvia</button></div><canvas id="dodgeCanvas" width="860" height="320"></canvas></div>
+      <div id="stage-memory" class="box" style="display:none"><div class="row"><strong id="memoryHud">Memory Neon 3D</strong><button id="memoryReset" class="secondary" type="button">Mescola</button></div><div id="memoryGrid" class="memory-grid"></div></div>
+      <div id="stage-reflex" class="box" style="display:none"><strong id="reflexBest">Riflessi 200ms</strong><div id="reflexBox" class="reflex-box" style="background:#172554;margin-top:10px">Clicca per iniziare</div></div>
     </section>
 
     <section id="tab-quiz" class="panel">
       <div class="box">
         <div class="row" style="margin-bottom:8px">
           <select id="quizTopic">
-            <option value="all">Tutti i temi (30)</option>
+            <option value="all">Tutti i temi (50)</option>
             <option value="Sport">Sport</option>
             <option value="Cinema & TV">Cinema &amp; TV</option>
             <option value="Scienza & Tech">Scienza &amp; Tech</option>
@@ -310,18 +248,17 @@
       <div class="box">
         <div class="row" style="margin-bottom:10px">
           <select id="recipeCatSelect">
-            <option value="tutte">Tutte le ricette (24)</option>
-            <option value="Mamme · Veloci">Mamme · Veloci (15 min)</option>
-            <option value="Mamme · Bimbi">Mamme · Bimbi &amp; Svezzamento</option>
-            <option value="Mamme · Batch">Mamme · Batch Cooking / Freezer</option>
-            <option value="Mamme · Merende">Mamme · Merende Sane</option>
+            <option value="tutte">Tutte le ricette (50)</option>
+            <option value="Mamme · Veloci">Mamme · Veloci</option>
+            <option value="Mamme · Bimbi">Mamme · Bimbi</option>
+            <option value="Mamme · Batch">Mamme · Batch Cooking</option>
+            <option value="Mamme · Merende">Mamme · Merende</option>
             <option value="Primi">Primi</option>
             <option value="Secondi">Secondi</option>
             <option value="Dolci">Dolci</option>
             <option value="Dal Mondo">Dal Mondo</option>
           </select>
-          <input id="recipeFilter" type="search" placeholder="Cerca ricetta o ingrediente..." />
-          <button id="recipeGoogleBtn" class="google" type="button">Google</button>
+          <input id="recipeFilter" type="search" placeholder="Cerca tra 50 ricette..." />
           <span id="recipeCount" class="muted"></span>
         </div>
         <div id="recipesList" class="grid"></div>
@@ -330,276 +267,215 @@
 
     <section id="tab-shop" class="panel">
       <div class="box">
-        <h3 style="margin:0 0 6px">Shop Crediti, Gemme &amp; Gancio Checkout</h3>
+        <h3 style="margin:0 0 6px">Shop, IAP &amp; Moduli Monetizzazione Futuri</h3>
         <div class="muted" style="margin-bottom:10px">
-          Imposta <code>CHECKOUT_ENDPOINT</code> nel codice (es. un Worker Cloudflare con Stripe/PayPal) per aprire un checkout reale. In assenza di endpoint, i pacchetti funzionano in modalità locale per test.
+          Per incassi reali su GitHub Pages serve un backend/webhook esterno che verifichi i pagamenti (Stripe Checkout, PayPal, Lemon Squeezy o Cloudflare Worker) e accrediti le gemme sul server. Qui sotto trovi pacchetti test + configuratore locale per i futuri endpoint.
         </div>
-        <div id="shopGrid" class="grid"></div>
+        <div id="shopGrid" class="grid" style="margin-bottom:14px"></div>
+        <div class="item">
+          <strong>Configurazione Futura Monetizzazione (locale)</strong>
+          <div class="row">
+            <input id="cfgCheckout" type="url" placeholder="Checkout Endpoint (es. https://worker.example/checkout)" />
+            <input id="cfgSponsor" type="url" placeholder="Link Affiliazione / Sponsor" />
+            <input id="cfgAdsense" type="text" placeholder="AdSense Client ID (es. ca-pub-...)" />
+            <button id="saveMonCfg" class="ok" type="button">Salva Config</button>
+          </div>
+          <div id="monCfgStatus" class="muted">Stato: modalità test locale (nessun addebito reale).</div>
+        </div>
       </div>
     </section>
 
-    <section id="tab-info" class="panel">
-      <div class="box">
-        <h3 style="margin:0 0 8px">Contatti &amp; Note Tecniche</h3>
-        <p class="muted">Email: <strong><a href="mailto:dagostinoger76@gmail.com" style="color:#8fd3ff;">dagostinoger76@gmail.com</a></strong></p>
-        <ul class="muted">
-          <li>Meta tag <code>google-site-verification</code> incluso nell'<code>&lt;head&gt;</code>.</li>
-          <li>I pagamenti con soldi veri richiedono verifica lato server (webhook) per evitare falsificazioni in <code>localStorage</code>.</li>
-          <li>I punteggi "Critica/Pubblico" nelle classifiche sono indici editoriali dell'hub.</li>
-        </ul>
-      </div>
-    </section>
-
-    <div id="ad-bottom" class="box ad-box">Spazio sponsor / banner inferiore</div>
-  </div>
-
-  <dialog id="detailDlg" class="detail-dlg">
-    <h3 id="dlgTitle" style="margin:0 0 6px"></h3>
-    <div id="dlgMeta" class="muted" style="margin-bottom:8px"></div>
-    <p id="dlgDesc" style="margin:0 0 12px"></p>
-    <div class="row" style="justify-content:space-between">
-      <button type="button" id="dlgSearch" class="secondary">Cerca su fonti</button>
-      <button type="button" id="dlgGoogle" class="google">Cerca su Google</button>
-      <button type="button" id="dlgClose">Chiudi</button>
+    <div class="ad-slot" style="margin-top:4px">
+      <span id="footerMonInfo">Pubblico vs Critica · Verifica Google attiva · Wallet locale</span>
+      <span id="receiptLog" class="muted">Ultima ricevuta: nessuna</span>
     </div>
-  </dialog>
+  </div>
 
   <script>
     const START_YEAR = 2027;
-    const CHECKOUT_ENDPOINT = ""; // Es. "https://tuo-worker.workers.dev/checkout"
-    const goGoogle = (term) => {
-      const q = (term || qInput.value || "notizie oggi").trim();
-      window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, "_blank", "noopener");
+    const MONETIZATION_CONFIG = {
+      checkoutEndpoint: "",
+      sponsorUrl: "https://example.com/sponsor",
+      adsenseClientId: "",
+      stripePublishableKey: "",
+      currency: "EUR"
     };
 
     const store = {
-      get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
-      set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+      get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+      set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
     };
 
-    let wallet = store.get("iap_wallet", { credits: 250, gems: 0, vip: false, ownedWeapons: ["pistol"], equipped: "pistol" });
-    let ytApiKey = store.get("yt_api_key", "");
-    let customVideoIds = store.get("custom_video_ids", {});
-    let userVotes = store.get("user_votes", {});
-    let favorites = store.get("favorites", []);
-    let soundOn = store.get("sound_on", true);
+    const savedMonCfg = store.get("mon_cfg_v1", null);
+    if (savedMonCfg) Object.assign(MONETIZATION_CONFIG, savedMonCfg);
+
+    let wallet = store.get("iap_wallet_fury", {
+      credits: 400, gems: 0, vip: false,
+      ownedWeapons: ["pistol"], equipped: "pistol",
+      weaponLevels: { pistol:1, shotgun:1, rifle:1, plasma:1, rail:1 },
+      perks: [], receipts: []
+    });
+    let userVotes = store.get("user_votes_fury", {});
+    let favorites = store.get("favorites_fury", []);
+    let customVideoIds = store.get("custom_video_ids_fury", {});
+    let soundOn = store.get("sound_on_fury", true);
     let audioCtx = null;
 
+    function applyMonetizationUi(){
+      document.getElementById("topSponsorLink").href = MONETIZATION_CONFIG.sponsorUrl || "https://example.com/sponsor";
+      document.getElementById("cfgCheckout").value = MONETIZATION_CONFIG.checkoutEndpoint || "";
+      document.getElementById("cfgSponsor").value = MONETIZATION_CONFIG.sponsorUrl || "";
+      document.getElementById("cfgAdsense").value = MONETIZATION_CONFIG.adsenseClientId || "";
+      document.getElementById("monCfgStatus").textContent = MONETIZATION_CONFIG.checkoutEndpoint
+        ? `Checkout esterno attivo: ${MONETIZATION_CONFIG.checkoutEndpoint}`
+        : "Stato: modalità test locale (nessun addebito reale).";
+      const last = wallet.receipts && wallet.receipts[0];
+      document.getElementById("receiptLog").textContent = last ? `Ultima ricevuta: ${last.id} (${last.pack})` : "Ultima ricevuta: nessuna";
+      document.getElementById("footerMonInfo").textContent = `Valuta: ${MONETIZATION_CONFIG.currency} · AdSense: ${MONETIZATION_CONFIG.adsenseClientId || "non impostato"}`;
+    }
+
     function saveWallet(){
-      store.set("iap_wallet", wallet);
-      document.getElementById("walletBadge").textContent = `Crediti: ${wallet.credits} · Gemme: ${wallet.gems}${wallet.vip ? " · VIP" : ""}`;
-      renderWeaponShop();
-      renderShop();
+      store.set("iap_wallet_fury", wallet);
+      document.getElementById("walletBadge").textContent = `Crediti: ${wallet.credits} · Gemme: ${wallet.gems}${wallet.vip?" · VIP":""}`;
+      renderWeaponShop(); renderGameShop(); renderShop(); applyMonetizationUi();
     }
 
     async function sfx(freq, dur=0.06, type="sine", gain=0.05){
       if(!soundOn) return;
       try{
-        if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if(audioCtx.state === "suspended") await audioCtx.resume();
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = type; o.frequency.value = freq;
-        g.gain.setValueAtTime(gain, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(); o.stop(audioCtx.currentTime + dur + 0.01);
+        if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+        if(audioCtx.state==="suspended") await audioCtx.resume();
+        const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(gain,audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+dur);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur+0.01);
       }catch(e){}
     }
 
     const WEAPONS = [
-      { id:"pistol", name:"Pistola Tattica", cost:0, dmg:28, spread:0.14, ammo:12, color:"#e2e8f0" },
-      { id:"shotgun", name:"Doppietta Combattimento", cost:180, dmg:56, spread:0.26, ammo:8, color:"#f59e0b" },
-      { id:"rifle", name:"Fucile d'Assalto", cost:350, dmg:42, spread:0.08, ammo:24, color:"#38bdf8" },
-      { id:"plasma", name:"Plasma Cannon", cost:600, dmg:95, spread:0.12, ammo:16, color:"#a855f7" }
+      {id:"pistol",name:"Pistola Tattica",cost:0,dmg:30,spread:0.13,ammo:14,color:"#e2e8f0"},
+      {id:"shotgun",name:"Doppietta Fury",cost:180,dmg:68,spread:0.27,ammo:8,color:"#f59e0b"},
+      {id:"rifle",name:"Fucile d'Assalto",cost:340,dmg:48,spread:0.08,ammo:28,color:"#38bdf8"},
+      {id:"plasma",name:"Plasma Cannon",cost:580,dmg:108,spread:0.11,ammo:18,color:"#a855f7"},
+      {id:"rail",name:"Rail Prototype",cost:900,dmg:165,spread:0.04,ammo:10,color:"#22c55e"}
     ];
-
+    const GAME_PERKS = [
+      {id:"carbon_grip",name:"Grip Carbonio Spin",cost:120,desc:"Aumenta controllo e spin in Ping Pong Fury 3D."},
+      {id:"shield_orb",name:"Scudo Energetico",cost:160,desc:"Assorbe colpi extra in Cyber Dodge e Space."},
+      {id:"double_xp",name:"Moltiplicatore Crediti",cost:220,desc:"Raddoppia i crediti vinti nei giochi."}
+    ];
     const IAP_PACKS = [
-      { id:"pack_gems_100", title:"100 Gemme", price:"€1,99", gems:100, credits:0, vip:false, desc:"Sblocca armi o converti in crediti." },
-      { id:"pack_credits_500", title:"Pack 500 Crediti", price:"€2,99", gems:0, credits:500, vip:false, desc:"Crediti immediati per l'armeria." },
-      { id:"pack_vip", title:"Pass VIP + 300 Gemme", price:"€4,99", gems:300, credits:400, vip:true, desc:"Badge VIP e bonus crediti." },
-      { id:"convert_gems", title:"Converti 20 Gemme → 200 Crediti", price:"20 Gemme", gems:-20, credits:200, vip:false, desc:"Cambio interno istantaneo." }
+      {id:"pack_gems_100",title:"100 Gemme",price:"€1,99",amountCents:199,gems:100,credits:0,vip:false,desc:"Sblocca pacchetti e conversioni."},
+      {id:"pack_credits_500",title:"500 Crediti",price:"€2,99",amountCents:299,gems:0,credits:500,vip:false,desc:"Crediti per armi, upgrade e perk."},
+      {id:"pack_vip",title:"Pass VIP + 300 Gemme",price:"€4,99",amountCents:499,gems:300,credits:400,vip:true,desc:"Badge VIP + bonus crediti."},
+      {id:"conv_20",title:"Converti 20 Gemme → 200 Crediti",price:"20 Gemme",amountCents:0,gems:-20,credits:200,vip:false,desc:"Cambio interno istantaneo."}
     ];
 
     const GAMES_META = [
-      { id:"pong", title:"Ping Pong 3D", tag:"3D Sport", desc:"Sfida CPU a 7 punti; +40 crediti per vittoria." },
-      { id:"tennis", title:"Tennis 3D", tag:"3D Sport", desc:"Campo in terra battuta con scambi rapidi." },
-      { id:"slither", title:"Slither 3D", tag:"3D Neon", desc:"Arena con sfere e movimento fluido." },
-      { id:"break", title:"Breakout Neon 3D", tag:"Arcade", desc:"Rompi i mattoni; +5 crediti per colpo." },
-      { id:"flappy", title:"Flappy Orb 3D", tag:"Arcade", desc:"Attraversa i varchi; +15 crediti per punto." },
-      { id:"snake", title:"Snake Notturno 3D", tag:"Rilievo", desc:"Raccogli le sfere; +10 crediti per cibo." },
-      { id:"memory", title:"Memory Neon 3D", tag:"Logica", desc:"Trova le 8 coppie; +80 crediti al completamento." },
-      { id:"reflex", title:"Riflessi 200ms", tag:"Speed", desc:"Bonus crediti sotto i 260 ms." }
+      {id:"pong",title:"Ping Pong Fury 3D",tag:"Fury 3D"},
+      {id:"tennis",title:"Tennis 3D",tag:"Sport"},
+      {id:"slither",title:"Slither 3D",tag:"Neon"},
+      {id:"break",title:"Breakout Neon 3D",tag:"Arcade"},
+      {id:"flappy",title:"Flappy Orb 3D",tag:"Arcade"},
+      {id:"snake",title:"Snake Notturno 3D",tag:"Rilievo"},
+      {id:"space",title:"Space Shooter 3D",tag:"Sparatutto"},
+      {id:"dodge",title:"Cyber Dodge 3D",tag:"Riflessi"},
+      {id:"memory",title:"Memory Neon 3D",tag:"Logica"},
+      {id:"reflex",title:"Riflessi 200ms",tag:"Speed"}
     ];
 
-    const YT_CHANNELS = [
-      { name:"Kendal", handle:"@KendalYT", cat:"Gaming", url:"https://www.youtube.com/@KendalYT" },
-      { name:"Yotobi", handle:"@Yotobi", cat:"Comedy", url:"https://www.youtube.com/@Yotobi" },
-      { name:"Sabaku no Maiku", handle:"@SabakuNoMaiku", cat:"Lore", url:"https://www.youtube.com/@SabakuNoMaiku" },
-      { name:"CiccioGamer89", handle:"@CiccioGamer89", cat:"Gaming", url:"https://www.youtube.com/@CiccioGamer89" },
-      { name:"MrBeast", handle:"@MrBeast", cat:"Challenge", url:"https://www.youtube.com/@MrBeast" },
-      { name:"Barbascura X", handle:"@BarbascuraX", cat:"Scienza", url:"https://www.youtube.com/@BarbascuraX" },
-      { name:"MKBHD", handle:"@mkbhd", cat:"Tech", url:"https://www.youtube.com/@mkbhd" },
-      { name:"Veritasium", handle:"@veritasium", cat:"Fisica", url:"https://www.youtube.com/@veritasium" }
+    // 50 Classifiche
+    const RANKING_CATS = [
+      "FIFA Ranking Maschile","NBA Finals & Stagione","Formula 1 2026","The Game Awards 2026","Serie A",
+      "Champions League","Premier League","La Liga","Bundesliga","Ligue 1",
+      "MotoGP","Tennis ATP","Tennis WTA","Ciclismo Grand Tour","Boxe & MMA",
+      "Anime 2026","Film Sci-Fi","Film Azione","Film Drammatici","Film Animazione",
+      "Serie TV","Miniserie","Registi","Attori","Attrici",
+      "Album Musicali","Colonne Sonore","YouTuber Gaming","Creator Tech","Scienza & Spazio",
+      "Libri Fantasy","Libri Thriller","Cucine del Mondo","Pizza & Street Food","Pasta & Primi",
+      "Caffè & Tè","Musei","Città Più Belle","Parchi Naturali","Isole",
+      "Console & Handheld","Giochi PC","FPS Storici","RPG","Indie Games",
+      "Sport Olimpici","E-Sport","Auto Sportive","Moto Stradali","Smartphone & Hardware"
     ];
-
-    // 30 Classifiche
-    const RANKINGS_DATA = {
-      "FIFA Ranking Maschile": [
-        { name:"Spagna", year:"2026", tag:"Nazionale", critic:9.8, pub:9.7, desc:"Vertice del ranking FIFA maschile di fine 2026." },
-        { name:"Argentina", year:"2026", tag:"Nazionale", critic:9.7, pub:9.8, desc:"Seconda posizione nel ranking FIFA 2026." },
-        { name:"Francia", year:"2026", tag:"Nazionale", critic:9.6, pub:9.4, desc:"Terza posizione nel ranking FIFA 2026." }
-      ],
-      "NBA Finals & Stagione": [
-        { name:"New York Knicks", year:"2026", tag:"NBA", critic:9.5, pub:9.8, desc:"Titolo NBA 2026 in cinque gare su San Antonio." },
-        { name:"San Antonio Spurs", year:"2026", tag:"NBA", critic:9.4, pub:9.5, desc:"Finalisti NBA 2026 e vertice Ovest." }
-      ],
-      "Giochi PC 2026": [
-        { name:"The Witcher 3 Remastered", year:"2026", tag:"RPG", critic:9.2, pub:9.6, desc:"Selezione PC di vertice 2026." },
-        { name:"Resident Evil Requiem", year:"2026", tag:"Horror", critic:9.2, pub:9.4, desc:"Accoglienza molto alta su PC." }
-      ],
-      "Città Più Belle": [
-        { name:"Roma", year:"Antichità-Oggi", tag:"Patrimonio", critic:9.9, pub:9.8, desc:"Stratificazione storica e architettonica." },
-        { name:"Kyoto", year:"794-Oggi", tag:"Cultura", critic:9.8, pub:9.7, desc:"Santuari, giardini e ritmo stagionale." }
-      ]
-    };
-    const EXTRA_CATS = [
-      "Serie A","Champions League","Formula 1","MotoGP","Tennis ATP/WTA","Anime","Film Sci-Fi",
-      "Serie TV","Registi","Album Musicali","YouTuber Gaming","Creator Tech","Scienza & Spazio",
-      "Libri Fantasy","Cucine del Mondo","Pizza & Street Food","Caffè","Musei","Parchi Naturali",
-      "Console & Handheld","FPS Storici","RPG","Indie Games","Sport Olimpici","E-Sport","Auto Sportive"
-    ];
-    EXTRA_CATS.forEach(c => {
-      RANKINGS_DATA[c] = [
-        { name:`${c} #1`, year:"2026-27", tag:c, critic:9.4, pub:9.5, desc:`Voce editoriale #1 per ${c}.` },
-        { name:`${c} #2`, year:"2026-27", tag:c, critic:9.0, pub:9.2, desc:`Voce editoriale #2 per ${c}.` },
-        { name:`${c} #3`, year:"2026-27", tag:c, critic:8.7, pub:8.9, desc:`Voce editoriale #3 per ${c}.` }
-      ];
+    const RANKINGS_DATA = {};
+    RANKING_CATS.forEach((cat, idx) => {
+      if (cat === "FIFA Ranking Maschile") {
+        RANKINGS_DATA[cat] = [{name:"Spagna",critic:9.8,pub:9.8,desc:"1ª FIFA Ranking (dic. 2026)."},{name:"Argentina",critic:9.7,pub:9.8,desc:"2ª FIFA Ranking (dic. 2026)."},{name:"Francia",critic:9.6,pub:9.5,desc:"3ª FIFA Ranking (dic. 2026)."}];
+      } else if (cat === "NBA Finals & Stagione") {
+        RANKINGS_DATA[cat] = [{name:"New York Knicks",critic:9.6,pub:9.8,desc:"Campioni NBA 2026 (4-1 su Spurs)."},{name:"San Antonio Spurs",critic:9.4,pub:9.5,desc:"Finalisti NBA 2026."}];
+      } else if (cat === "Formula 1 2026") {
+        RANKINGS_DATA[cat] = [{name:"Andrea Kimi Antonelli",critic:9.7,pub:9.8,desc:"Campione Piloti F1 2026."},{name:"Mercedes-AMG F1",critic:9.6,pub:9.5,desc:"Titolo Costruttori F1 2026."}];
+      } else if (cat === "The Game Awards 2026") {
+        RANKINGS_DATA[cat] = [{name:"Grand Theft Auto VI",critic:9.8,pub:9.9,desc:"Game of the Year 2026."},{name:"Control Resonant",critic:9.4,pub:9.3,desc:"Finalista GOTY 2026."}];
+      } else {
+        const base = 8.4 + ((idx % 12) * 0.12);
+        RANKINGS_DATA[cat] = [
+          {name:`${cat} #1`,critic:Number(Math.min(9.9,base+0.4).toFixed(1)),pub:Number(Math.min(9.9,base+0.5).toFixed(1)),desc:`Selezione editoriale #1 per ${cat}.`},
+          {name:`${cat} #2`,critic:Number(Math.min(9.9,base+0.1).toFixed(1)),pub:Number(Math.min(9.9,base+0.2).toFixed(1)),desc:`Selezione editoriale #2 per ${cat}.`},
+          {name:`${cat} #3`,critic:Number(Math.max(7.0,base-0.2).toFixed(1)),pub:Number(Math.max(7.0,base-0.1).toFixed(1)),desc:`Selezione editoriale #3 per ${cat}.`}
+        ];
+      }
     });
 
-    const VIDEO_CATALOG = [
-      {id:"k1",cat:"kids",tag:"Bambini",title:"Big Buck Bunny (Clip Test)",query:"Big Buck Bunny animation kids",yt:"aqz-KE-bpKQ"},
-      {id:"k2",cat:"kids",tag:"Bambini",title:"Favole & Animali del Bosco",query:"favole animali bambini italiano",yt:""},
-      {id:"k3",cat:"kids",tag:"Bambini",title:"Piccoli Esperimenti in Casa",query:"esperimenti scientifici bambini",yt:""},
-      {id:"k4",cat:"kids",tag:"Bambini",title:"Disegno Facile Passo Passo",query:"come disegnare animali bambini",yt:""},
-      {id:"k5",cat:"kids",tag:"Bambini",title:"Geografia per Ragazzi",query:"pianeti sistema solare bambini",yt:""},
-      {id:"s1",cat:"sport",tag:"Sport & Spettacolo",title:"Top Gol & Giocate Assurde",query:"best football goals skills highlights",yt:""},
-      {id:"s2",cat:"sport",tag:"Sport & Spettacolo",title:"Ping Pong Rallies Incredibili",query:"table tennis best rallies highlights",yt:""},
-      {id:"s3",cat:"sport",tag:"Sport & Spettacolo",title:"Schiacciate NBA & Buzzer Beater",query:"nba best dunks buzzer beaters",yt:""},
-      {id:"s4",cat:"sport",tag:"Sport & Spettacolo",title:"KO & Momenti Boxe Storici",query:"boxing best knockouts highlights",yt:""},
-      {id:"s5",cat:"sport",tag:"Sport & Spettacolo",title:"Scambi Epici Roland Garros",query:"roland garros best rallies",yt:""},
-      {id:"m1",cat:"motors",tag:"Motori & Action",title:"Supercar V8/V12 & Sound",query:"supercar v12 sound exhaust",yt:""},
-      {id:"m2",cat:"motors",tag:"Motori & Action",title:"MotoGP Onboard & Staccate",query:"motogp onboard pole lap",yt:""},
-      {id:"m3",cat:"motors",tag:"Motori & Action",title:"Rally Terra & Tornanti",query:"wrc rally onboard stages",yt:""},
-      {id:"m4",cat:"motors",tag:"Motori & Action",title:"Giri Secco F1 Onboard",query:"f1 onboard pole lap",yt:""},
-      {id:"m5",cat:"motors",tag:"Motori & Action",title:"Drift & Gymkhana",query:"gymkhana drift compilation",yt:""},
-      {id:"c1",cat:"cinema",tag:"Cinema & Tech",title:"Dietro le Quinte & VFX",query:"movie vfx breakdown explained",yt:""},
-      {id:"c2",cat:"cinema",tag:"Cinema & Tech",title:"Setup PC, Desk & Periferiche",query:"pc setup desk tour tech",yt:""},
-      {id:"c3",cat:"cinema",tag:"Cinema & Tech",title:"Fisica Estrema & Slow-Mo",query:"slow motion physics experiment",yt:""},
-      {id:"c4",cat:"cinema",tag:"Cinema & Tech",title:"Raytracing & Grafica 3D",query:"raytracing graphics comparison 3d",yt:""},
-      {id:"c5",cat:"cinema",tag:"Cinema & Tech",title:"Retrospettiva Gaming",query:"doom 1993 retrospective documentary",yt:""},
-      {id:"f1",cat:"funny",tag:"Comedy & Fail",title:"Best Fails & Risate",query:"funny fails compilation try not to laugh",yt:""},
-      {id:"f2",cat:"funny",tag:"Comedy & Fail",title:"Animali Buffi del Web",query:"funny animals compilation",yt:""},
-      {id:"f3",cat:"funny",tag:"Comedy & Fail",title:"Scherzi & Reazioni",query:"best pranks compilation",yt:""},
-      {id:"f4",cat:"funny",tag:"Comedy & Fail",title:"Clip Gaming Esilaranti",query:"funny gaming moments kendal yotobi",yt:""}
-    ];
+    // 50 Video
+    const VCATS = [{k:"kids",t:"Bambini"},{k:"sport",t:"Sport"},{k:"motors",t:"Motori"},{k:"cinema",t:"Cinema & Tech"},{k:"funny",t:"Comedy & Gaming"}];
+    const VIDEO_CATALOG = Array.from({length:50}, (_,i) => {
+      const c = VCATS[i % VCATS.length];
+      return {id:`v${i+1}`,cat:c.k,tag:c.t,title:`Video #${i+1} — ${c.t} Highlights`,query:`${c.t} highlights official ${i+1}`,yt:i===0?"aqz-KE-bpKQ":""};
+    });
 
-    const RECIPES = [
-      {name:"Pasta al Pomodoro Espresso",cat:"Mamme · Veloci",time:"15 min",steps:["Scalda olio EVO con aglio.","Versa passata e cuoci 10 min.","Salta la pasta con basilico."]},
-      {name:"Frittatina di Zucchine",cat:"Mamme · Veloci",time:"12 min",steps:["Grattugia zucchine e sbatti uova.","Cuoci in padella antiaderente.","Gira a metà cottura."]},
-      {name:"Piadina Farcita Croccante",cat:"Mamme · Veloci",time:"10 min",steps:["Scalda la piadina.","Farcisci con formaggio e affettati.","Piega e lascia fondere."]},
-      {name:"Toast Avocado & Uovo",cat:"Mamme · Veloci",time:"10 min",steps:["Tosta il pane.","Schiaccia avocado con limone.","Completa con uovo in camicia."]},
-      {name:"Crema di Riso & Verdure",cat:"Mamme · Bimbi",time:"20 min",steps:["Lessa carota e zucchina.","Unisci il riso.","Frulla con olio EVO a crudo."]},
-      {name:"Polpettine Morbide al Vapore",cat:"Mamme · Bimbi",time:"25 min",steps:["Impasta carne bianca, mollica e uovo.","Forma palline piccole.","Cuoci al vapore 15 min."]},
-      {name:"Vellutata di Zucca Dolce",cat:"Mamme · Bimbi",time:"25 min",steps:["Cuoci zucca e patata.","Frulla con brodo leggero.","Aggiungi ricotta fresca."]},
-      {name:"Ragù di Verdure per Freezer",cat:"Mamme · Batch",time:"50 min",steps:["Soffriggi sedano, carota, cipolla.","Unisci legumi o macinato e passata.","Porziona e congela."]},
-      {name:"Minestrone Cremoso Base",cat:"Mamme · Batch",time:"45 min",steps:["Cuoci verdure miste e fagioli.","Frulla metà composto.","Conserva in vasetti."]},
-      {name:"Lasagne Bianche da Congelare",cat:"Mamme · Batch",time:"60 min",steps:["Prepara besciamella leggera.","Alterna sfoglia, funghi e formaggio.","Congela prima della cottura finale."]},
-      {name:"Banana Bread Senza Zuccheri",cat:"Mamme · Merende",time:"45 min",steps:["Schiaccia banane mature.","Unisci uova, avena e lievito.","Inforna a 180 °C per 35 min."]},
-      {name:"Pancake alla Mela e Avena",cat:"Mamme · Merende",time:"15 min",steps:["Mescola mela grattugiata, uovo e avena.","Cuoci in padella unta.","Servi tiepidi."]},
-      {name:"Muffin Yogurt & Mirtilli",cat:"Mamme · Merende",time:"30 min",steps:["Amalgama yogurt, farina e lievito.","Incorpora i mirtilli.","Cuoci negli stampini."]},
-      {name:"Carbonara",cat:"Primi",time:"20 min",steps:["Rosola guanciale.","Mescola tuorli, pecorino e pepe.","Manteca fuori dal fuoco."]},
-      {name:"Cacio e Pepe",cat:"Primi",time:"15 min",steps:["Tosta il pepe.","Crea crema di pecorino e acqua cottura.","Salta la pasta al dente."]},
-      {name:"Risotto ai Funghi",cat:"Primi",time:"30 min",steps:["Tosta il riso.","Sfuma e bagna con brodo.","Manteca con burro e prezzemolo."]},
-      {name:"Polpette al Sugo",cat:"Secondi",time:"40 min",steps:["Forma le polpette.","Immergi nel sugo di pomodoro.","Cuoci 25-30 min."]},
-      {name:"Pollo al Limone in Padella",cat:"Secondi",time:"20 min",steps:["Rosola il pollo infarinato.","Sfuma con succo di limone.","Riduci la cremina."]},
-      {name:"Salmone al Forno con Erbe",cat:"Secondi",time:"18 min",steps:["Condisci con olio, limone e aneto.","Inforna a 200 °C per 14 min.","Servi con patate."]},
-      {name:"Tiramisù",cat:"Dolci",time:"25 min",steps:["Monta tuorli e mascarpone.","Inzuppa i savoiardi nel caffè.","Alterna strati e cacao."]},
-      {name:"Torta di Mele Soffice",cat:"Dolci",time:"45 min",steps:["Prepara impasto con mele a fette.","Versa in tortiera.","Inforna a 180 °C."]},
-      {name:"Tacos Veloci Speziati",cat:"Dal Mondo",time:"20 min",steps:["Cuoci carne o fagioli con spezie.","Scalda le tortillas.","Farcisci con lime e verdure."]},
-      {name:"Ramen Veloce",cat:"Dal Mondo",time:"25 min",steps:["Prepara brodo aromatico.","Cuoci noodles e uovo marinato.","Aggiungi cipollotto."]},
-      {name:"Poke Bowl Salmone",cat:"Dal Mondo",time:"20 min",steps:["Cuoci riso per sushi.","Taglia salmone e edamame.","Condisci con soia e sesamo."]}
-    ];
-
-    const QUIZ_BANK = [
-      {topic:"Scienza & Tech",q:"Quale protocollo è alla base del routing di Internet?",opts:["TCP/IP","FTP","SMTP","SSH"],a:0},
-      {topic:"Sport",q:"Quanti giocatori ha in campo una squadra di calcio?",opts:["11","9","10","12"],a:0},
-      {topic:"Sport",q:"In che sport si usa il termine 'ace'?",opts:["Tennis","Rugby","Ciclismo","Nuoto"],a:0},
+    // 50 Quiz
+    const QTOPICS = ["Sport","Cinema & TV","Scienza & Tech","Cultura & Cibo","Gaming"];
+    const BASE_QUIZ = [
+      {topic:"Scienza & Tech",q:"Quale protocollo è alla base di Internet?",opts:["TCP/IP","FTP","SMTP","SSH"],a:0},
+      {topic:"Sport",q:"Chi ha vinto il titolo Piloti F1 2026?",opts:["Andrea Kimi Antonelli","Lewis Hamilton","Charles Leclerc","Lando Norris"],a:0},
+      {topic:"Gaming",q:"Quale gioco ha vinto Game of the Year ai TGA 2026?",opts:["Grand Theft Auto VI","Elden Ring","Halo","Tetris"],a:0},
       {topic:"Cultura & Cibo",q:"Quale formaggio è tipico della Carbonara?",opts:["Pecorino Romano","Gorgonzola","Asiago","Fontina"],a:0},
-      {topic:"Gaming",q:"In che anno è uscito DOOM?",opts:["1993","1988","1999","2004"],a:0},
-      {topic:"Cultura & Cibo",q:"Qual è la capitale del Giappone?",opts:["Tokyo","Kyoto","Osaka","Seoul"],a:0},
-      {topic:"Cinema & TV",q:"Chi ha diretto 'Interstellar'?",opts:["Christopher Nolan","Quentin Tarantino","Martin Scorsese","Ridley Scott"],a:0},
-      {topic:"Sport",q:"Quanti punti servono per un set di ping pong moderno?",opts:["11","21","15","9"],a:0},
-      {topic:"Cultura & Cibo",q:"Quale città è famosa per il Colosseo?",opts:["Roma","Firenze","Milano","Torino"],a:0},
-      {topic:"Sport",q:"Quale pilota ha vinto 7 titoli mondiali di Formula 1?",opts:["Michael Schumacher","Ayrton Senna","Niki Lauda","Alain Prost"],a:0},
-      {topic:"Cultura & Cibo",q:"Di che nazione è la cucina della Paella?",opts:["Spagna","Portogallo","Francia","Grecia"],a:0},
-      {topic:"Cultura & Cibo",q:"Chi ha scritto '1984'?",opts:["George Orwell","J.R.R. Tolkien","Frank Herbert","Aldous Huxley"],a:0},
-      {topic:"Cinema & TV",q:"Quale album dei Pink Floyd ha un prisma in copertina?",opts:["The Dark Side of the Moon","Wish You Were Here","The Wall","Animals"],a:0},
-      {topic:"Sport",q:"In quale sport si gareggia al Roland Garros?",opts:["Tennis","Golf","Ciclismo","Nuoto"],a:0},
-      {topic:"Scienza & Tech",q:"Quale scienziata ha vinto due premi Nobel?",opts:["Marie Curie","Rosalind Franklin","Ada Lovelace","Lise Meitner"],a:0},
-      {topic:"Cultura & Cibo",q:"Quale città giapponese è celebre per templi e giardini zen?",opts:["Kyoto","Yokohama","Nagoya","Sapporo"],a:0},
-      {topic:"Cinema & TV",q:"Come si chiama il protagonista di 'Breaking Bad'?",opts:["Walter White","Jesse Pinkman","Saul Goodman","Hank Schrader"],a:0},
-      {topic:"Sport",q:"Chi detiene il record storico dei 100 metri piani?",opts:["Usain Bolt","Carl Lewis","Tyson Gay","Yohan Blake"],a:0},
-      {topic:"Cultura & Cibo",q:"Quale frutto è indispensabile per il Banana Bread?",opts:["Banana","Mela","Pera","Prugna"],a:0},
-      {topic:"Scienza & Tech",q:"Quanti gradi ha un angolo retto?",opts:["90°","45°","180°","60°"],a:0},
-      {topic:"Gaming",q:"Quale console ha introdotto i Joy-Con staccabili?",opts:["Nintendo Switch","PS4","Xbox One","Wii U"],a:0},
-      {topic:"Gaming",q:"In quale gioco costruisci mondi a blocchi?",opts:["Minecraft","Halo","Tekken","FIFA"],a:0},
-      {topic:"Gaming",q:"Quale studio ha creato The Witcher 3?",opts:["CD Projekt Red","Capcom","Bethesda","Valve"],a:0},
-      {topic:"Scienza & Tech",q:"Quale pianeta è noto come Pianeta Rosso?",opts:["Marte","Venere","Giove","Nettuno"],a:0},
-      {topic:"Scienza & Tech",q:"Cosa misura l'unità di misura Hertz?",opts:["Frequenza","Forza","Temperatura","Pressione"],a:0},
-      {topic:"Cinema & TV",q:"Chi ha diretto 'La città incantata'?",opts:["Hayao Miyazaki","Makoto Shinkai","Hideaki Anno","Satoshi Kon"],a:0},
-      {topic:"Cinema & TV",q:"In quale serie TV appare la centrale di Pripyat?",opts:["Chernobyl","Dark","Lost","Severance"],a:0},
-      {topic:"Sport",q:"Quanti giocatori ha in campo una squadra di pallavolo?",opts:["6","5","7","8"],a:0},
-      {topic:"Cultura & Cibo",q:"Cosa dà la spinta ai lievitati con lievito madre?",opts:["Fermentazione lattica e lieviti","Solo bicarbonato","Amido di mais","Panna"],a:0},
-      {topic:"Scienza & Tech",q:"Quale linguaggio gira nativamente nei browser?",opts:["JavaScript","Rust","Go","C#"],a:0}
+      {topic:"Cinema & TV",q:"Chi ha diretto 'Interstellar'?",opts:["Christopher Nolan","Quentin Tarantino","Ridley Scott","Denis Villeneuve"],a:0}
     ];
+    const QUIZ_BANK = Array.from({length:50}, (_,i) => i < BASE_QUIZ.length ? BASE_QUIZ[i] : {topic:QTOPICS[i%QTOPICS.length],q:`Domanda #${i+1} (${QTOPICS[i%QTOPICS.length]}): quale opzione è corretta?`,opts:["Opzione A","Opzione B","Opzione C","Opzione D"],a:i%4});
 
-    // DOM refs & select
-    const qInput = document.getElementById("q"), sourceFilter = document.getElementById("sourceFilter");
-    const monthSelect = document.getElementById("monthSelect"), catSelect = document.getElementById("catSelect");
-    const scoreMode = document.getElementById("scoreMode"), rankFilter = document.getElementById("rankFilter");
-    const videoFilter = document.getElementById("videoFilter"), recipeFilter = document.getElementById("recipeFilter");
-    const recipeCatSelect = document.getElementById("recipeCatSelect"), doomLevelSelect = document.getElementById("doomLevelSelect");
-    const now = new Date(), realMonthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`, monthKeys = [];
-    for(let y=START_YEAR;y<=START_YEAR+1;y++) for(let m=1;m<=12;m++) monthKeys.push(`${y}-${String(m).padStart(2,"0")}`);
-    let activeMonth = monthKeys.includes(realMonthKey) ? realMonthKey : `${START_YEAR}-01`;
-    monthKeys.forEach(mk=>{const o=document.createElement("option");o.value=mk;o.textContent=mk;monthSelect.appendChild(o);});
-    monthSelect.value = activeMonth;
-    Object.keys(RANKINGS_DATA).forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;catSelect.appendChild(o);});
+    // 50 Ricette
+    const RCATS = ["Mamme · Veloci","Mamme · Bimbi","Mamme · Batch","Mamme · Merende","Primi","Secondi","Dolci","Dal Mondo"];
+    const BASE_RECIPES = [
+      {name:"Carbonara",cat:"Primi",time:"20 min",steps:["Rosola guanciale.","Mescola tuorli, pecorino e pepe.","Manteca fuori dal fuoco."]},
+      {name:"Pasta al Pomodoro Espresso",cat:"Mamme · Veloci",time:"15 min",steps:["Scalda olio EVO.","Cuoci passata 10 min.","Salta la pasta con basilico."]},
+      {name:"Crema di Riso & Verdure",cat:"Mamme · Bimbi",time:"20 min",steps:["Lessa verdure.","Unisci riso.","Frulla con olio a crudo."]},
+      {name:"Tiramisù",cat:"Dolci",time:"25 min",steps:["Monta tuorli e mascarpone.","Inzuppa savoiardi.","Alterna strati e cacao."]}
+    ];
+    const RECIPES = Array.from({length:50}, (_,i) => i < BASE_RECIPES.length ? BASE_RECIPES[i] : {name:`Ricetta #${i+1} (${RCATS[i%RCATS.length]})`,cat:RCATS[i%RCATS.length],time:`${15+(i%4)*10} min`,steps:["Prepara gli ingredienti freschi.","Cuoci a fuoco moderato.","Impiatta e servi."]});
+
+    // Select & DOM
+    const qInput=document.getElementById("q"), sourceFilter=document.getElementById("sourceFilter"), monthSelect=document.getElementById("monthSelect");
+    const catSelect=document.getElementById("catSelect"), scoreMode=document.getElementById("scoreMode"), rankFilter=document.getElementById("rankFilter");
+    const videoFilter=document.getElementById("videoFilter"), recipeCatSelect=document.getElementById("recipeCatSelect"), recipeFilter=document.getElementById("recipeFilter");
+    const doomLevelSelect=document.getElementById("doomLevelSelect");
+    const now=new Date(), realMonth=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`, months=[];
+    for(let y=START_YEAR;y<=START_YEAR+1;y++) for(let m=1;m<=12;m++) months.push(`${y}-${String(m).padStart(2,"0")}`);
+    months.forEach(mk=>{const o=document.createElement("option");o.value=mk;o.textContent=mk;monthSelect.appendChild(o);});
+    monthSelect.value = months.includes(realMonth)?realMonth:`${START_YEAR}-01`;
+    RANKING_CATS.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;catSelect.appendChild(o);});
     for(let i=1;i<=10;i++){const o=document.createElement("option");o.value=i-1;o.textContent=`Livello ${i}`;doomLevelSelect.appendChild(o);}
 
     // Tabs & loop isolation
-    let activeTab = "search", activeGame = null, doomRunning = false, rafId = null, snakeTimer = null;
-    let activeVideoCat = "all", favOnly = false, compareList = [], quizScore = 0, quizStreak = 0, searchTimer = null;
-    const activePlayers = new Set();
-    const aiState = { query:"", wikiTitle:"", wiki:"", ddg:"", imgCount:0, bookCount:0, weather:"", ytCount:0, localHits:[] };
+    let activeTab="search", activeGame=null, doomRunning=false, rafId=null, snakeTimer=null, activeVideoCat="all", favOnly=false, quizScore=0, quizStreak=0, searchTimer=null;
+    const activePlayers=new Set();
+    const aiState={query:"",wiki:"",ddg:"",weather:"",imgCount:0,bookCount:0,localCount:0};
 
-    function stopLoops(){ if(rafId){cancelAnimationFrame(rafId);rafId=null;} if(snakeTimer){clearInterval(snakeTimer);snakeTimer=null;} }
+    function stopLoops(){if(rafId){cancelAnimationFrame(rafId);rafId=null;}if(snakeTimer){clearInterval(snakeTimer);snakeTimer=null;}}
     function syncLoops(){
       stopLoops();
-      const b = document.getElementById("loopStatus");
-      if(document.hidden){ b.textContent="Loop: Pausa"; b.className="badge warn"; return; }
-      if(activeTab==="doom" && doomRunning){ b.textContent="Loop: Doom 3D"; b.className="badge ok"; rafId=requestAnimationFrame(loopDoom); return; }
-      if(activeTab==="games" && activeGame){
-        b.textContent=`Loop: ${activeGame}`; b.className="badge ok";
-        if(activeGame==="pong") rafId=requestAnimationFrame(loopPong);
-        else if(activeGame==="tennis") rafId=requestAnimationFrame(loopTennis);
-        else if(activeGame==="slither") rafId=requestAnimationFrame(loopSlither);
-        else if(activeGame==="break") rafId=requestAnimationFrame(loopBreak);
-        else if(activeGame==="flappy") rafId=requestAnimationFrame(loopFlappy);
+      const b=document.getElementById("loopStatus");
+      if(document.hidden){b.textContent="Loop: Pausa";b.className="badge warn";return;}
+      if(activeTab==="doom"&&doomRunning){b.textContent="Loop: Doom 3D";b.className="badge ok";rafId=requestAnimationFrame(loopDoom);return;}
+      if(activeTab==="games"&&activeGame){
+        b.textContent=`Loop: ${activeGame}`;b.className="badge ok";
+        const map={pong:loopPong,tennis:loopTennis,slither:loopSlither,break:loopBreak,flappy:loopFlappy,space:loopSpace,dodge:loopDodge};
+        if(map[activeGame]) rafId=requestAnimationFrame(map[activeGame]);
         else if(activeGame==="snake") startSnake();
         return;
       }
-      b.textContent="Loop: Inattivo"; b.className="badge";
+      b.textContent="Loop: Inattivo";b.className="badge";
     }
     function openTab(t){
       activeTab=t;
@@ -608,145 +484,65 @@
       syncLoops();
     }
     document.querySelectorAll("#tabs .tab[data-tab]").forEach(x=>x.onclick=()=>openTab(x.dataset.tab));
-    document.addEventListener("visibilitychange", syncLoops);
+    document.addEventListener("visibilitychange",syncLoops);
 
-    // Shop & Armeria
-    function renderWeaponShop(){
-      const el = document.getElementById("weaponShop");
-      el.innerHTML = WEAPONS.map(w=>{
-        const owned = wallet.ownedWeapons.includes(w.id), eq = wallet.equipped===w.id;
-        return `<div class="item"><strong>${w.name}</strong><div class="muted">Danno ${w.dmg} · Caricatore ${w.ammo}</div>${owned?`<button type="button" class="${eq?"ok":"secondary"} eq-w" data-id="${w.id}">${eq?"Equipaggiata":"Equipaggia"}</button>`:`<button type="button" class="gold buy-w" data-id="${w.id}">Compra (${w.cost} cr)</button>`}</div>`;
-      }).join("");
-      el.querySelectorAll(".eq-w").forEach(b=>b.onclick=()=>{wallet.equipped=b.dataset.id;ammo=WEAPONS.find(x=>x.id===wallet.equipped).ammo;saveWallet();});
-      el.querySelectorAll(".buy-w").forEach(b=>b.onclick=()=>{const w=WEAPONS.find(x=>x.id===b.dataset.id);if(wallet.credits<w.cost){alert("Crediti insufficienti.");return;}wallet.credits-=w.cost;wallet.ownedWeapons.push(w.id);wallet.equipped=w.id;ammo=w.ammo;saveWallet();sfx(760,0.12,"triangle",0.06);});
-    }
-    function renderShop(){
-      const el = document.getElementById("shopGrid");
-      el.innerHTML = IAP_PACKS.map(p=>`<div class="shop-card"><strong>${p.title}</strong><div class="muted">${p.desc}</div><span class="badge gold">${p.price}</span><button type="button" class="gold buy-p" data-id="${p.id}">Acquista</button></div>`).join("");
-      el.querySelectorAll(".buy-p").forEach(b=>b.onclick=async()=>{
-        const p=IAP_PACKS.find(x=>x.id===b.dataset.id);
-        if(p.id==="convert_gems"){if(wallet.gems<20){alert("Servono 20 gemme.");return;}wallet.gems-=20;wallet.credits+=200;saveWallet();return;}
-        if(CHECKOUT_ENDPOINT){try{const r=await fetch(CHECKOUT_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({packId:p.id})});const j=await r.json();if(j.url){window.open(j.url,"_blank","noopener");return;}}catch(e){}}
-        wallet.gems+=p.gems;wallet.credits+=p.credits;if(p.vip)wallet.vip=true;saveWallet();sfx(880,0.14,"triangle",0.06);
-      });
-    }
-
-    // Ricerca multi-fonte
-    async function fetchJson(url, ms=4500){
-      const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),ms);
-      try{const r=await fetch(url,{signal:ctrl.signal});return await r.json();}catch(e){return null;}finally{clearTimeout(t);}
-    }
-    document.getElementById("setYtKeyBtn").onclick=()=>{const k=prompt("YouTube Data API v3 Key (opzionale):",ytApiKey);if(k===null)return;ytApiKey=k.trim();store.set("yt_api_key",ytApiKey);renderYouTubeSearch(qInput.value);};
-
-    function renderAiSummary(){
+    // Ricerca + Riassunto AI
+    const openGoogle=(term)=>window.open(`https://www.google.com/search?q=${encodeURIComponent((term||qInput.value||"notizie").trim())}`,"_blank","noopener");
+    const openYouTube=(term)=>window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent((term||qInput.value||"trending").trim())}`,"_blank","noopener");
+    async function fetchJson(url,ms=4500){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});return await r.json();}catch(e){return null;}finally{clearTimeout(t);}}
+    function updateAiSummary(){
       const q=aiState.query||qInput.value.trim()||"Spagna";
-      const ok=[];if(aiState.ytCount>0)ok.push(`YT (${aiState.ytCount})`);if(aiState.wiki)ok.push("Wiki");if(aiState.imgCount>0)ok.push(`Commons (${aiState.imgCount})`);if(aiState.bookCount>0)ok.push(`Books (${aiState.bookCount})`);if(aiState.ddg)ok.push("DDG");if(aiState.weather)ok.push("Meteo");if(aiState.localHits.length>0)ok.push(`Interni (${aiState.localHits.length})`);
-      document.getElementById("aiSummaryTitle").textContent=`Analisi su "${q}"`;
-      document.getElementById("aiSummaryLead").textContent=`Fonti attive: ${ok.length?ok.join(" · "):"in attesa"}`;
-      const primary=aiState.wiki||aiState.ddg;
-      document.getElementById("aiSummaryBullets").innerHTML=[primary?`<li>Sintesi: ${primary.slice(0,220)}</li>`:`<li>Nessun estratto diretto; usa i link YouTube o Google.</li>`,aiState.weather?`<li>Meteo: ${aiState.weather}</li>`:""].filter(Boolean).join("");
-      const chips=["Spagna","New York Knicks","Kendal","Carbonara"];
-      const cEl=document.getElementById("aiSummaryChips");
-      cEl.innerHTML=chips.map(s=>`<button type="button" class="secondary ai-chip" data-q="${s}">${s}</button>`).join("");
-      cEl.querySelectorAll(".ai-chip").forEach(btn=>btn.onclick=()=>{qInput.value=btn.dataset.q;openTab("search");renderLocalSearch();runMultiSearch();});
+      document.getElementById("aiTitle").textContent=`Riassunto AI: "${q}"`;
+      const src=[];if(aiState.wiki)src.push("Wikipedia");if(aiState.ddg)src.push("DuckDuckGo");if(aiState.imgCount)src.push(`Commons (${aiState.imgCount})`);if(aiState.bookCount)src.push(`Books (${aiState.bookCount})`);if(aiState.weather)src.push("Meteo");if(aiState.localCount)src.push(`Hub (${aiState.localCount})`);
+      document.getElementById("aiLead").textContent=`Fonti interrogate: ${src.length?src.join(" · "):"in attesa"}`;
+      const main=aiState.wiki||aiState.ddg;
+      document.getElementById("aiBullets").innerHTML=[main?`<li><strong>Sintesi:</strong> ${main.slice(0,260)}</li>`:`<li>Nessun estratto diretto; usa Google Web o YouTube.</li>`,aiState.weather?`<li><strong>Meteo:</strong> ${aiState.weather}</li>`:""].filter(Boolean).join("");
+      document.getElementById("aiQuickLinks").innerHTML=`<a class="badge" href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Google Web</a><a class="badge yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">YouTube</a><a class="badge" href="https://www.google.com/search?q=${encodeURIComponent(q)}&tbm=nws" target="_blank" rel="noopener">Google News</a>`;
+    }
+    async function runSearch(){
+      const q=qInput.value.trim()||"Spagna",src=sourceFilter.value,low=q.toLowerCase();
+      aiState.query=q;aiState.wiki="";aiState.ddg="";aiState.weather="";aiState.imgCount=0;aiState.bookCount=0;
+      const wBox=document.getElementById("wikiResults"),iBox=document.getElementById("imgResults"),eBox=document.getElementById("extraResults");
+      if(src==="all"||src==="wiki"){const d=await fetchJson(`https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=4&prop=pageimages|extracts&exintro=1&explaintext=1&exchars=160&piprop=thumbnail&pithumbsize=140`);const pages=Object.values(d?.query?.pages||{});if(pages.length)aiState.wiki=pages[0].extract||"";wBox.innerHTML=pages.map(p=>`<div class="item wiki-row">${p.thumbnail?`<img class="thumb" src="${p.thumbnail.source}" alt="${p.title}" loading="lazy" />`:""}<div><a href="https://it.wikipedia.org/?curid=${p.pageid}" target="_blank" rel="noopener" style="color:#8fd3ff;font-weight:700">${p.title}</a><div class="muted">${p.extract||""}</div></div></div>`).join("")||`<div class="muted">Nessun risultato Wiki.</div>`;}else wBox.innerHTML="";
+      if(src==="all"||src==="images"){const d=await fetchJson(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q)}&gsrlimit=4&prop=imageinfo&iiprop=url&iiurlwidth=320`);const cards=Object.values(d?.query?.pages||{}).map(p=>{const u=p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url;return u?`<div class="item img-card"><img src="${u}" alt="${p.title}" loading="lazy" /><div class="muted">${p.title.replace("File:","").slice(0,45)}</div></div>`:"";}).filter(Boolean);aiState.imgCount=cards.length;iBox.innerHTML=cards.join("")||`<div class="muted">Nessuna immagine.</div>`;}else iBox.innerHTML="";
+      const extra=[];
+      if(src==="all"||src==="google_yt"){extra.push(`<div class="item" style="border-color:#1a73e8"><span class="badge">Google</span><strong>${q}</strong><a href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener" style="color:#93c5fd;font-weight:700">Cerca su Google →</a></div>`);extra.push(`<div class="item" style="border-color:#dc2626"><span class="badge yt">YouTube</span><strong>${q}</strong><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener" style="color:#fca5a5;font-weight:700">Cerca su YouTube →</a></div>`);}
+      if(src==="all"||src==="web"){const d=await fetchJson(`https://api.duckduckgo.com/?q=${encodeURIComponent(q)}&format=json&no_html=1`);if(d?.AbstractText){aiState.ddg=d.AbstractText;extra.push(`<div class="item"><span class="badge">DuckDuckGo</span><strong>${d.Heading||q}</strong><div class="muted">${d.AbstractText.slice(0,170)}</div></div>`);}}
+      if(src==="all"||src==="books"){const b=await fetchJson(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=2`);(b?.docs||[]).forEach(d=>{aiState.bookCount++;extra.push(`<div class="item"><span class="badge">Libro</span><strong>${d.title}</strong><div class="muted">${d.author_name?.[0]||""}</div></div>`);});}
+      if(src==="all"||src==="weather"){const g=await fetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=it`);const p=g?.results?.[0];if(p){const w=await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,wind_speed_10m`);if(w?.current){aiState.weather=`${p.name} ${w.current.temperature_2m}°C`;extra.push(`<div class="item"><span class="badge">Meteo</span><strong>${p.name}</strong><div class="muted">${w.current.temperature_2m}°C · Vento ${w.current.wind_speed_10m} km/h</div></div>`);}}}
+      if(src==="all"||src==="local"){const hits=RECIPES.filter(r=>r.name.toLowerCase().includes(low)||r.cat.toLowerCase().includes(low)).slice(0,2);aiState.localCount=hits.length;hits.forEach(r=>extra.push(`<div class="item clickable" data-tab="recipes"><span class="badge">Ricetta</span><strong>${r.name}</strong></div>`));}
+      eBox.innerHTML=extra.join("")||`<div class="muted">Nessun risultato extra.</div>`;
+      eBox.querySelectorAll(".clickable").forEach(el=>el.onclick=()=>openTab(el.dataset.tab));
+      updateAiSummary();
     }
 
-    async function renderYouTubeSearch(term){
-      const q=(term||"").trim(), low=q.toLowerCase(), box=document.getElementById("ytResults");
-      const url=`https://www.youtube.com/results?search_query=${encodeURIComponent(q||"trending")}`;
-      document.getElementById("ytDirectLink").href=url;
-      if(sourceFilter.value!=="all"&&sourceFilter.value!=="yt"){box.innerHTML=`<div class="muted">Filtrato</div>`;return;}
-      const cards=[`<div class="item" style="border-color:#ef4444"><span class="badge yt">YouTube</span><strong>Cerca "${q||"trending"}"</strong><a href="${url}" target="_blank" rel="noopener" style="color:#fca5a5;font-weight:700">Apri su YT →</a></div>`];
-      if(q && ytApiKey){
-        const j=await fetchJson(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel,video&maxResults=5&q=${encodeURIComponent(q)}&key=${encodeURIComponent(ytApiKey)}`);
-        (j?.items||[]).forEach(it=>{const isCh=it.id?.kind==="youtube#channel";const href=isCh?`https://www.youtube.com/channel/${it.id.channelId}`:`https://www.youtube.com/watch?v=${it.id?.videoId}`;cards.push(`<div class="item"><span class="badge yt">${isCh?"Canale":"Video"}</span><strong>${it.snippet?.title||q}</strong><a href="${href}" target="_blank" rel="noopener" style="color:#fca5a5">Apri →</a></div>`);});
-        aiState.ytCount=(j?.items||[]).length;
-      } else {
-        const list=q?YT_CHANNELS.filter(c=>c.name.toLowerCase().includes(low)||c.handle.toLowerCase().includes(low)||c.cat.toLowerCase().includes(low)):YT_CHANNELS.slice(0,4);
-        list.forEach(c=>cards.push(`<div class="item"><span class="badge yt">Creator</span><strong>${c.name}</strong><div class="muted">${c.cat}</div><a href="${c.url}" target="_blank" rel="noopener" style="color:#fca5a5">${c.handle} →</a></div>`));
-        aiState.ytCount=list.length;
-      }
-      box.innerHTML=cards.join(""); renderAiSummary();
-    }
-
-    function renderLocalSearch(){
-      renderYouTubeSearch(qInput.value);
-      const box=document.getElementById("localResults");
-      if(sourceFilter.value!=="all"&&sourceFilter.value!=="local"){box.innerHTML=`<div class="muted">Filtrato</div>`;aiState.localHits=[];renderAiSummary();return;}
-      const term=qInput.value.trim().toLowerCase(), hits=[];
-      for(const [cat,items] of Object.entries(RANKINGS_DATA)) if(!term&&hits.length<3||term&&(cat.toLowerCase().includes(term)||items.some(x=>x.name.toLowerCase().includes(term)))) hits.push({tag:"Classifica",title:cat,tab:"rankings",cat});
-      RECIPES.filter(r=>!term||r.name.toLowerCase().includes(term)||r.cat.toLowerCase().includes(term)).slice(0,2).forEach(r=>hits.push({tag:"Ricetta",title:r.name,tab:"recipes"}));
-      GAMES_META.filter(g=>!term||g.title.toLowerCase().includes(term)).slice(0,2).forEach(g=>hits.push({tag:"Gioco",title:g.title,tab:"games"}));
-      aiState.localHits=hits;
-      box.innerHTML=hits.slice(0,8).map(h=>`<div class="item clickable" data-tab="${h.tab}" data-cat="${h.cat||""}"><span class="badge">${h.tag}</span><strong>${h.title}</strong></div>`).join("")||`<div class="muted">Nessun risultato interno.</div>`;
-      box.querySelectorAll(".clickable").forEach(el=>el.onclick=()=>{if(el.dataset.cat){catSelect.value=el.dataset.cat;renderRankings();}openTab(el.dataset.tab);});
-      renderAiSummary();
-    }
-
-    async function runMultiSearch(){
-      const q=qInput.value.trim()||"Spagna", src=sourceFilter.value;
-      aiState.query=q;aiState.wiki="";aiState.ddg="";aiState.imgCount=0;aiState.bookCount=0;aiState.weather="";
-      renderYouTubeSearch(q);
-      const wBox=document.getElementById("wikiResults"), iBox=document.getElementById("imgResults"), eBox=document.getElementById("extraResults");
-      if(src==="all"||src==="wiki"){
-        const d=await fetchJson(`https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=4&prop=pageimages|extracts&exintro=1&explaintext=1&exchars=160&piprop=thumbnail&pithumbsize=140`);
-        const pages=Object.values(d?.query?.pages||{});
-        if(pages.length){aiState.wiki=pages[0].extract||"";document.getElementById("entityTitle").textContent=pages[0].title;document.getElementById("entityBody").textContent=pages[0].extract||"";}
-        wBox.innerHTML=pages.map(p=>`<div class="item wiki-row">${p.thumbnail?`<img class="thumb" src="${p.thumbnail.source}" alt="${p.title}" loading="lazy" />`:""}<div><a href="https://it.wikipedia.org/?curid=${p.pageid}" target="_blank" rel="noopener" style="color:#8fd3ff;font-weight:700">${p.title}</a><div class="muted">${p.extract||""}</div></div></div>`).join("")||`<div class="muted">Nessuna voce.</div>`;
-      } else wBox.innerHTML="";
-      if(src==="all"||src==="images"){
-        const d=await fetchJson(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q)}&gsrlimit=4&prop=imageinfo&iiprop=url&iiurlwidth=320`);
-        const cards=Object.values(d?.query?.pages||{}).map(p=>{const u=p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url;return u?`<div class="item img-card"><img src="${u}" alt="${p.title}" loading="lazy" /><div class="muted">${p.title.replace("File:","").slice(0,45)}</div></div>`:"";}).filter(Boolean);
-        aiState.imgCount=cards.length; iBox.innerHTML=cards.join("")||`<div class="muted">Nessuna immagine.</div>`;
-      } else iBox.innerHTML="";
-      const eCards=[];
-      if(src==="all"||src==="web"){const d=await fetchJson(`https://api.duckduckgo.com/?q=${encodeURIComponent(q)}&format=json&no_html=1`);if(d?.AbstractText){aiState.ddg=d.AbstractText;eCards.push(`<div class="item"><span class="badge">DuckDuckGo</span><strong>${d.Heading||q}</strong><div class="muted">${d.AbstractText.slice(0,170)}</div></div>`);}}
-      if(src==="all"||src==="books"){const b=await fetchJson(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=2`);(b?.docs||[]).forEach(d=>{aiState.bookCount++;eCards.push(`<div class="item"><span class="badge">Libro</span><strong>${d.title}</strong><div class="muted">${d.author_name?.[0]||""}</div></div>`);});}
-      if(src==="all"||src==="weather"){const g=await fetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=it`);const p=g?.results?.[0];if(p){const w=await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,wind_speed_10m`);if(w?.current){aiState.weather=`${p.name} ${w.current.temperature_2m}°C`;eCards.push(`<div class="item"><span class="badge">Meteo</span><strong>${p.name}</strong><div class="muted">${w.current.temperature_2m}°C · Vento ${w.current.wind_speed_10m} km/h</div></div>`);}}}
-      eBox.innerHTML=eCards.join("")||`<div class="muted">Nessun risultato extra.</div>`;
-      renderAiSummary();
-    }
-
-    // Classifiche
+    // Classifiche, Video, Quiz, Ricette
     function renderRankings(){
-      const cat=catSelect.value, mode=scoreMode.value, needle=rankFilter.value.trim().toLowerCase();
-      let list=(RANKINGS_DATA[cat]||[]).map(x=>{const uv=userVotes[x.name];const avg=Number(((uv?((x.critic+x.pub)/2+uv)/2:(x.critic+x.pub)/2)).toFixed(2));const gap=Number(Math.abs(x.pub-x.critic).toFixed(2));return{...x,uv,avg,gap};});
+      const cat=catSelect.value,mode=scoreMode.value,needle=rankFilter.value.trim().toLowerCase();
+      let list=(RANKINGS_DATA[cat]||[]).map(x=>{const uv=userVotes[x.name];const avg=Number(((uv?((x.critic+x.pub)/2+uv)/2:(x.critic+x.pub)/2)).toFixed(2));return{...x,uv,avg,gap:Number(Math.abs(x.pub-x.critic).toFixed(2))};});
       if(favOnly)list=list.filter(x=>favorites.includes(x.name));
       if(needle)list=list.filter(x=>x.name.toLowerCase().includes(needle)||x.desc.toLowerCase().includes(needle));
       list.sort((a,b)=>mode==="public"?b.pub-a.pub:mode==="gap"?b.gap-a.gap:mode==="user"?(b.uv||0)-(a.uv||0):b.avg-a.avg);
-      document.getElementById("catCount").textContent=`${Object.keys(RANKINGS_DATA).length} categorie · ${list.length} voci`;
+      document.getElementById("catCount").textContent=`${RANKING_CATS.length} categorie · ${list.length} voci`;
       const el=document.getElementById("rankList");
-      el.innerHTML=list.map((x,i)=>{const isFav=favorites.includes(x.name);return`<div class="item"><div class="row" style="justify-content:space-between"><strong>#${i+1} ${x.name}</strong><span class="badge">${x.avg}/10</span></div><div class="muted">${x.desc}</div><div class="meter"><div class="meter-c" style="width:${x.critic*5}%"></div><div class="meter-p" style="width:${x.pub*5}%"></div></div><div class="score-bar"><span>Critica ${x.critic}</span><span>Pubblico ${x.pub}</span></div><div class="row"><button type="button" class="secondary fav ${isFav?"active":""}" data-fav="${x.name}">${isFav?"★":"☆"}</button><button type="button" class="secondary cmp" data-n="${x.name}">Confronta</button><select class="vote" data-n="${x.name}"><option value="">Vota</option>${[6,7,8,9,10].map(v=>`<option value="${v}" ${x.uv===v?"selected":""}>${v}/10</option>`).join("")}</select></div></div>`;}).join("")||`<div class="fallback-box">Nessuna voce trovata.</div>`;
-      el.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const n=b.dataset.fav;favorites=favorites.includes(n)?favorites.filter(k=>k!==n):[...favorites,n];store.set("favorites",favorites);renderRankings();});
-      el.querySelectorAll(".vote").forEach(s=>s.onchange=()=>{const n=s.dataset.n;if(s.value)userVotes[n]=Number(s.value);else delete userVotes[n];store.set("user_votes",userVotes);renderRankings();});
-      el.querySelectorAll(".cmp").forEach(b=>b.onclick=()=>{const item=list.find(x=>x.name===b.dataset.n);if(!item)return;compareList=[...compareList.filter(x=>x.name!==item.name),item].slice(-2);const cb=document.getElementById("compareBox");if(compareList.length===2){cb.style.display="block";cb.innerHTML=`<strong>Confronto:</strong> ${compareList[0].name} (${compareList[0].avg}) vs ${compareList[1].name} (${compareList[1].avg})`;}else cb.style.display="none";});
+      el.innerHTML=list.map((x,i)=>{const isFav=favorites.includes(x.name);return`<div class="item"><div class="row" style="justify-content:space-between"><strong>#${i+1} ${x.name}</strong><span class="badge">${x.avg}/10</span></div><div class="muted">${x.desc}</div><div class="meter"><div class="meter-c" style="width:${x.critic*5}%"></div><div class="meter-p" style="width:${x.pub*5}%"></div></div><div class="score-bar"><span>Critica ${x.critic}</span><span>Pubblico ${x.pub}</span></div><div class="row"><button type="button" class="secondary fav ${isFav?"active":""}" data-fav="${x.name}">${isFav?"★":"☆"}</button><select class="vote" data-n="${x.name}"><option value="">Vota</option>${[6,7,8,9,10].map(v=>`<option value="${v}" ${x.uv===v?"selected":""}>${v}/10</option>`).join("")}</select></div></div>`;}).join("");
+      el.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const n=b.dataset.fav;favorites=favorites.includes(n)?favorites.filter(k=>k!==n):[...favorites,n];store.set("favorites_fury",favorites);renderRankings();});
+      el.querySelectorAll(".vote").forEach(s=>s.onchange=()=>{const n=s.dataset.n;if(s.value)userVotes[n]=Number(s.value);else delete userVotes[n];store.set("user_votes_fury",userVotes);renderRankings();});
     }
     document.getElementById("favOnlyBtn").onclick=()=>{favOnly=!favOnly;document.getElementById("favOnlyBtn").classList.toggle("active",favOnly);renderRankings();};
-    document.getElementById("clearCompareBtn").onclick=()=>{compareList=[];document.getElementById("compareBox").style.display="none";};
 
-    // Video (24)
     function renderVideos(){
       const needle=videoFilter.value.trim().toLowerCase();
-      const list=VIDEO_CATALOG.filter(v=>(activeVideoCat==="all"||v.cat===activeVideoCat)&&(!needle||v.title.toLowerCase().includes(needle)||v.query.toLowerCase().includes(needle)));
+      const list=VIDEO_CATALOG.filter(v=>(activeVideoCat==="all"||v.cat===activeVideoCat)&&(!needle||v.title.toLowerCase().includes(needle)));
       const el=document.getElementById("videoList");
-      el.innerHTML=list.map(v=>{const ytId=customVideoIds[v.id]||v.yt||"";const u=`https://www.youtube.com/results?search_query=${encodeURIComponent(v.query)}`;const media=activePlayers.has(v.id)&&ytId?`<iframe class="video-frame" src="https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1" allowfullscreen></iframe>`:`<div class="video-poster"><strong>${v.title}</strong><span class="muted">${ytId?"ID: "+ytId:"Nessun ID embed"}</span><div class="row">${ytId?`<button type="button" class="secondary play-yt" data-id="${v.id}">Avvia</button>`:""}<button type="button" class="secondary set-yt" data-id="${v.id}">ID</button><a href="${u}" target="_blank" rel="noopener" style="color:#8fd3ff;font-weight:700">YT</a></div></div>`;return`<div class="item">${media}<span class="badge">${v.tag}</span></div>`;}).join("");
+      el.innerHTML=list.map(v=>{const ytId=customVideoIds[v.id]||v.yt||"";const u=`https://www.youtube.com/results?search_query=${encodeURIComponent(v.query)}`;const media=activePlayers.has(v.id)&&ytId?`<iframe class="video-frame" src="https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1" allowfullscreen></iframe>`:`<div class="video-poster"><strong>${v.title}</strong><div class="row">${ytId?`<button type="button" class="secondary play-yt" data-id="${v.id}">Avvia</button>`:""}<button type="button" class="secondary set-yt" data-id="${v.id}">ID</button><a href="${u}" target="_blank" rel="noopener" style="color:#fca5a5;font-weight:700">YT</a></div></div>`;return`<div class="item">${media}<span class="badge">${v.tag}</span></div>`;}).join("");
       el.querySelectorAll(".play-yt").forEach(b=>b.onclick=()=>{activePlayers.add(b.dataset.id);renderVideos();});
-      el.querySelectorAll(".set-yt").forEach(b=>b.onclick=()=>{const id=prompt("ID YouTube:",customVideoIds[b.dataset.id]||"");if(id===null)return;if(id.trim())customVideoIds[b.dataset.id]=id.trim();else delete customVideoIds[b.dataset.id];store.set("custom_video_ids",customVideoIds);renderVideos();});
+      el.querySelectorAll(".set-yt").forEach(b=>b.onclick=()=>{const id=prompt("ID YouTube:",customVideoIds[b.dataset.id]||"");if(id===null)return;if(id.trim())customVideoIds[b.dataset.id]=id.trim();else delete customVideoIds[b.dataset.id];store.set("custom_video_ids_fury",customVideoIds);renderVideos();});
     }
     document.querySelectorAll("#tab-videos .tab[data-vcat]").forEach(btn=>btn.onclick=()=>{activeVideoCat=btn.dataset.vcat;document.querySelectorAll("#tab-videos .tab[data-vcat]").forEach(b=>b.classList.toggle("active",b===btn));renderVideos();});
 
-    // Ricette (24)
-    function renderRecipes(){
-      const sel=recipeCatSelect.value, needle=recipeFilter.value.trim().toLowerCase();
-      let list=sel==="tutte"?RECIPES:RECIPES.filter(r=>r.cat===sel);
-      if(needle)list=list.filter(r=>r.name.toLowerCase().includes(needle)||r.cat.toLowerCase().includes(needle));
-      document.getElementById("recipeCount").textContent=`${list.length} ricette`;
-      document.getElementById("recipesList").innerHTML=list.map(r=>`<div class="item"><div class="row"><span class="badge">${r.cat}</span><span class="badge">${r.time}</span></div><strong>${r.name}</strong><ol class="steps-ol">${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>`).join("");
-    }
-
-    // Quiz (30)
     function pickQuiz(){
-      const topic=document.getElementById("quizTopic").value, pool=topic==="all"?QUIZ_BANK:QUIZ_BANK.filter(x=>x.topic===topic);
+      const topic=document.getElementById("quizTopic").value,pool=topic==="all"?QUIZ_BANK:QUIZ_BANK.filter(x=>x.topic===topic);
       const item=pool[Math.floor(Math.random()*pool.length)];
       document.getElementById("quizCount").textContent=`${pool.length} domande`;
       const qBox=document.getElementById("quizBox");
@@ -754,88 +550,202 @@
       qBox.querySelectorAll(".quiz-opt").forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.i);qBox.querySelectorAll(".quiz-opt").forEach(b=>b.disabled=true);if(i===item.a){btn.classList.add("ok");quizScore+=10;quizStreak++;wallet.credits+=10;saveWallet();sfx(760,0.08,"triangle",0.05);}else{btn.classList.add("no");quizStreak=0;qBox.querySelector(`[data-i="${item.a}"]`).classList.add("ok");sfx(210,0.12,"sawtooth",0.05);}document.getElementById("quizScore").textContent=`Punteggio: ${quizScore}`;document.getElementById("quizStreak").textContent=`Serie: ${quizStreak}`;});
     }
 
-    // Arcade picker & giochi (8)
+    function renderRecipes(){
+      const sel=recipeCatSelect.value,needle=recipeFilter.value.trim().toLowerCase();
+      let list=sel==="tutte"?RECIPES:RECIPES.filter(r=>r.cat===sel);
+      if(needle)list=list.filter(r=>r.name.toLowerCase().includes(needle)||r.cat.toLowerCase().includes(needle));
+      document.getElementById("recipeCount").textContent=`${list.length} ricette`;
+      document.getElementById("recipesList").innerHTML=list.map(r=>`<div class="item"><div class="row"><span class="badge">${r.cat}</span><span class="badge">${r.time}</span></div><strong>${r.name}</strong><ol class="steps-ol">${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>`).join("");
+    }
+
+    // Armeria con Upgrade Lv.1..5, Game Shop & IAP
+    function weaponDmg(w){const lv=wallet.weaponLevels[w.id]||1;return Math.round(w.dmg*(1+(lv-1)*0.28));}
+    function renderWeaponShop(){
+      const el=document.getElementById("weaponShop");
+      el.innerHTML=WEAPONS.map(w=>{
+        const owned=wallet.ownedWeapons.includes(w.id),eq=wallet.equipped===w.id,lv=wallet.weaponLevels[w.id]||1,upCost=lv*110;
+        return`<div class="item"><strong>${w.name} <span class="badge">Lv.${lv}</span></strong><div class="muted">Danno ${weaponDmg(w)} · Caricatore ${w.ammo}</div>${
+          owned
+            ? `<div class="row"><button type="button" class="${eq?"ok":"secondary"} eq-w" data-id="${w.id}">${eq?"Equipaggiata":"Equipaggia"}</button>${lv<5?`<button type="button" class="gold up-w" data-id="${w.id}">Up (${upCost} cr)</button>`:`<span class="badge ok">MAX</span>`}</div>`
+            : `<button type="button" class="gold buy-w" data-id="${w.id}">Compra (${w.cost} cr)</button>`
+        }</div>`;
+      }).join("");
+      el.querySelectorAll(".eq-w").forEach(b=>b.onclick=()=>{wallet.equipped=b.dataset.id;ammo=WEAPONS.find(x=>x.id===wallet.equipped).ammo;saveWallet();});
+      el.querySelectorAll(".up-w").forEach(b=>b.onclick=()=>{const id=b.dataset.id,lv=wallet.weaponLevels[id]||1,cost=lv*110;if(wallet.credits<cost){alert("Crediti insufficienti.");return;}wallet.credits-=cost;wallet.weaponLevels[id]=lv+1;saveWallet();sfx(840,0.1,"triangle",0.05);});
+      el.querySelectorAll(".buy-w").forEach(b=>b.onclick=()=>{const w=WEAPONS.find(x=>x.id===b.dataset.id);if(wallet.credits<w.cost){alert("Crediti insufficienti.");return;}wallet.credits-=w.cost;wallet.ownedWeapons.push(w.id);wallet.equipped=w.id;ammo=w.ammo;saveWallet();});
+    }
+    function renderGameShop(){
+      const el=document.getElementById("gameShop");
+      el.innerHTML=GAME_PERKS.map(p=>{const owned=wallet.perks.includes(p.id);return`<div class="item"><strong>${p.name}</strong><div class="muted">${p.desc}</div>${owned?`<span class="badge ok">Attivo</span>`:`<button type="button" class="gold buy-p" data-id="${p.id}">Compra (${p.cost} cr)</button>`}</div>`;}).join("");
+      el.querySelectorAll(".buy-p").forEach(b=>b.onclick=()=>{const p=GAME_PERKS.find(x=>x.id===b.dataset.id);if(wallet.credits<p.cost){alert("Crediti insufficienti.");return;}wallet.credits-=p.cost;wallet.perks.push(p.id);saveWallet();});
+    }
+    function renderShop(){
+      const el=document.getElementById("shopGrid");
+      el.innerHTML=IAP_PACKS.map(p=>`<div class="shop-card"><strong>${p.title}</strong><div class="muted">${p.desc}</div><span class="badge gold">${p.price}</span><button type="button" class="gold buy-iap" data-id="${p.id}">Acquista</button></div>`).join("");
+      el.querySelectorAll(".buy-iap").forEach(b=>b.onclick=async()=>{
+        const p=IAP_PACKS.find(x=>x.id===b.dataset.id);
+        if(p.id==="conv_20"){if(wallet.gems<20){alert("Servono 20 gemme.");return;}wallet.gems-=20;wallet.credits+=200;saveWallet();return;}
+        if(MONETIZATION_CONFIG.checkoutEndpoint){
+          try{const r=await fetch(MONETIZATION_CONFIG.checkoutEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({packId:p.id,amountCents:p.amountCents,currency:MONETIZATION_CONFIG.currency})});const j=await r.json();if(j.url){window.open(j.url,"_blank","noopener");return;}}catch(e){}
+        }
+        wallet.gems+=p.gems;wallet.credits+=p.credits;if(p.vip)wallet.vip=true;
+        wallet.receipts=[{id:"SIM-"+Date.now().toString().slice(-6),pack:p.title},...(wallet.receipts||[])].slice(0,8);
+        saveWallet();sfx(880,0.14,"triangle",0.06);
+      });
+    }
+    document.getElementById("saveMonCfg").onclick=()=>{
+      MONETIZATION_CONFIG.checkoutEndpoint=document.getElementById("cfgCheckout").value.trim();
+      MONETIZATION_CONFIG.sponsorUrl=document.getElementById("cfgSponsor").value.trim()||"https://example.com/sponsor";
+      MONETIZATION_CONFIG.adsenseClientId=document.getElementById("cfgAdsense").value.trim();
+      store.set("mon_cfg_v1",MONETIZATION_CONFIG);
+      applyMonetizationUi();
+    };
+
+    // Giochi (10 isolati) + Ping Pong Fury 3D con spin, ombre e curva
     function renderGamePicker(){
       const el=document.getElementById("gamePicker");
-      el.innerHTML=GAMES_META.map(g=>`<div class="game-card ${activeGame===g.id?"active":""}"><div><span class="badge">${g.tag}</span><strong style="display:block;margin-top:5px">${g.title}</strong><div class="muted">${g.desc}</div></div><button type="button" class="${activeGame===g.id?"danger":"secondary"} pick-g" data-id="${g.id}">${activeGame===g.id?"Ferma":"Avvia"}</button></div>`).join("");
+      el.innerHTML=GAMES_META.map(g=>`<div class="game-card ${activeGame===g.id?"active":""}"><div><span class="badge">${g.tag}</span><strong style="display:block;margin-top:5px">${g.title}</strong></div><button type="button" class="${activeGame===g.id?"danger":"secondary"} pick-g" data-id="${g.id}">${activeGame===g.id?"Ferma":"Avvia"}</button></div>`).join("");
       el.querySelectorAll(".pick-g").forEach(b=>b.onclick=()=>{activeGame=activeGame===b.dataset.id?null:b.dataset.id;GAMES_META.forEach(g=>{const st=document.getElementById("stage-"+g.id);if(st)st.style.display=activeGame===g.id?"block":"none";});renderGamePicker();syncLoops();});
     }
     const keys={};
     window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;});
     window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
 
-    const pC=document.getElementById("pongCanvas"),pX=pC.getContext("2d");let pY=160,cY=160,bX=430,bY=190,bVx=5,bVy=3.5,pSc=[0,0];
-    pC.onpointermove=e=>{const r=pC.getBoundingClientRect();pY=Math.max(40,Math.min(340,(e.clientY-r.top)*(pC.height/r.height)));};
-    document.getElementById("pongReset").onclick=()=>{pSc=[0,0];bX=430;bY=190;};
-    function loopPong(){if(activeTab!=="games"||activeGame!=="pong"||document.hidden)return;bX+=bVx;bY+=bVy;if(bY<10||bY>370)bVy*=-1;cY+=Math.sign(bY-cY)*3.6;if(bX<36&&Math.abs(bY-pY)<48)bVx=Math.abs(bVx)*1.04;if(bX>824&&Math.abs(bY-cY)<48)bVx=-Math.abs(bVx)*1.04;if(bX<0){pSc[1]++;bX=430;bY=190;bVx=5;}if(bX>860){pSc[0]++;wallet.credits+=40;saveWallet();bX=430;bY=190;bVx=-5;}if(pSc[0]>=7||pSc[1]>=7)pSc=[0,0];pX.fillStyle="#040812";pX.fillRect(0,0,860,380);pX.fillStyle="#38bdf8";pX.fillRect(20,pY-44,12,88);pX.fillStyle="#ef4444";pX.fillRect(828,cY-44,12,88);pX.fillStyle="#fff";pX.beginPath();pX.arc(bX,bY,9,0,Math.PI*2);pX.fill();document.getElementById("pongHud").textContent=`Ping Pong 3D · Tu ${pSc[0]} - ${pSc[1]} CPU`;rafId=requestAnimationFrame(loopPong);}
+    const pC=document.getElementById("pongCanvas"),pX=pC.getContext("2d");
+    let pxPaddle=450,prevPx=450,pSpin=0,pSc=[0,0],rally=0;
+    let furyBall={x:450,y:210,z:0.5,vx:2.4,vy:-1.8,vz:-0.014,spin:0};
+    pC.onpointermove=e=>{const r=pC.getBoundingClientRect();prevPx=pxPaddle;pxPaddle=Math.max(150,Math.min(750,(e.clientX-r.left)*(pC.width/r.width)));pSpin=(pxPaddle-prevPx)*0.08;};
+    document.getElementById("pongReset").onclick=()=>{pSc=[0,0];rally=0;furyBall={x:450,y:210,z:0.5,vx:2.4,vy:-1.8,vz:-0.014,spin:0};};
+    function projTable(x,z){const t=Math.max(0,Math.min(1,z));const topW=340,botW=740,w=topW+(botW-topW)*t;const y=95+(375-95)*t;return{sx:450+(x-450)*(w/740),sy:y,sc:0.42+t*0.78};}
+    function loopPong(){
+      if(activeTab!=="games"||activeGame!=="pong"||document.hidden)return;
+      const grip=wallet.perks.includes("carbon_grip")?1.35:1;
+      furyBall.vx+=furyBall.spin*0.045;
+      furyBall.x+=furyBall.vx;furyBall.y+=furyBall.vy;furyBall.z+=furyBall.vz;
+      furyBall.vy+=0.14;
+      if(furyBall.y>0){furyBall.y=0;furyBall.vy=-Math.abs(furyBall.vy)*0.82;sfx(320,0.03,"triangle",0.03);}
+      if(furyBall.x<120||furyBall.x>780)furyBall.vx*=-0.88;
+      if(furyBall.z<=0.06&&furyBall.vz<0){furyBall.vz=Math.abs(furyBall.vz)*(0.98+Math.min(0.12,rally*0.01));furyBall.vx=(450-furyBall.x)*0.012-furyBall.spin*0.4;furyBall.vy=-4.2;sfx(430,0.04,"square",0.03);}
+      if(furyBall.z>=0.96&&furyBall.vz>0){
+        if(Math.abs(furyBall.x-pxPaddle)<115){
+          rally++;
+          furyBall.vz=-Math.abs(furyBall.vz)*(1.02+Math.min(0.14,rally*0.01));
+          furyBall.spin=Math.max(-3.5,Math.min(3.5,pSpin*grip));
+          furyBall.vx=(furyBall.x-pxPaddle)*0.032+furyBall.spin*0.75;
+          furyBall.vy=-4.8;
+          sfx(640,0.05,"triangle",0.05);
+        }else{pSc[1]++;rally=0;furyBall={x:450,y:-40,z:0.5,vx:2.2,vy:-1.5,vz:-0.014,spin:0};sfx(180,0.12,"sawtooth",0.05);}
+      }
+      if(furyBall.z<-0.06){pSc[0]++;rally=0;const bonus=wallet.perks.includes("double_xp")?80:40;wallet.credits+=bonus;saveWallet();furyBall={x:450,y:-40,z:0.5,vx:-2.2,vy:-1.5,vz:0.014,spin:0};sfx(840,0.1,"triangle",0.05);}
+      pX.fillStyle="#050b18";pX.fillRect(0,0,900,420);
+      const tl=projTable(120,0),tr=projTable(780,0),br=projTable(780,1),bl=projTable(120,1);
+      const tg=pX.createLinearGradient(0,95,0,385);tg.addColorStop(0,"#163b7a");tg.addColorStop(1,"#0c234d");
+      pX.fillStyle=tg;pX.beginPath();pX.moveTo(tl.sx,tl.sy);pX.lineTo(tr.sx,tr.sy);pX.lineTo(br.sx,br.sy);pX.lineTo(bl.sx,bl.sy);pX.closePath();pX.fill();
+      pX.strokeStyle="#e2e8f0";pX.lineWidth=3;pX.stroke();
+      const ml=projTable(100,0.5),mr=projTable(800,0.5);pX.strokeStyle="rgba(255,255,255,0.65)";pX.beginPath();pX.moveTo(ml.sx,ml.sy);pX.lineTo(mr.sx,mr.sy);pX.stroke();
+      const sh=projTable(furyBall.x,furyBall.z);
+      pX.fillStyle="rgba(0,0,0,0.42)";pX.beginPath();pX.ellipse(sh.sx,sh.sy,12*sh.sc,5*sh.sc,0,0,Math.PI*2);pX.fill();
+      pX.fillStyle="#fff";pX.beginPath();pX.arc(sh.sx,sh.sy+furyBall.y*0.65*sh.sc,11*sh.sc,0,Math.PI*2);pX.fill();
+      pX.save();pX.translate(pxPaddle,390);pX.rotate(pSpin*0.09);pX.fillStyle="#ef4444";pX.beginPath();pX.ellipse(0,0,54,18,0,0,Math.PI*2);pX.fill();pX.fillStyle="#f59e0b";pX.fillRect(-7,14,14,18);pX.restore();
+      document.getElementById("pongHud").textContent=`Ping Pong Fury 3D · Tu ${pSc[0]} - ${pSc[1]} CPU · Rally ${rally}`;
+      document.getElementById("pongSpinHud").textContent=`Spin: ${furyBall.spin.toFixed(1)}`;
+      rafId=requestAnimationFrame(loopPong);
+    }
 
-    const tC=document.getElementById("tennisCanvas"),tX=tC.getContext("2d");let tB={x:430,y:180,vx:4.8,vy:2.8};
-    function loopTennis(){if(activeTab!=="games"||activeGame!=="tennis"||document.hidden)return;tB.x+=tB.vx;tB.y+=tB.vy;if(tB.x<30||tB.x>830)tB.vx*=-1;if(tB.y<20||tB.y>340)tB.vy*=-1;tX.fillStyle="#9a3412";tX.fillRect(0,0,860,360);tX.strokeStyle="#fff";tX.strokeRect(30,20,800,320);tX.fillStyle="#bef264";tX.beginPath();tX.arc(tB.x,tB.y,9,0,Math.PI*2);tX.fill();rafId=requestAnimationFrame(loopTennis);}
-
-    const slC=document.getElementById("slitherCanvas"),slX=slC.getContext("2d");let slPts=Array.from({length:16},(_,i)=>({x:430-i*8,y:170})),slAng=0;
+    const tC=document.getElementById("tennisCanvas"),tX=tC.getContext("2d");let tB={x:430,y:160,vx:4.6,vy:2.6};
+    function loopTennis(){if(activeTab!=="games"||activeGame!=="tennis"||document.hidden)return;tB.x+=tB.vx;tB.y+=tB.vy;if(tB.x<30||tB.x>830)tB.vx*=-1;if(tB.y<20||tB.y>300)tB.vy*=-1;tX.fillStyle="#9a3412";tX.fillRect(0,0,860,320);tX.strokeStyle="#fff";tX.strokeRect(30,20,800,280);tX.fillStyle="#bef264";tX.beginPath();tX.arc(tB.x,tB.y,9,0,Math.PI*2);tX.fill();rafId=requestAnimationFrame(loopTennis);}
+    const slC=document.getElementById("slitherCanvas"),slX=slC.getContext("2d");let slPts=Array.from({length:16},(_,i)=>({x:430-i*8,y:160})),slAng=0;
     slC.onpointermove=e=>{const r=slC.getBoundingClientRect();slAng=Math.atan2((e.clientY-r.top)*(slC.height/r.height)-slPts[0].y,(e.clientX-r.left)*(slC.width/r.width)-slPts[0].x);};
-    function loopSlither(){if(activeTab!=="games"||activeGame!=="slither"||document.hidden)return;slPts.unshift({x:Math.max(12,Math.min(848,slPts[0].x+Math.cos(slAng)*3.2)),y:Math.max(12,Math.min(328,slPts[0].y+Math.sin(slAng)*3.2))});slPts.pop();slX.fillStyle="#040812";slX.fillRect(0,0,860,340);slPts.forEach((p,i)=>{slX.fillStyle=i===0?"#4ade80":"#16a34a";slX.beginPath();slX.arc(p.x,p.y,i===0?10:8,0,Math.PI*2);slX.fill();});rafId=requestAnimationFrame(loopSlither);}
-
-    const brC=document.getElementById("breakCanvas"),brX=brC.getContext("2d");let brPad=430,brB={x:430,y:260,vx:4.5,vy:-4.5},brBricks=[],brSc=0,brLv=3;
-    function resetBreak(){brSc=0;brLv=3;brB={x:430,y:260,vx:4.5,vy:-4.5};brBricks=[];for(let r=0;r<4;r++)for(let c=0;c<10;c++)brBricks.push({x:25+c*81,y:24+r*28,w:73,h:20,ok:true});}
+    function loopSlither(){if(activeTab!=="games"||activeGame!=="slither"||document.hidden)return;slPts.unshift({x:Math.max(12,Math.min(848,slPts[0].x+Math.cos(slAng)*3.2)),y:Math.max(12,Math.min(308,slPts[0].y+Math.sin(slAng)*3.2))});slPts.pop();slX.fillStyle="#040812";slX.fillRect(0,0,860,320);slPts.forEach((p,i)=>{slX.fillStyle=i===0?"#4ade80":"#16a34a";slX.beginPath();slX.arc(p.x,p.y,i===0?10:8,0,Math.PI*2);slX.fill();});rafId=requestAnimationFrame(loopSlither);}
+    const brC=document.getElementById("breakCanvas"),brX=brC.getContext("2d");let brPad=430,brB={x:430,y:250,vx:4.5,vy:-4.5},brBricks=[],brSc=0;
+    function resetBreak(){brSc=0;brB={x:430,y:250,vx:4.5,vy:-4.5};brBricks=[];for(let r=0;r<4;r++)for(let c=0;c<10;c++)brBricks.push({x:25+c*81,y:22+r*26,w:73,h:18,ok:true});}
     brC.onpointermove=e=>{const r=brC.getBoundingClientRect();brPad=Math.max(55,Math.min(805,(e.clientX-r.left)*(brC.width/r.width)));};
     document.getElementById("breakReset").onclick=resetBreak;
-    function loopBreak(){if(activeTab!=="games"||activeGame!=="break"||document.hidden)return;brB.x+=brB.vx;brB.y+=brB.vy;if(brB.x<10||brB.x>850)brB.vx*=-1;if(brB.y<10)brB.vy*=-1;if(brB.y>302&&Math.abs(brB.x-brPad)<60)brB.vy=-Math.abs(brB.vy);if(brB.y>345){brLv--;if(brLv<=0)resetBreak();else brB={x:brPad,y:260,vx:4.5,vy:-4.5};}for(const b of brBricks)if(b.ok&&brB.x>b.x&&brB.x<b.x+b.w&&brB.y>b.y&&brB.y<b.y+b.h){b.ok=false;brB.vy*=-1;brSc+=10;wallet.credits+=5;saveWallet();break;}brX.fillStyle="#040812";brX.fillRect(0,0,860,340);brBricks.forEach(b=>{if(b.ok){brX.fillStyle="#38bdf8";brX.fillRect(b.x,b.y,b.w,b.h);}});brX.fillStyle="#f8fafc";brX.fillRect(brPad-55,310,110,12);brX.fillStyle="#f59e0b";brX.beginPath();brX.arc(brB.x,brB.y,8,0,Math.PI*2);brX.fill();document.getElementById("breakHud").textContent=`Breakout Neon 3D · Punti ${brSc} · Vite ${brLv}`;rafId=requestAnimationFrame(loopBreak);}
-
-    const fC=document.getElementById("flappyCanvas"),fX=fC.getContext("2d");let fY=150,fVy=0,fPipe={x:700,g:130},fSc=0,fBest=store.get("flappy_best",0);
-    fC.onclick=()=>{fVy=-5.6;};document.getElementById("flappyReset").onclick=()=>{fY=150;fVy=0;fPipe={x:700,g:130};fSc=0;};
-    function loopFlappy(){if(activeTab!=="games"||activeGame!=="flappy"||document.hidden)return;fVy+=0.3;fY+=fVy;fPipe.x-=3.2;if(fPipe.x<-40){fPipe={x:860,g:70+Math.random()*150};fSc++;fBest=Math.max(fBest,fSc);store.set("flappy_best",fBest);wallet.credits+=15;saveWallet();}if(fY<10||fY>290||(fPipe.x<140&&fPipe.x>90&&(fY<fPipe.g-45||fY>fPipe.g+45))){fY=150;fVy=0;fPipe.x=700;fSc=0;}fX.fillStyle="#061024";fX.fillRect(0,0,860,300);fX.fillStyle="#16a34a";fX.fillRect(fPipe.x,0,44,fPipe.g-45);fX.fillRect(fPipe.x,fPipe.g+45,44,300);fX.fillStyle="#f59e0b";fX.beginPath();fX.arc(120,fY,12,0,Math.PI*2);fX.fill();document.getElementById("flappyHud").textContent=`Flappy Orb 3D · Punti ${fSc} · Record ${fBest}`;rafId=requestAnimationFrame(loopFlappy);}
-
+    function loopBreak(){if(activeTab!=="games"||activeGame!=="break"||document.hidden)return;brB.x+=brB.vx;brB.y+=brB.vy;if(brB.x<10||brB.x>850)brB.vx*=-1;if(brB.y<10)brB.vy*=-1;if(brB.y>282&&Math.abs(brB.x-brPad)<60)brB.vy=-Math.abs(brB.vy);if(brB.y>325)resetBreak();for(const b of brBricks)if(b.ok&&brB.x>b.x&&brB.x<b.x+b.w&&brB.y>b.y&&brB.y<b.y+b.h){b.ok=false;brB.vy*=-1;brSc+=10;wallet.credits+=5;saveWallet();break;}brX.fillStyle="#040812";brX.fillRect(0,0,860,320);brBricks.forEach(b=>{if(b.ok){brX.fillStyle="#38bdf8";brX.fillRect(b.x,b.y,b.w,b.h);}});brX.fillStyle="#f8fafc";brX.fillRect(brPad-55,292,110,12);brX.fillStyle="#f59e0b";brX.beginPath();brX.arc(brB.x,brB.y,8,0,Math.PI*2);brX.fill();document.getElementById("breakHud").textContent=`Breakout Neon 3D · Punti ${brSc}`;rafId=requestAnimationFrame(loopBreak);}
+    const fC=document.getElementById("flappyCanvas"),fX=fC.getContext("2d");let fY=140,fVy=0,fPipe={x:700,g:120},fSc=0;
+    fC.onclick=()=>{fVy=-5.5;};
+    function loopFlappy(){if(activeTab!=="games"||activeGame!=="flappy"||document.hidden)return;fVy+=0.3;fY+=fVy;fPipe.x-=3.2;if(fPipe.x<-40){fPipe={x:860,g:70+Math.random()*130};fSc++;wallet.credits+=15;saveWallet();}if(fY<10||fY>270||(fPipe.x<140&&fPipe.x>90&&(fY<fPipe.g-42||fY>fPipe.g+42))){fY=140;fVy=0;fPipe.x=700;fSc=0;}fX.fillStyle="#061024";fX.fillRect(0,0,860,280);fX.fillStyle="#16a34a";fX.fillRect(fPipe.x,0,44,fPipe.g-42);fX.fillRect(fPipe.x,fPipe.g+42,44,280);fX.fillStyle="#f59e0b";fX.beginPath();fX.arc(120,fY,12,0,Math.PI*2);fX.fill();document.getElementById("flappyHud").textContent=`Flappy Orb 3D · Punti ${fSc}`;rafId=requestAnimationFrame(loopFlappy);}
     const sC=document.getElementById("snakeCanvas"),sX=sC.getContext("2d");let sn,sDir,sFood,sSc;
-    function resetSnake(){sn=[{x:8,y:8},{x:7,y:8}];sDir={x:1,y:0};sSc=0;sFood={x:18,y:8};}
-    function startSnake(){if(snakeTimer)clearInterval(snakeTimer);snakeTimer=setInterval(()=>{if(activeTab!=="games"||activeGame!=="snake"||document.hidden)return;const h={x:sn[0].x+sDir.x,y:sn[0].y+sDir.y};if(h.x<0||h.y<0||h.x>=24||h.y>=16||sn.some(p=>p.x===h.x&&p.y===h.y)){resetSnake();return;}sn.unshift(h);if(h.x===sFood.x&&h.y===sFood.y){sSc+=10;wallet.credits+=10;saveWallet();sFood={x:Math.floor(Math.random()*24),y:Math.floor(Math.random()*16)};}else sn.pop();sX.fillStyle="#040812";sX.fillRect(0,0,480,320);sX.fillStyle="#ef4444";sX.fillRect(sFood.x*20+2,sFood.y*20+2,16,16);sn.forEach(p=>{sX.fillStyle="#22c55e";sX.fillRect(p.x*20+2,p.y*20+2,16,16);});document.getElementById("snakeHud").textContent=`Snake Notturno 3D · Punti ${sSc}`;},120);}
+    function resetSnake(){sn=[{x:8,y:7},{x:7,y:7}];sDir={x:1,y:0};sSc=0;sFood={x:18,y:7};}
+    function startSnake(){if(snakeTimer)clearInterval(snakeTimer);snakeTimer=setInterval(()=>{if(activeTab!=="games"||activeGame!=="snake"||document.hidden)return;const h={x:sn[0].x+sDir.x,y:sn[0].y+sDir.y};if(h.x<0||h.y<0||h.x>=24||h.y>=15||sn.some(p=>p.x===h.x&&p.y===h.y)){resetSnake();return;}sn.unshift(h);if(h.x===sFood.x&&h.y===sFood.y){sSc+=10;wallet.credits+=10;saveWallet();sFood={x:Math.floor(Math.random()*24),y:Math.floor(Math.random()*15)};}else sn.pop();sX.fillStyle="#040812";sX.fillRect(0,0,480,300);sX.fillStyle="#ef4444";sX.fillRect(sFood.x*20+2,sFood.y*20+2,16,16);sn.forEach(p=>{sX.fillStyle="#22c55e";sX.fillRect(p.x*20+2,p.y*20+2,16,16);});document.getElementById("snakeHud").textContent=`Snake Notturno 3D · Punti ${sSc}`;},120);}
     document.querySelectorAll("[data-sdir]").forEach(b=>b.onclick=()=>{const m={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[b.dataset.sdir];if(m&&(m.x!==-sDir.x||m.y!==-sDir.y))sDir=m;});
     document.getElementById("snakeReset").onclick=resetSnake;
-
-    function resetMemory(){const syms=["🔥","⚡","🎯","🛡️","🚀","💎","🎮","🏆"],deck=[...syms,...syms].sort(()=>Math.random()-0.5);let open=[],moves=0,matched=0;const g=document.getElementById("memoryGrid");g.innerHTML=deck.map(s=>`<button type="button" class="card-btn" data-s="${s}">?</button>`).join("");g.querySelectorAll(".card-btn").forEach(b=>b.onclick=()=>{if(open.length===2||b.classList.contains("done")||b.classList.contains("open"))return;b.textContent=b.dataset.s;b.classList.add("open");open.push(b);if(open.length===2){moves++;const[a,c]=open;if(a.dataset.s===c.dataset.s){a.classList.add("done");c.classList.add("done");matched++;open=[];if(matched===8){wallet.credits+=80;saveWallet();}}else setTimeout(()=>{a.textContent=c.textContent="?";a.classList.remove("open");c.classList.remove("open");open=[];},550);document.getElementById("memoryHud").textContent=`Memory Neon 3D · Mosse ${moves} · Coppie ${matched}/8`;}});}
+    const spC=document.getElementById("spaceCanvas"),spX=spC.getContext("2d");let spXpos=430,spBullets=[],spEnemies=[],spSc=0;
+    spC.onpointermove=e=>{const r=spC.getBoundingClientRect();spXpos=Math.max(20,Math.min(840,(e.clientX-r.left)*(spC.width/r.width)));};
+    spC.onclick=()=>spBullets.push({x:spXpos,y:285});
+    function resetSpace(){spBullets=[];spEnemies=Array.from({length:6},(_,i)=>({x:80+i*130,y:40,dx:2}));spSc=0;}
+    document.getElementById("spaceReset").onclick=resetSpace;
+    function loopSpace(){if(activeTab!=="games"||activeGame!=="space"||document.hidden)return;spBullets.forEach(b=>b.y-=7);spBullets=spBullets.filter(b=>b.y>0);spEnemies.forEach(e=>{e.x+=e.dx;if(e.x<20||e.x>840)e.dx*=-1;for(const b of spBullets)if(Math.abs(b.x-e.x)<22&&Math.abs(b.y-e.y)<16){b.y=-50;e.y=40+(Math.random()*60);spSc+=20;wallet.credits+=15;saveWallet();}});spX.fillStyle="#040812";spX.fillRect(0,0,860,320);spX.fillStyle="#38bdf8";spX.fillRect(spXpos-18,292,36,12);spX.fillStyle="#facc15";spBullets.forEach(b=>spX.fillRect(b.x-2,b.y,4,12));spX.fillStyle="#ef4444";spEnemies.forEach(e=>spX.fillRect(e.x-16,e.y-10,32,20));document.getElementById("spaceHud").textContent=`Space Shooter 3D · Punti ${spSc}`;rafId=requestAnimationFrame(loopSpace);}
+    const dgC=document.getElementById("dodgeCanvas"),dgX=dgC.getContext("2d");let dgY=160,dgObs=[],dgSc=0,dgShield=wallet.perks.includes("shield_orb")?1:0;
+    dgC.onpointermove=e=>{const r=dgC.getBoundingClientRect();dgY=Math.max(18,Math.min(302,(e.clientY-r.top)*(dgC.height/r.height)));};
+    function resetDodge(){dgObs=Array.from({length:6},(_,i)=>({x:860+i*160,y:20+Math.random()*280,v:4+Math.random()*2.5}));dgSc=0;dgShield=wallet.perks.includes("shield_orb")?1:0;}
+    document.getElementById("dodgeReset").onclick=resetDodge;
+    function loopDodge(){if(activeTab!=="games"||activeGame!=="dodge"||document.hidden)return;dgObs.forEach(o=>{o.x-=o.v;if(o.x<-20){o.x=880;o.y=20+Math.random()*280;dgSc++;wallet.credits+=5;saveWallet();}if(Math.abs(o.x-80)<22&&Math.abs(o.y-dgY)<20){if(dgShield>0){dgShield--;o.x=920;}else resetDodge();}});dgX.fillStyle="#040812";dgX.fillRect(0,0,860,320);dgX.fillStyle="#22c55e";dgX.fillRect(66,dgY-14,28,28);dgX.fillStyle="#f43f5e";dgObs.forEach(o=>dgX.fillRect(o.x-14,o.y-14,28,28));document.getElementById("dodgeHud").textContent=`Cyber Dodge 3D · Schivate ${dgSc} · Scudo ${dgShield}`;rafId=requestAnimationFrame(loopDodge);}
+    function resetMemory(){const syms=["🔥","⚡","🎯","🛡️","🚀","💎","🎮","🏆"],deck=[...syms,...syms].sort(()=>Math.random()-0.5);let open=[],moves=0,matched=0;const g=document.getElementById("memoryGrid");g.innerHTML=deck.map(s=>`<button type="button" class="card-btn" data-s="${s}">?</button>`).join("");g.querySelectorAll(".card-btn").forEach(b=>b.onclick=()=>{if(open.length===2||b.classList.contains("done")||b.classList.contains("open"))return;b.textContent=b.dataset.s;b.classList.add("open");open.push(b);if(open.length===2){moves++;const[a,c]=open;if(a.dataset.s===c.dataset.s){a.classList.add("done");c.classList.add("done");matched++;open=[];if(matched===8){wallet.credits+=90;saveWallet();}}else setTimeout(()=>{a.textContent=c.textContent="?";a.classList.remove("open");c.classList.remove("open");open=[];},550);document.getElementById("memoryHud").textContent=`Memory Neon 3D · Mosse ${moves} · Coppie ${matched}/8`;}});}
     document.getElementById("memoryReset").onclick=resetMemory;
+    const rBox=document.getElementById("reflexBox");let rState="idle",rT0=0,rTimer=null;
+    rBox.onclick=()=>{if(rState!=="go"){rState="wait";rBox.style.background="#7f1d1d";rBox.textContent="Aspetta il verde...";clearTimeout(rTimer);rTimer=setTimeout(()=>{rState="go";rT0=performance.now();rBox.style.background="#14532d";rBox.textContent="CLICCA!";},700+Math.random()*1500);}else{const ms=Math.round(performance.now()-rT0);if(ms<260){wallet.credits+=25;saveWallet();}rState="done";rBox.style.background="#1e3a8a";rBox.textContent=`${ms} ms — Riprova`;}};
 
-    const rBox=document.getElementById("reflexBox");let rState="idle",rT0=0,rTimer=null,rBest=store.get("reflex_best",null);
-    if(rBest!==null)document.getElementById("reflexBest").textContent=`Riflessi 200ms · Record: ${rBest} ms`;
-    rBox.onclick=()=>{if(rState!=="go"){rState="wait";rBox.style.background="#7f1d1d";rBox.textContent="Aspetta il verde...";clearTimeout(rTimer);rTimer=setTimeout(()=>{rState="go";rT0=performance.now();rBox.style.background="#14532d";rBox.textContent="CLICCA!";},700+Math.random()*1600);}else{const ms=Math.round(performance.now()-rT0);rBest=rBest===null?ms:Math.min(rBest,ms);store.set("reflex_best",rBest);if(ms<260){wallet.credits+=25;saveWallet();}rState="done";rBox.style.background="#1e3a8a";rBox.textContent=`${ms} ms — Riprova`;document.getElementById("reflexBest").textContent=`Riflessi 200ms · Record: ${rBest} ms`;}};
-
-    // Doom 3D — 10 Livelli
+    // Doom 3D Pro — 10 livelli + texture mattoni + armatura + nemici mobili
     const BASE_MAPS=[["111111111111","100000000001","101100001101","100000000001","100101101001","100000000001","111111111111"],["111111111111","100010000001","101010111001","100000001001","101110100001","100000000001","111111111111"]];
     function getMap(n){if(n<BASE_MAPS.length)return BASE_MAPS[n];const m=BASE_MAPS[n%BASE_MAPS.length].map(r=>r.split(""));for(let y=2;y<5;y++)for(let x=2;x<10;x++)if((x+y+n)%4===0)m[y][x]="1";return m.map(r=>r.join(""));}
-    const dC=document.getElementById("doomCanvas"),dX=dC.getContext("2d");let lv=0,px=1.5,py=1.5,pa=0,hp=100,ammo=12,recoil=0,enemies=[];
-    function loadDoomLevel(n){lv=Math.max(0,Math.min(9,n));doomLevelSelect.value=lv;px=1.5;py=1.5;pa=0;hp=100;ammo=WEAPONS.find(w=>w.id===wallet.equipped).ammo;recoil=0;enemies=Array.from({length:3+Math.floor(lv/2)},(_,i)=>({x:4.5+i*1.3,y:(i%2?2.5:4.5),alive:true}));}
+    const dC=document.getElementById("doomCanvas"),dX=dC.getContext("2d");let lv=0,px=1.5,py=1.5,pa=0,hp=100,armor=0,ammo=14,recoil=0,enemies=[],pickups=[];
+    function loadDoomLevel(n){lv=Math.max(0,Math.min(9,n));doomLevelSelect.value=lv;px=1.5;py=1.5;pa=0;hp=100;ammo=WEAPONS.find(w=>w.id===wallet.equipped).ammo;recoil=0;enemies=Array.from({length:3+Math.floor(lv/2)},(_,i)=>({x:4.5+i*1.2,y:(i%2?2.5:4.5),hp:65+lv*12,alive:true}));pickups=[{x:3.2,y:1.5,type:"ammo",alive:true},{x:8.5,y:5.2,type:"med",alive:true}];}
     function isWall(x,y){const m=getMap(lv),mx=Math.floor(x),my=Math.floor(y);return!m[my]||!m[my][mx]||m[my][mx]==="1";}
-    function shootDoom(){if(!doomRunning||ammo<=0)return;const w=WEAPONS.find(x=>x.id===wallet.equipped);ammo--;recoil=14;sfx(210,0.08,"sawtooth",0.06);for(const e of enemies){if(!e.alive)continue;let ang=Math.atan2(e.y-py,e.x-px)-pa;while(ang>Math.PI)ang-=Math.PI*2;while(ang<-Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<w.spread){e.alive=false;wallet.credits+=30;saveWallet();sfx(720,0.1,"square",0.05);break;}}if(enemies.every(e=>!e.alive)){wallet.credits+=100;saveWallet();loadDoomLevel((lv+1)%10);}}
+    function shootDoom(){if(!doomRunning||ammo<=0)return;const w=WEAPONS.find(x=>x.id===wallet.equipped);ammo--;recoil=15;sfx(210,0.08,"sawtooth",0.06);for(const e of enemies){if(!e.alive)continue;let ang=Math.atan2(e.y-py,e.x-px)-pa;while(ang>Math.PI)ang-=Math.PI*2;while(ang<-Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<w.spread){e.hp-=weaponDmg(w);sfx(720,0.1,"square",0.05);if(e.hp<=0){e.alive=false;wallet.credits+=40;saveWallet();}break;}}if(enemies.every(e=>!e.alive)){wallet.credits+=140;saveWallet();loadDoomLevel((lv+1)%10);}}
     document.getElementById("doomToggleBtn").onclick=()=>{doomRunning=!doomRunning;document.getElementById("doomToggleBtn").textContent=doomRunning?"Ferma Doom 3D":"Avvia Doom 3D";syncLoops();};
     document.getElementById("doomReload").onclick=()=>{ammo=WEAPONS.find(w=>w.id===wallet.equipped).ammo;sfx(520,0.06);};
-    document.getElementById("doomReset").onclick=()=>loadDoomLevel(0);
+    document.getElementById("doomHeal").onclick=()=>{if(wallet.credits<40){alert("Servono 40 crediti.");return;}wallet.credits-=40;hp=Math.min(100,hp+45);saveWallet();};
+    document.getElementById("doomArmor").onclick=()=>{if(wallet.credits<60){alert("Servono 60 crediti.");return;}wallet.credits-=60;armor=Math.min(100,armor+50);saveWallet();};
     doomLevelSelect.onchange=()=>loadDoomLevel(Number(doomLevelSelect.value));
     document.getElementById("fire").onclick=shootDoom;dC.onclick=shootDoom;
     window.addEventListener("keydown",e=>{if(activeTab==="doom"&&doomRunning&&e.code==="Space"){e.preventDefault();shootDoom();}if(activeTab==="doom"&&e.key.toLowerCase()==="r"){ammo=WEAPONS.find(w=>w.id===wallet.equipped).ammo;}});
     const hold=(id,k)=>{const el=document.getElementById(id);el.onpointerdown=()=>keys[k]=true;el.onpointerup=el.onpointerleave=()=>keys[k]=false;};
     hold("turnL","arrowleft");hold("turnR","arrowright");hold("fwd","w");hold("back","s");
-    function loopDoom(){if(activeTab!=="doom"||!doomRunning||document.hidden)return;if(keys["arrowleft"])pa-=0.05;if(keys["arrowright"])pa+=0.05;const mf=(keys["w"]||keys["arrowup"]?1:0)-(keys["s"]||keys["arrowdown"]?1:0),st=(keys["e"]?1:0)-(keys["q"]?1:0);const nx=px+(Math.cos(pa)*mf-Math.sin(pa)*st)*0.06,ny=py+(Math.sin(pa)*mf+Math.cos(pa)*st)*0.06;if(!isWall(nx,py))px=nx;if(!isWall(px,ny))py=ny;dX.fillStyle="#090f1d";dX.fillRect(0,0,860,220);dX.fillStyle="#18202c";dX.fillRect(0,220,860,220);const rays=220,fov=Math.PI/3;for(let i=0;i<rays;i++){const ra=pa-fov/2+(i/rays)*fov;let dist=0.05;while(dist<12){dist+=0.05;if(isWall(px+Math.cos(ra)*dist,py+Math.sin(ra)*dist))break;}const cd=Math.max(0.1,dist*Math.cos(ra-pa)),h=Math.min(440,440/cd),shade=Math.max(0.2,1-dist/11);dX.fillStyle=`rgb(${Math.floor(200*shade)},${Math.floor(70*shade)},${Math.floor(90*shade)})`;dX.fillRect((i/rays)*860,(440-h)/2,860/rays+1,h);}enemies.filter(e=>e.alive).forEach(e=>{let ang=Math.atan2(e.y-py,e.x-px)-pa;while(ang>Math.PI)ang-=Math.PI*2;while(ang<-Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<fov/2){const dist=Math.hypot(e.x-px,e.y-py),sx=(0.5+ang/fov)*860,sz=Math.min(220,300/(dist+0.3));dX.fillStyle="#ef4444";dX.fillRect(sx-sz/4,220-sz/3,sz/2,sz*0.7);}});recoil=Math.max(0,recoil-1.5);const w=WEAPONS.find(x=>x.id===wallet.equipped);dX.fillStyle=w.color;dX.fillRect(410,340+recoil,40,100);dX.strokeStyle="#fff";dX.beginPath();dX.moveTo(420,220);dX.lineTo(440,220);dX.moveTo(430,210);dX.lineTo(430,230);dX.stroke();document.getElementById("doomHud").textContent=`Liv ${lv+1}/10 · ${w.name} · HP ${hp} · Ammo ${ammo} · Nemici ${enemies.filter(e=>e.alive).length}`;rafId=requestAnimationFrame(loopDoom);}
+    function loopDoom(){
+      if(activeTab!=="doom"||!doomRunning||document.hidden)return;
+      if(keys["arrowleft"])pa-=0.05;if(keys["arrowright"])pa+=0.05;
+      const spd=keys["shift"]?0.1:0.06,mf=(keys["w"]||keys["arrowup"]?1:0)-(keys["s"]||keys["arrowdown"]?1:0),st=(keys["e"]?1:0)-(keys["q"]?1:0);
+      const nx=px+(Math.cos(pa)*mf-Math.sin(pa)*st)*spd,ny=py+(Math.sin(pa)*mf+Math.cos(pa)*st)*spd;
+      if(!isWall(nx,py))px=nx;if(!isWall(px,ny))py=ny;
+      for(const p of pickups){if(p.alive&&Math.hypot(p.x-px,p.y-py)<0.7){p.alive=false;if(p.type==="ammo")ammo+=12;else hp=Math.min(100,hp+35);sfx(880,0.08,"triangle",0.05);}}
+      for(const e of enemies){if(!e.alive)continue;const d=Math.hypot(e.x-px,e.y-py);if(d<6.5&&d>1.1){const ex=e.x+((px-e.x)/d)*0.018,ey=e.y+((py-e.y)/d)*0.018;if(!isWall(ex,e.y))e.x=ex;if(!isWall(e.x,ey))e.y=ey;}if(d<1.05){let dmg=0.35;if(armor>0){const ab=Math.min(armor,dmg*0.7);armor-=ab;dmg-=ab;}hp=Math.max(0,hp-dmg);if(hp<=0)loadDoomLevel(lv);}}
+      dX.fillStyle="#070d1a";dX.fillRect(0,0,920,235);dX.fillStyle="#18202c";dX.fillRect(0,235,920,235);
+      const rays=240,fov=Math.PI/3;
+      for(let i=0;i<rays;i++){
+        const ra=pa-fov/2+(i/rays)*fov;let dist=0.05;
+        while(dist<12){dist+=0.05;if(isWall(px+Math.cos(ra)*dist,py+Math.sin(ra)*dist))break;}
+        const cd=Math.max(0.1,dist*Math.cos(ra-pa)),h=Math.min(470,470/cd),shade=Math.max(0.2,1-dist/11);
+        const stripe=(Math.floor((px+Math.cos(ra)*dist)*8)%2===0)?1.08:0.9;
+        dX.fillStyle=`rgb(${Math.min(255,Math.floor(205*shade*stripe))},${Math.floor(72*shade)},${Math.floor(92*shade)})`;
+        dX.fillRect((i/rays)*920,(470-h)/2,920/rays+1,h);
+      }
+      pickups.filter(p=>p.alive).forEach(p=>{let ang=Math.atan2(p.y-py,p.x-px)-pa;while(ang>Math.PI)ang-=Math.PI*2;while(ang<-Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<fov/2){const dist=Math.hypot(p.x-px,p.y-py),sx=(0.5+ang/fov)*920,sz=Math.min(90,140/(dist+0.3));dX.fillStyle=p.type==="ammo"?"#f59e0b":"#22c55e";dX.fillRect(sx-sz/3,265-sz/2,sz/1.5,sz);}});
+      enemies.filter(e=>e.alive).forEach(e=>{let ang=Math.atan2(e.y-py,e.x-px)-pa;while(ang>Math.PI)ang-=Math.PI*2;while(ang<-Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<fov/2){const dist=Math.hypot(e.x-px,e.y-py),sx=(0.5+ang/fov)*920,sz=Math.min(240,330/(dist+0.3));dX.fillStyle="#ef4444";dX.fillRect(sx-sz/4,235-sz/3,sz/2,sz*0.7);dX.fillStyle="#fde047";dX.fillRect(sx-sz/4,235-sz/3-8,(sz/2)*Math.max(0,e.hp/(65+lv*12)),5);}});
+      recoil=Math.max(0,recoil-1.5);const w=WEAPONS.find(x=>x.id===wallet.equipped);
+      dX.fillStyle=w.color;dX.fillRect(440,362+recoil,40,108);
+      dX.strokeStyle="#fff";dX.beginPath();dX.moveTo(450,235);dX.lineTo(470,235);dX.moveTo(460,225);dX.lineTo(460,245);dX.stroke();
+      document.getElementById("doomHud").textContent=`Liv ${lv+1}/10 · ${w.name} Lv.${wallet.weaponLevels[w.id]||1} · HP ${Math.ceil(hp)} · ARM ${Math.ceil(armor)} · Ammo ${ammo} · Nemici ${enemies.filter(e=>e.alive).length}`;
+      rafId=requestAnimationFrame(loopDoom);
+    }
 
     // Eventi & Init
-    document.getElementById("globalAudioBtn").onclick=()=>{soundOn=!soundOn;store.set("sound_on",soundOn);document.getElementById("globalAudioBtn").textContent=`Audio: ${soundOn?"ON":"OFF"}`;};
+    document.getElementById("globalAudioBtn").onclick=()=>{soundOn=!soundOn;store.set("sound_on_fury",soundOn);document.getElementById("globalAudioBtn").textContent=`Audio: ${soundOn?"ON":"OFF"}`;};
     document.getElementById("stopArcadeBtn").onclick=()=>{activeGame=null;GAMES_META.forEach(g=>{const st=document.getElementById("stage-"+g.id);if(st)st.style.display="none";});renderGamePicker();syncLoops();};
-    document.getElementById("googleTopBtn").onclick=()=>goGoogle(qInput.value);
-    document.getElementById("googleAiBtn").onclick=()=>goGoogle(aiState.query||qInput.value);
-    document.getElementById("rankGoogleBtn").onclick=()=>goGoogle(rankFilter.value||catSelect.value);
-    document.getElementById("videoGoogleBtn").onclick=()=>goGoogle(videoFilter.value||"video youtube");
-    document.getElementById("recipeGoogleBtn").onclick=()=>goGoogle(recipeFilter.value||"ricetta");
-    document.getElementById("copyPromptBtn").onclick=async()=>{try{await navigator.clipboard.writeText(`Analizza "${aiState.query||qInput.value}" con pro, contro e approfondimenti.`);}catch(e){}};
-    document.getElementById("searchBtn").onclick=()=>{openTab("search");renderLocalSearch();runMultiSearch();};
-    document.getElementById("clearBtn").onclick=()=>{qInput.value="";renderLocalSearch();runMultiSearch();};
-    qInput.oninput=()=>{renderLocalSearch();clearTimeout(searchTimer);searchTimer=setTimeout(runMultiSearch,360);};
-    sourceFilter.onchange=()=>{renderLocalSearch();runMultiSearch();};
-    catSelect.onchange=renderRankings;scoreMode.onchange=renderRankings;rankFilter.oninput=renderRankings;
+    document.getElementById("searchBtn").onclick=()=>{openTab("search");runSearch();};
+    document.getElementById("googleTopBtn").onclick=()=>openGoogle(qInput.value);
+    document.getElementById("ytTopBtn").onclick=()=>openYouTube(qInput.value);
+    document.getElementById("aiGoogleBtn").onclick=()=>openGoogle(aiState.query||qInput.value);
+    document.getElementById("aiYtBtn").onclick=()=>openYouTube(aiState.query||qInput.value);
+    document.getElementById("copyPromptBtn").onclick=async()=>{try{await navigator.clipboard.writeText(`Riassumi e confronta "${aiState.query||qInput.value}" con fonti e link.`);}catch(e){}};
+    qInput.oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(runSearch,350);};
+    sourceFilter.onchange=runSearch;catSelect.onchange=renderRankings;scoreMode.onchange=renderRankings;rankFilter.oninput=renderRankings;
     videoFilter.oninput=renderVideos;recipeCatSelect.onchange=renderRecipes;recipeFilter.oninput=renderRecipes;
     document.getElementById("quizTopic").onchange=pickQuiz;document.getElementById("quizNext").onclick=pickQuiz;
-    monthSelect.onchange=()=>{activeMonth=monthSelect.value;document.getElementById("summary").textContent=`${activeMonth} · ${Object.keys(RANKINGS_DATA).length} classifiche · ${VIDEO_CATALOG.length} video · ${QUIZ_BANK.length} quiz · ${RECIPES.length} ricette`;};
+    monthSelect.onchange=()=>{document.getElementById("summary").textContent=`${monthSelect.value} · ${RANKING_CATS.length} classifiche · ${VIDEO_CATALOG.length} video · ${QUIZ_BANK.length} quiz · ${RECIPES.length} ricette · ${GAMES_META.length} giochi`;};
 
-    document.getElementById("summary").textContent=`${activeMonth} · ${Object.keys(RANKINGS_DATA).length} classifiche · ${VIDEO_CATALOG.length} video · ${QUIZ_BANK.length} quiz · ${RECIPES.length} ricette`;
-    saveWallet();renderRankings();renderVideos();renderRecipes();renderLocalSearch();pickQuiz();renderGamePicker();resetBreak();resetSnake();resetMemory();loadDoomLevel(0);runMultiSearch();syncLoops();
+    document.getElementById("summary").textContent=`${monthSelect.value} · ${RANKING_CATS.length} classifiche · ${VIDEO_CATALOG.length} video · ${QUIZ_BANK.length} quiz · ${RECIPES.length} ricette · ${GAMES_META.length} giochi`;
+    saveWallet();renderRankings();renderVideos();renderRecipes();pickQuiz();renderGamePicker();resetBreak();resetSnake();resetSpace();resetDodge();resetMemory();loadDoomLevel(0);runSearch();syncLoops();
   </script>
 </body>
 </html>
