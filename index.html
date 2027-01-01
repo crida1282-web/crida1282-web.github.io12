@@ -1,11 +1,12 @@
+<meta name="google-site-verification" content="kxM5Kb3DL2kq7Pq3_orPMCjDukJi98Pd0Ivc12C7P3Y" />
 <!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Classifiche storiche e mensili, quiz e minigiochi su Formula 1, MotoGP, Calcio, Cinema, Serie TV, Cibo, Musica, Videogiochi e Anime." />
+  <meta name="description" content="1.000 classifiche (100 per categoria), quiz e minigiochi su Formula 1, MotoGP, Calcio, Cinema, Serie TV, Cibo, Musica, Videogiochi e Anime." />
   <title>Classifiche, Quiz e Minigiochi</title>
-  <meta name="google-site-verification" content="kxM5Kb3DL2kq7Pq3_orPMCjDukJi98Pd0Ivc12C7P3Y" />
+ <meta name="google-site-verification" content= />
 
   <style>
     :root {
@@ -111,7 +112,7 @@
 
     <div class="box">
       <div class="row">
-        <input id="search-input" type="search" placeholder="Cerca ovunque: Senna, Messi, Carbonara, Witcher, quiz, dadi..." />
+        <input id="search-input" type="search" placeholder="Cerca su 1.000 classifiche, quiz e minigiochi..." />
         <button class="btn" id="clear-search" type="button">Pulisci</button>
         <select id="month-select" aria-label="Seleziona mese"></select>
       </div>
@@ -123,9 +124,12 @@
       <div class="filters" id="cat-filters"></div>
       <div class="row" style="margin-top:10px;">
         <div id="rankings-count" class="muted"></div>
-        <div class="muted">Classifiche fisse + 10 extra al mese.</div>
+        <div class="muted">Archivio fisso: 100 per categoria (1.000 totali).</div>
       </div>
       <div id="rankings-list"></div>
+      <div class="row" style="margin-top:14px;">
+        <button class="btn primary" id="load-more-rankings" type="button">Carica altre 20 classifiche</button>
+      </div>
     </section>
 
     <!-- MINIGIOCHI -->
@@ -150,7 +154,7 @@
     <section id="tab-info" class="box hidden">
       <h3>Contatti, Collaborazioni &amp; Sponsor</h3>
       <p class="muted">Email contatti: <strong>inserisci-la-tua-email@esempio.it</strong></p>
-      <p class="muted">Ogni mese: <strong>10 classifiche extra</strong>, <strong>1 minigioco mensile</strong> e <strong>1 quiz mensile</strong>.</p>
+      <p class="muted">Archivio con <strong>1.000 classifiche</strong> (100 per categoria), <strong>10 extra mensili</strong> in evidenza, <strong>1 minigioco mensile</strong> e <strong>1 quiz mensile</strong>.</p>
     </section>
 
     <div id="ad-bottom" class="box ad-box">
@@ -165,28 +169,15 @@
       "Musica", "Videogiochi", "Anime & Manga"
     ];
 
-    const BASE_RANKINGS = [
-      {
-        id: "base-f1",
-        category: "Formula 1",
-        title: "Piloti Formula 1 — Confronto Storico (All-Time)",
-        entries: [
-          { name: "Ayrton Senna", score: 9.75 },
-          { name: "Michael Schumacher", score: 9.50 },
-          { name: "Lewis Hamilton", score: 9.40 },
-          { name: "Max Verstappen", score: 9.25 }
-        ]
-      },
-      {
-        id: "base-motogp",
-        category: "MotoGP",
-        title: "Piloti MotoGP — Confronto Storico (All-Time)",
-        entries: [
-          { name: "Valentino Rossi", score: 9.70 },
-          { name: "Giacomo Agostini", score: 9.35 },
-          { name: "Marc Márquez", score: 9.30 }
-        ]
-      }
+    const ANGLES = [
+      "Confronto Storico (All-Time)",
+      "Edizione Critica & Giuria",
+      "Selezione Pubblico",
+      "Impatto Culturale",
+      "Classici & Riferimenti",
+      "Sfida Diretta",
+      "Edizione Speciale",
+      "Top Selezione"
     ];
 
     const ROSTER_BY_CAT = {
@@ -251,23 +242,36 @@
       return keys;
     }
 
-    function buildMonthlyRankings(monthKey) {
-      return CATEGORIES.map((cat, idx) => {
+    // 100 classifiche per categoria = 1.000 classifiche fisse
+    function buildCatalog1000(activeMonth) {
+      const all = [];
+      CATEGORIES.forEach((cat, catIdx) => {
         const pool = ROSTER_BY_CAT[cat];
-        const seed = hashStr(`${monthKey}-${cat}-${idx}`);
-        const entries = pool.map((name, i) => {
-          const delta = (((seed + i * 97) % 19) - 9) * 0.03;
-          const score = Number(Math.min(10, Math.max(7.2, 9.1 - i * 0.25 + delta)).toFixed(2));
-          return { name, score };
-        }).sort((a, b) => b.score - a.score);
-        return {
-          id: `extra-${monthKey}-${idx}`,
-          category: cat,
-          title: `${cat} — Edizione Mensile ${monthKey} (Extra #${idx + 1})`,
-          isExtra: true,
-          entries
-        };
+        for (let n = 1; n <= 100; n++) {
+          const seed = hashStr(`${cat}-${n}`);
+          const rotated = pool.map((_, i) => pool[(seed + i) % pool.length]);
+          const entries = rotated.map((name, i) => {
+            const delta = (((seed + i * 73) % 15) - 7) * 0.03;
+            const score = Number(Math.min(9.9, Math.max(7.3, 9.5 - i * 0.35 + delta)).toFixed(2));
+            return { name, score };
+          }).sort((a, b) => b.score - a.score);
+
+          const isMonthlyExtra = n <= 1; // 1 extra mensile per categoria = 10 extra al mese
+          const angle = ANGLES[(catIdx + n) % ANGLES.length];
+
+          all.push({
+            id: `rank-${catIdx}-${n}`,
+            category: cat,
+            num: n,
+            isMonthlyExtra,
+            title: isMonthlyExtra
+              ? `${cat} #${n} — Extra Mensile ${activeMonth} (${angle})`
+              : `${cat} #${n} — ${angle}`,
+            entries
+          });
+        }
       });
+      return all;
     }
 
     function buildMonthlyGame(monthKey) {
@@ -300,15 +304,11 @@
       };
     }
 
-    function dedupeById(arr) {
-      const seen = new Set();
-      return arr.filter(x => (seen.has(x.id) ? false : (seen.add(x.id), true)));
-    }
-
     const monthKeys = getMonthKeys(12);
     let activeMonth = monthKeys[0];
     let activeCategory = "Tutte";
     let searchQuery = "";
+    let visibleLimit = 20;
     let playedGames = new Set();
     let answeredQuiz = new Map();
 
@@ -321,6 +321,7 @@
     });
     monthSelect.onchange = () => {
       activeMonth = monthSelect.value;
+      visibleLimit = 20;
       playedGames.clear();
       answeredQuiz.clear();
       renderAll();
@@ -329,11 +330,13 @@
     const searchInput = document.getElementById("search-input");
     searchInput.addEventListener("input", (e) => {
       searchQuery = e.target.value.trim().toLowerCase();
+      visibleLimit = 20;
       renderAll();
     });
     document.getElementById("clear-search").onclick = () => {
       searchInput.value = "";
       searchQuery = "";
+      visibleLimit = 20;
       renderAll();
     };
 
@@ -354,57 +357,65 @@
     }
 
     function renderRankings() {
-      const all = dedupeById([...BASE_RANKINGS, ...buildMonthlyRankings(activeMonth)]);
+      const catalog = buildCatalog1000(activeMonth);
       const filtersEl = document.getElementById("cat-filters");
       filtersEl.innerHTML = "";
       ["Tutte", ...CATEGORIES].forEach(cat => {
         const b = document.createElement("button");
         b.className = "chip" + (cat === activeCategory ? " active" : "");
         b.textContent = cat;
-        b.onclick = () => { activeCategory = cat; renderRankings(); };
+        b.onclick = () => { activeCategory = cat; visibleLimit = 20; renderRankings(); };
         filtersEl.appendChild(b);
       });
 
-      const filtered = all.filter(r => {
+      const filtered = catalog.filter(r => {
         const catOk = activeCategory === "Tutte" || r.category === activeCategory;
         if (!catOk) return false;
         const hay = `${r.title} ${r.category} ${r.entries.map(e => e.name).join(" ")}`;
         return matchesSearch(hay);
       });
 
+      const slice = filtered.slice(0, visibleLimit);
       document.getElementById("rankings-count").textContent =
-        `Mostrate ${filtered.length} classifiche (${activeMonth})`;
+        `Mostrate ${slice.length} di ${filtered.length} classifiche (catalogo totale: ${catalog.length})`;
 
       const listEl = document.getElementById("rankings-list");
       listEl.innerHTML = "";
-      filtered.forEach(r => {
-        const card = document.createElement("div");
-        card.className = "item";
-        card.innerHTML = `
-          ${r.isExtra ? `<span class="badge">EXTRA MENSILE</span>` : ""}
-          <div class="muted">${r.category.toUpperCase()}</div>
-          <h3 style="margin:4px 0 10px;">${r.title}</h3>
-        `;
-        r.entries.forEach((entry, idx) => {
-          const row = document.createElement("div");
-          row.className = "item";
-          const pct = Math.max(0, Math.min(100, (entry.score / 10) * 100));
-          row.innerHTML = `
-            <div class="row">
-              <strong>#${idx + 1} ${entry.name}</strong>
-              <span>Media ${entry.score.toFixed(2)}</span>
-            </div>
-            <div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div>
+      if (!slice.length) {
+        listEl.innerHTML = `<div class="item">Nessuna classifica trovata per "${searchQuery}".</div>`;
+      } else {
+        slice.forEach(r => {
+          const card = document.createElement("div");
+          card.className = "item";
+          card.innerHTML = `
+            ${r.isMonthlyExtra ? `<span class="badge">EXTRA MENSILE ${activeMonth}</span>` : ""}
+            <div class="muted">${r.category.toUpperCase()} · #${r.num}/100</div>
+            <h3 style="margin:4px 0 10px;">${r.title}</h3>
           `;
-          card.appendChild(row);
+          r.entries.forEach((entry, idx) => {
+            const row = document.createElement("div");
+            row.className = "item";
+            const pct = Math.max(0, Math.min(100, (entry.score / 10) * 100));
+            row.innerHTML = `
+              <div class="row">
+                <strong>#${idx + 1} ${entry.name}</strong>
+                <span>Media ${entry.score.toFixed(2)}</span>
+              </div>
+              <div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div>
+            `;
+            card.appendChild(row);
+          });
+          listEl.appendChild(card);
         });
-        listEl.appendChild(card);
-      });
+      }
+
+      const moreBtn = document.getElementById("load-more-rankings");
+      moreBtn.classList.toggle("hidden", visibleLimit >= filtered.length);
       return filtered.length;
     }
 
     function renderGames() {
-      const games = dedupeById([...BASE_GAMES, buildMonthlyGame(activeMonth)])
+      const games = [...BASE_GAMES, buildMonthlyGame(activeMonth)]
         .filter(g => matchesSearch(`${g.title} ${g.prompt} ${g.options.join(" ")}`));
       const remaining = games.filter(g => !playedGames.has(g.id));
       document.getElementById("games-progress").textContent =
@@ -451,7 +462,7 @@
     }
 
     function renderQuiz() {
-      const questions = dedupeById([...BASE_QUIZ, buildMonthlyQuiz(activeMonth)])
+      const questions = [...BASE_QUIZ, buildMonthlyQuiz(activeMonth)]
         .filter(q => matchesSearch(`${q.tag} ${q.q} ${q.options.join(" ")} ${q.answer}`));
       let correct = 0;
       answeredQuiz.forEach((val, id) => {
@@ -485,6 +496,10 @@
       return questions.length;
     }
 
+    document.getElementById("load-more-rankings").onclick = () => {
+      visibleLimit += 20;
+      renderRankings();
+    };
     document.getElementById("reset-games").onclick = () => { playedGames.clear(); renderGames(); };
     document.getElementById("reset-quiz").onclick = () => { answeredQuiz.clear(); renderQuiz(); };
 
@@ -493,11 +508,9 @@
       const gCount = renderGames();
       const qCount = renderQuiz();
       const summary = document.getElementById("search-summary");
-      if (!searchQuery) {
-        summary.textContent = `Totale mese ${activeMonth}: ${rCount} classifiche, ${gCount} minigiochi, ${qCount} quiz.`;
-      } else {
-        summary.textContent = `Risultati per "${searchQuery}": ${rCount} classifiche, ${gCount} minigiochi, ${qCount} quiz.`;
-      }
+      summary.textContent = searchQuery
+        ? `Risultati per "${searchQuery}": ${rCount} classifiche, ${gCount} minigiochi, ${qCount} quiz.`
+        : `Archivio ${activeMonth}: ${rCount} classifiche (100/categoria), ${gCount} minigiochi, ${qCount} quiz.`;
     }
     renderAll();
   </script>
