@@ -60,44 +60,34 @@ RANKING_CATS.forEach((cat) => {
     name,
     critic: Number((9.95 - i * 0.11).toFixed(2)),
     pub: Number((9.98 - i * 0.09).toFixed(2)),
-    desc: `#${i + 1} All-Time · ${cat}`
-  }));
-});
-
-const VCATS = ["sport","motors","cinema","gaming","kids"];
-const VIDEOS = Array.from({ length: 50 }, (_, i) => {
-  const cat = VCATS[i % VCATS.length];
-  return {
-    id: `vid_${i + 1}`,
+    desc: `#${i + 1} All-Time · ${cat}` })); }); ```  ---  ### 2. `data/catalog.js` 50 video, 50 quiz e 50 ricette.  ```js const VCATS = ["sport", "motors", "cinema", "gaming", "kids"]; const VIDEOS = Array.from({ length: 50 }, (_, i) => { const cat = VCATS[i \% VCATS.length]; return { id: `vid_${i + 1}`,
     cat,
-    dur: `${3 + (i % 12)}:${String((i * 19) % 60).padStart(2, "0")}`,
-    title: `Video #${i + 1} — ${cat.toUpperCase()} GOAT`,
-    q: `${cat} greatest of all time ${i + 1}`,
+    dur: `${3 + (i \% 12)}:${String((i * 19) % 60).padStart(2, "0")}`,
+    title: `Video #${i + 1} —${cat.toUpperCase()} GOAT`,
+    q: `${cat} greatest of all time${i + 1}`,
     yt: i === 0 ? "aqz-KE-bpKQ" : ""
   };
 });
 
-const QTOPICS = ["Sport","Cinema","Tech","Cibo","Gaming"];
+const QTOPICS = ["Sport", "Cinema", "Tech", "Cibo", "Gaming"];
 const QUIZ_BASE = [
-  { t: "Sport", q: "Chi ha vinto più Palloni d'Oro nella storia del calcio?", o: ["Lionel Messi","Michel Platini","Marco van Basten","Johan Cruyff"], a: 0 },
-  { t: "Cibo", q: "Quale formaggio è tipico della Carbonara?", o: ["Gorgonzola","Pecorino Romano","Asiago","Fontina"], a: 1 },
-  { t: "Tech", q: "Quale protocollo è alla base del routing Internet?", o: ["FTP","SMTP","TCP/IP","SSH"], a: 2 },
-  { t: "Gaming", q: "In che anno è uscito l'originale DOOM?", o: ["1988","1991","1993","1997"], a: 2 },
-  { t: "Cinema", q: "Chi ha diretto 2001: Odissea nello spazio?", o: ["Ridley Scott","Stanley Kubrick","Steven Spielberg","George Lucas"], a: 1 }
+  { t: "Sport", q: "Chi ha vinto più Palloni d'Oro nella storia del calcio?", o: ["Lionel Messi", "Michel Platini", "Marco van Basten", "Johan Cruyff"], a: 0 },
+  { t: "Cibo", q: "Quale formaggio è tipico della Carbonara?", o: ["Gorgonzola", "Pecorino Romano", "Asiago", "Fontina"], a: 1 },
+  { t: "Tech", q: "Quale protocollo è alla base del routing Internet?", o: ["FTP", "SMTP", "TCP/IP", "SSH"], a: 2 },
+  { t: "Gaming", q: "In che anno è uscito l'originale DOOM?", o: ["1988", "1991", "1993", "1997"], a: 2 },
+  { t: "Cinema", q: "Chi ha diretto 2001: Odissea nello spazio?", o: ["Ridley Scott", "Stanley Kubrick", "Steven Spielberg", "George Lucas"], a: 1 }
 ];
 const QUIZ_BANK = Array.from({ length: 50 }, (_, i) =>
   i < QUIZ_BASE.length ? QUIZ_BASE[i] : {
     t: QTOPICS[i % QTOPICS.length],
     q: `Domanda GOAT #${i + 1} (${QTOPICS[i % QTOPICS.length]})`,
-    o: ["Scelta A","Scelta B","Scelta C","Scelta D"],
+    o: ["Scelta A", "Scelta B", "Scelta C", "Scelta D"],
     a: (i * 3 + 1) % 4
   }
 );
 
-const RCATS = ["Mamme","Primi","Secondi","Dolci","Mondo"];
+const RCATS = ["Mamme", "Primi", "Secondi", "Dolci", "Mondo"];
 const RECIPES = Array.from({ length: 50 }, (_, i) => ({
-  name: i === 0 ? "Carbonara Classica" : i === 1 ? "Pizza Margherita" : i === 2 ? "Tiramisù" : `Ricetta #${i + 1}`,
-  cat: RCATS[i % RCATS.length],
-  time: `${15 + (i % 4) * 10} min`,
-  steps: ["Prepara ingredienti freschi.","Cuoci a fuoco controllato.","Impiatta e servi."]
+  name: i === 0 ? "Carbonara Classica" : i === 1 ? "Pizza Margherita" : i === 2 ? "Tiramisù" : `Ricetta #${i + 1}`, cat: RCATS[i \% RCATS.length], time: `${15 + (i % 4) * 10} min`,
+  steps: ["Prepara ingredienti freschi.", "Cuoci a fuoco controllato.", "Impiatta e servi."]
 }));
