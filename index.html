@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Hub Universale — Ricerca Multi-Fonte, Sport, Giochi, Quiz, Ricette &amp; Video</title>
-  <meta name="description" content="Hub statico su GitHub Pages con sintesi AI da fonti, ricerca multi-fonte e immagini, classifiche sportive e generali, Slither arcade, Ping Pong, Tennis, Doom 3D, quiz, ricette per mamme e 60 video per famiglia." />
+  <meta name="description" content="Hub statico su GitHub Pages con sintesi AI da fonti, ricerca multi-fonte e immagini, classifiche sportive, generali e città più belle, Slither arcade, Ping Pong, Tennis, Doom 3D, quiz, ricette per mamme e 60 video per famiglia." />
   <meta name="google-site-verification" content="kxM5Kb3DL2kq7Pq3_orPMCjDukJi98Pd0Ivc12C7P3Y" />
   <style>
     :root{--bg:#070c16;--card:#0e1729;--border:#1e3050;--text:#e8eef8;--muted:#9fb0cc;--accent:#2f80ed;--accent2:#ef4444;--ok:#22c55e;--gold:#f59e0b}
@@ -70,7 +70,7 @@
 
     <div class="box">
       <div class="row" style="margin-bottom:8px">
-        <input id="q" type="search" placeholder="Cerca su siti, Wikipedia, immagini, libri, meteo: Messi, Tennis, Slither, MotoGP..." />
+        <input id="q" type="search" placeholder="Cerca su siti, Wikipedia, immagini, libri, meteo: Messi, Roma, Slither, MotoGP..." />
         <select id="sourceFilter" title="Filtra fonte">
           <option value="all">Tutte le fonti</option>
           <option value="local">Solo interni</option>
@@ -296,25 +296,129 @@
   <script>
     const START_YEAR = 2027;
     const RANKINGS_DATA = {
-      "Calcio": [{name:"Lionel Messi",critic:9.8,pub:9.9},{name:"Cristiano Ronaldo",critic:9.5,pub:9.8},{name:"Diego Maradona",critic:9.9,pub:9.7},{name:"Pelé",critic:9.7,pub:9.5},{name:"Zinedine Zidane",critic:9.5,pub:9.4},{name:"Paolo Maldini",critic:9.6,pub:9.3}],
-      "Formula 1": [{name:"Ayrton Senna",critic:9.8,pub:9.8},{name:"Michael Schumacher",critic:9.7,pub:9.6},{name:"Lewis Hamilton",critic:9.5,pub:9.2},{name:"Max Verstappen",critic:9.4,pub:9.1},{name:"Niki Lauda",critic:9.3,pub:9.0}],
-      "Basket": [{name:"Michael Jordan",critic:9.9,pub:9.9},{name:"LeBron James",critic:9.6,pub:9.3},{name:"Kobe Bryant",critic:9.4,pub:9.7},{name:"Stephen Curry",critic:9.5,pub:9.5},{name:"Magic Johnson",critic:9.4,pub:9.2}],
-      "Tennis": [{name:"Novak Djokovic",critic:9.7,pub:9.1},{name:"Roger Federer",critic:9.7,pub:9.8},{name:"Rafael Nadal",critic:9.6,pub:9.7},{name:"Serena Williams",critic:9.7,pub:9.5},{name:"Carlos Alcaraz",critic:9.1,pub:9.3}],
-      "MotoGP": [{name:"Valentino Rossi",critic:9.6,pub:9.9},{name:"Marc Márquez",critic:9.5,pub:9.2},{name:"Giacomo Agostini",critic:9.7,pub:9.1},{name:"Francesco Bagnaia",critic:8.9,pub:8.8}],
-      "Pallavolo": [{name:"Lorenzo Bernardi",critic:9.4,pub:9.2},{name:"Karch Kiraly",critic:9.6,pub:9.3},{name:"Ivan Zaytsev",critic:8.9,pub:9.4},{name:"Paola Egonu",critic:9.3,pub:9.2}],
-      "Ciclismo": [{name:"Eddy Merckx",critic:9.9,pub:9.5},{name:"Marco Pantani",critic:9.4,pub:9.8},{name:"Tadej Pogačar",critic:9.6,pub:9.4},{name:"Fausto Coppi",critic:9.7,pub:9.4}],
-      "Nuoto": [{name:"Michael Phelps",critic:9.9,pub:9.8},{name:"Katie Ledecky",critic:9.6,pub:9.4},{name:"Federica Pellegrini",critic:9.4,pub:9.6},{name:"Caeleb Dressel",critic:9.1,pub:9.0}],
-      "Atletica": [{name:"Usain Bolt",critic:9.8,pub:9.9},{name:"Carl Lewis",critic:9.5,pub:9.1},{name:"Armand Duplantis",critic:9.6,pub:9.4},{name:"Marcell Jacobs",critic:8.8,pub:9.2}],
-      "Rugby": [{name:"Dan Carter",critic:9.7,pub:9.5},{name:"Richie McCaw",critic:9.8,pub:9.4},{name:"Jonah Lomu",critic:9.5,pub:9.8},{name:"Antoine Dupont",critic:9.6,pub:9.5}],
-      "MMA / UFC": [{name:"Jon Jones",critic:9.5,pub:8.7},{name:"Georges St-Pierre",critic:9.6,pub:9.3},{name:"Khabib Nurmagomedov",critic:9.4,pub:9.6},{name:"Anderson Silva",critic:9.3,pub:9.4}],
-      "Golf": [{name:"Jack Nicklaus",critic:9.8,pub:9.3},{name:"Tiger Woods",critic:9.7,pub:9.8}],
-      "Scacchi": [{name:"Magnus Carlsen",critic:9.8,pub:9.6},{name:"Garry Kasparov",critic:9.7,pub:9.4}],
-      "eSport": [{name:"Faker",critic:9.9,pub:9.8},{name:"s1mple",critic:9.4,pub:9.3}],
-      "Cinema": [{name:"Quentin Tarantino",critic:9.4,pub:9.5},{name:"Christopher Nolan",critic:9.3,pub:9.6},{name:"Hayao Miyazaki",critic:9.7,pub:9.6},{name:"Martin Scorsese",critic:9.6,pub:9.2}],
-      "Serie TV": [{name:"Breaking Bad",critic:9.7,pub:9.8},{name:"Chernobyl",critic:9.7,pub:9.7},{name:"Dark",critic:9.2,pub:9.4},{name:"The Wire",critic:9.8,pub:9.3}],
-      "Musica": [{name:"The Beatles",critic:9.9,pub:9.8},{name:"Pink Floyd",critic:9.7,pub:9.8},{name:"Queen",critic:9.2,pub:9.9},{name:"Daft Punk",critic:9.3,pub:9.4}],
-      "Videogiochi": [{name:"DOOM (1993)",critic:9.6,pub:9.7},{name:"The Witcher 3",critic:9.5,pub:9.7},{name:"Zelda: Breath of the Wild",critic:9.8,pub:9.5},{name:"Minecraft",critic:9.3,pub:9.8}],
-      "Scienza & Storia": [{name:"Marie Curie",critic:9.9,pub:9.6},{name:"Albert Einstein",critic:9.9,pub:9.7},{name:"Alan Turing",critic:9.8,pub:9.5},{name:"Impero Romano",critic:9.6,pub:9.7}]
+      "Calcio": [
+        {name:"Lionel Messi",critic:9.8,pub:9.9,desc:"Visione, dribbling stretto e continuità ai massimi livelli."},
+        {name:"Cristiano Ronaldo",critic:9.5,pub:9.8,desc:"Longevità atletica, fiuto del gol e impatto mediatico globale."},
+        {name:"Diego Maradona",critic:9.9,pub:9.7,desc:"Genio imprevedibile e giocate decisive in Coppa del Mondo."},
+        {name:"Pelé",critic:9.7,pub:9.5,desc:"Pioniere assoluto con tre mondiali vinti e tecnica completa."},
+        {name:"Zinedine Zidane",critic:9.5,pub:9.4,desc:"Eleganza nel controllo palla e freddezza nelle finali."},
+        {name:"Paolo Maldini",critic:9.6,pub:9.3,desc:"Lettura difensiva, pulizia d'intervento e leadership."}
+      ],
+      "Formula 1": [
+        {name:"Ayrton Senna",critic:9.8,pub:9.8,desc:"Velocità sul giro secco e maestria leggendaria sul bagnato."},
+        {name:"Michael Schumacher",critic:9.7,pub:9.6,desc:"Metodo di lavoro, ritmo gara e dominio tecnico."},
+        {name:"Lewis Hamilton",critic:9.5,pub:9.2,desc:"Costanza, gestione gomme e record di pole e vittorie."},
+        {name:"Max Verstappen",critic:9.4,pub:9.1,desc:"Aggressività in staccata e precisione nei weekend sprint."},
+        {name:"Niki Lauda",critic:9.3,pub:9.0,desc:"Lucidità strategica e ritorno in pista fuori dal comune."}
+      ],
+      "Basket": [
+        {name:"Michael Jordan",critic:9.9,pub:9.9,desc:"Competitività feroce, midrange letale e sei anelli NBA."},
+        {name:"LeBron James",critic:9.6,pub:9.3,desc:"Versatilità totale su tutti i ruoli e longevità storica."},
+        {name:"Kobe Bryant",critic:9.4,pub:9.7,desc:"Arsenale offensivo completo e mentalità da ultimo tiro."},
+        {name:"Stephen Curry",critic:9.5,pub:9.5,desc:"Ha riscritto le spaziature del basket moderno col tiro da tre."},
+        {name:"Magic Johnson",critic:9.4,pub:9.2,desc:"Playmaking creativo e transizione spettacolo."}
+      ],
+      "Tennis": [
+        {name:"Novak Djokovic",critic:9.7,pub:9.1,desc:"Elasticità, risposta estrema e solidità mentale nei Major."},
+        {name:"Roger Federer",critic:9.7,pub:9.8,desc:"Fluidità di colpi, tocco a rete e stile senza tempo."},
+        {name:"Rafael Nadal",critic:9.6,pub:9.7,desc:"Intensità fisica, top-spin e dominio sulla terra battuta."},
+        {name:"Serena Williams",critic:9.7,pub:9.5,desc:"Potenza al servizio e presenza dominante per oltre vent'anni."},
+        {name:"Carlos Alcaraz",critic:9.1,pub:9.3,desc:"Esplosività, variazioni e coraggio nei momenti caldi."}
+      ],
+      "MotoGP": [
+        {name:"Valentino Rossi",critic:9.6,pub:9.9,desc:"Carisma popolare, duelli iconici e nove titoli iridati."},
+        {name:"Marc Márquez",critic:9.5,pub:9.2,desc:"Controllo al limite e salvataggi impossibili in piega."},
+        {name:"Giacomo Agostini",critic:9.7,pub:9.1,desc:"Palmarès iridato storico tra le classi regine."},
+        {name:"Francesco Bagnaia",critic:8.9,pub:8.8,desc:"Staccate pulite e gestione della gara moderna."}
+      ],
+      "Pallavolo": [
+        {name:"Lorenzo Bernardi",critic:9.4,pub:9.2,desc:"Fantasia in attacco e capacità di cambiare l'inerzia del set."},
+        {name:"Karch Kiraly",critic:9.6,pub:9.3,desc:"Riferimento assoluto sia indoor che nel beach volley."},
+        {name:"Ivan Zaytsev",critic:8.9,pub:9.4,desc:"Battuta devastante e leadership nei momenti decisivi."},
+        {name:"Paola Egonu",critic:9.3,pub:9.2,desc:"Altezza d'impatto e potenza offensiva internazionale."}
+      ],
+      "Ciclismo": [
+        {name:"Eddy Merckx",critic:9.9,pub:9.5,desc:"Capacità di vincere su crono, volate e grandi salite."},
+        {name:"Marco Pantani",critic:9.4,pub:9.8,desc:"Scatti in salita capaci di accendere intere generazioni."},
+        {name:"Tadej Pogačar",critic:9.6,pub:9.4,desc:"Attacchi da lontano e completezza tra corse a tappe e classiche."},
+        {name:"Fausto Coppi",critic:9.7,pub:9.4,desc:"Simbolo del ciclismo moderno e delle grandi imprese alpine."}
+      ],
+      "Nuoto": [
+        {name:"Michael Phelps",critic:9.9,pub:9.8,desc:"Record olimpico di medaglie e adattabilità su più stili."},
+        {name:"Katie Ledecky",critic:9.6,pub:9.4,desc:"Ritmo costante e dominio nel mezzofondo stile libero."},
+        {name:"Federica Pellegrini",critic:9.4,pub:9.6,desc:"Longevità ai vertici nei 200 stile libero."},
+        {name:"Caeleb Dressel",critic:9.1,pub:9.0,desc:"Partenze esplosive e velocità pura nella vasca."}
+      ],
+      "Atletica": [
+        {name:"Usain Bolt",critic:9.8,pub:9.9,desc:"Falcata irripetibile e primati mondiali nei 100 e 200 metri."},
+        {name:"Carl Lewis",critic:9.5,pub:9.1,desc:"Eccellenza combinata tra sprint e salto in lungo."},
+        {name:"Armand Duplantis",critic:9.6,pub:9.4,desc:"Progressione tecnica costante nell'asta."},
+        {name:"Marcell Jacobs",critic:8.8,pub:9.2,desc:"Oro olimpico storico nei 100 metri a Tokyo."}
+      ],
+      "Rugby": [
+        {name:"Dan Carter",critic:9.7,pub:9.5,desc:"Regia, calcio piazzato e controllo del territorio."},
+        {name:"Richie McCaw",critic:9.8,pub:9.4,desc:"Lettura del breakdown e capitano di riferimento."},
+        {name:"Jonah Lomu",critic:9.5,pub:9.8,desc:"Impatto fisico che ha cambiato la percezione delle ali."},
+        {name:"Antoine Dupont",critic:9.6,pub:9.5,desc:"Dinamismo e imprevedibilità da mediano di mischia."}
+      ],
+      "MMA / UFC": [
+        {name:"Jon Jones",critic:9.5,pub:8.7,desc:"Allungo, lotta e completezza tecnica nell'ottagono."},
+        {name:"Georges St-Pierre",critic:9.6,pub:9.3,desc:"Game plan millimetrico e controllo a terra."},
+        {name:"Khabib Nurmagomedov",critic:9.4,pub:9.6,desc:"Pressione costante e imbattibilità nel record."},
+        {name:"Anderson Silva",critic:9.3,pub:9.4,desc:"Tempismo, schivate e colpi spettacolari."}
+      ],
+      "Golf": [
+        {name:"Jack Nicklaus",critic:9.8,pub:9.3,desc:"Solidità nei Major e gestione strategica dei percorsi."},
+        {name:"Tiger Woods",critic:9.7,pub:9.8,desc:"Potenza, recupero e impatto globale sul golf."}
+      ],
+      "Scacchi": [
+        {name:"Magnus Carlsen",critic:9.8,pub:9.6,desc:"Tecnica nei finali e calcolo pratico in ogni cadenza."},
+        {name:"Garry Kasparov",critic:9.7,pub:9.4,desc:"Preparazione d'apertura e iniziativa tattica."}
+      ],
+      "eSport": [
+        {name:"Faker",critic:9.9,pub:9.8,desc:"Costanza ai vertici competitivi e letture di gioco."},
+        {name:"s1mple",critic:9.4,pub:9.3,desc:"Riflessi e clutch decisivi negli FPS."}
+      ],
+      "Cinema": [
+        {name:"Quentin Tarantino",critic:9.4,pub:9.5,desc:"Dialoghi ritmati, montaggio e citazionismo riconoscibile."},
+        {name:"Christopher Nolan",critic:9.3,pub:9.6,desc:"Strutture temporali e spettacolo pratico in sala."},
+        {name:"Hayao Miyazaki",critic:9.7,pub:9.6,desc:"Animazione artigianale, ecologia e poesia visiva."},
+        {name:"Martin Scorsese",critic:9.6,pub:9.2,desc:"Regia nervosa e ritratti psicologici intensi."}
+      ],
+      "Serie TV": [
+        {name:"Breaking Bad",critic:9.7,pub:9.8,desc:"Arco narrativo compatto e tensione crescente fino al finale."},
+        {name:"Chernobyl",critic:9.7,pub:9.7,desc:"Ricostruzione asciutta, regia tesa e scrittura rigorosa."},
+        {name:"Dark",critic:9.2,pub:9.4,desc:"Mistero sci-fi ad orologeria con atmosfera curata."},
+        {name:"The Wire",critic:9.8,pub:9.3,desc:"Affresco corale e realismo istituzionale."}
+      ],
+      "Musica": [
+        {name:"The Beatles",critic:9.9,pub:9.8,desc:"Melodia, sperimentazione in studio e svolta culturale."},
+        {name:"Pink Floyd",critic:9.7,pub:9.8,desc:"Concept album, suono spaziale e narrazione visiva."},
+        {name:"Queen",critic:9.2,pub:9.9,desc:"Vocalità, arrangiamenti teatrali e inni da stadio."},
+        {name:"Daft Punk",critic:9.3,pub:9.4,desc:"Elettronica accessibile, identità forte e produzioni pulite."}
+      ],
+      "Videogiochi": [
+        {name:"DOOM (1993)",critic:9.6,pub:9.7,desc:"Ritmo, level design e nascita dello sparatutto moderno."},
+        {name:"The Witcher 3",critic:9.5,pub:9.7,desc:"Missioni secondarie curate e mondo coerente."},
+        {name:"Zelda: Breath of the Wild",critic:9.8,pub:9.5,desc:"Libertà sistemica e scoperta guidata dall'ambiente."},
+        {name:"Minecraft",critic:9.3,pub:9.8,desc:"Creatività infinita e comunità attiva da oltre un decennio."}
+      ],
+      "Scienza & Storia": [
+        {name:"Marie Curie",critic:9.9,pub:9.6,desc:"Rigore sperimentale e pionierismo nella radioattività."},
+        {name:"Albert Einstein",critic:9.9,pub:9.7,desc:"Rivoluzione teorica su spazio, tempo e gravità."},
+        {name:"Alan Turing",critic:9.8,pub:9.5,desc:"Fondamenti del calcolo moderno e crittanalisi."},
+        {name:"Impero Romano",critic:9.6,pub:9.7,desc:"Infrastrutture, diritto e scambi su scala continentale."}
+      ],
+      "Città più belle": [
+        {name:"Roma",critic:9.9,pub:9.8,desc:"Stratificazione millenaria, piazze monumentali e luce unica."},
+        {name:"Kyoto",critic:9.8,pub:9.6,desc:"Templi, giardini zen e tradizioni conservate con cura."},
+        {name:"Parigi",critic:9.6,pub:9.5,desc:"Viali, musei, ponti sulla Senna e architettura iconica."},
+        {name:"Napoli",critic:9.7,pub:9.8,desc:"Golfo scenografico, centro storico vivo e cultura gastronomica."},
+        {name:"Venezia",critic:9.8,pub:9.4,desc:"Canali, palazzi sull'acqua e urbanistica irripetibile."},
+        {name:"Tokyo",critic:9.5,pub:9.7,desc:"Quartieri contrastanti, ordine urbano e vitalità notturna."},
+        {name:"New York",critic:9.4,pub:9.6,desc:"Skyline, parchi e mix culturale sempre in movimento."},
+        {name:"Barcellona",critic:9.3,pub:9.5,desc:"Modernismo catalano, mare e passeggiate luminose."}
+      ]
     };
 
     const VIDEO_TEMPLATES = {
@@ -436,7 +540,7 @@
       document.getElementById("catCount").textContent = `${list.length} voci · ${mode==="public" ? "Solo Pubblico" : "Media Generale"}`;
       document.getElementById("rankList").innerHTML = list.map((x,i)=>{
         const mainScore = mode==="public" ? x.pub.toFixed(1) : x.avg.toFixed(2);
-        return `<div class="item"><strong>#${i+1} ${x.name}</strong><div class="badge" style="margin-top:6px">${mode==="public"?"Pubblico":"Media"}: ${mainScore}/10</div><div class="score-bar"><span>Critica: ${x.critic.toFixed(1)}</span><span>Pubblico: ${x.pub.toFixed(1)}</span></div></div>`;
+        return `<div class="item"><strong>#${i+1} ${x.name}</strong><div class="muted" style="margin-top:4px">${x.desc||""}</div><div class="badge" style="margin-top:6px">${mode==="public"?"Pubblico":"Media"}: ${mainScore}/10</div><div class="score-bar"><span>Critica: ${x.critic.toFixed(1)}</span><span>Pubblico: ${x.pub.toFixed(1)}</span></div></div>`;
       }).join("");
     }
 
@@ -476,7 +580,7 @@
       }
       for(const [cat, items] of Object.entries(RANKINGS_DATA)){
         if(!term && hits.length<4) hits.push({tag:"Classifica",title:cat,sub:"Media Generale & Pubblico",tab:"rankings"});
-        else if(term && (cat.toLowerCase().includes(term) || items.some(x=>x.name.toLowerCase().includes(term)))) hits.push({tag:cat,title:`Classifica ${cat}`,sub:"Apri classifica",tab:"rankings"});
+        else if(term && (cat.toLowerCase().includes(term) || items.some(x=>x.name.toLowerCase().includes(term)||(x.desc&&x.desc.toLowerCase().includes(term))))) hits.push({tag:cat,title:`Classifica ${cat}`,sub:"Apri classifica",tab:"rankings"});
       }
       RECIPES.filter(r=>!term || r.name.toLowerCase().includes(term) || r.cat.toLowerCase().includes(term)).slice(0,3).forEach(r=>hits.push({tag:"Ricetta",title:r.name,sub:r.cat,tab:"recipes"}));
       aiState.localCount = hits.length;
