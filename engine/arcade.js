@@ -9,11 +9,12 @@ const GAMES = ["pong","break","snake","flappy","space","dodge","tennis","slither
 function createArcadeEngine(ctx) {
   const { getWallet, saveWallet, beep, getTab, isHidden, onLoopChange } = ctx;
   const stage = document.getElementById("arcadeStage");
+  const lobby = document.getElementById("arcadeLobby");
   const titleEl = document.getElementById("arcadeTitle");
   const hudEl = document.getElementById("arcadeHud");
   const bodyEl = document.getElementById("arcadeBody");
 
-  let active = null, raf = null, timer = null;
+  let active = null, raf = null, timer = null, isInterval = false;
   let best = {};
   try { best = JSON.parse(localStorage.getItem("hub50x_best_v1") || "{}"); } catch {}
   function setBest(k, v) {
@@ -25,25 +26,29 @@ function createArcadeEngine(ctx) {
 
   function stopTimers() {
     if (raf) { cancelAnimationFrame(raf); raf = null; }
-    if (timer) { clearInterval(timer); timer = null; }
+    if (timer && isInterval) { clearInterval(timer); }
+    timer = null;
+    isInterval = false;
   }
 
   function stop() {
     stopTimers();
     active = null;
     stage.style.display = "none";
+    lobby.style.display = "flex";
     bodyEl.innerHTML = "";
     onLoopChange?.();
   }
 
-  function toggle(g) {
-    if (active === g) { stop(); return; }
+  function start(g) {
     stopTimers();
     active = g;
+    lobby.style.display = "none";
     stage.style.display = "flex";
     titleEl.textContent = g.toUpperCase();
     mount(g);
     sync();
+    stage.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function drawGameOver(x, w, h, label) {
@@ -110,7 +115,8 @@ function createArcadeEngine(ctx) {
     if (g === "pong") {
       let padX = 460, cpuX = 460, prevX = 460, spin = 0, sc = [0, 0];
       let ball = { x: 460, y: 0, z: 0.5, vx: 2.1, vy: -1.8, vz: -0.014, s: 0 };
-      c.onpointermove = (e) => { const r = c.getBoundingClientRect(); prevX = padX; padX = Math.max(150, Math.min(770, (e.clientX - r.left) * (w / r.width))); spin = (padX - prevX) * 0.08; };
+      const movePad = (e) => { const r = c.getBoundingClientRect(); prevX = padX; padX = Math.max(150, Math.min(770, (e.clientX - r.left) * (w / r.width))); spin = (padX - prevX) * 0.08; };
+      c.onpointerdown = c.onpointermove = movePad;
       timer = { loop: () => {
         const wal = getWallet(), grip = wal.perks.includes("grip") ? 1.3 : 1;
         cpuX += Math.max(-5, Math.min(5, (ball.x - cpuX) * 0.09));
@@ -138,7 +144,7 @@ function createArcadeEngine(ctx) {
       let pad = 460, b = { x: 460, y: 240, vx: 4.5, vy: -4.5 }, sc = 0, over = false, bricks = [];
       const reset = () => { over = false; sc = 0; b = { x: 460, y: 220, vx: 4.5, vy: -4.5 }; bricks = []; for (let r = 0; r < 3; r++) for (let col = 0; col < 10; col++) bricks.push({ x: 25 + col * 87, y: 20 + r * 24, w: 78, h: 16, ok: true }); };
       reset();
-      c.onpointermove = (e) => { const r = c.getBoundingClientRect(); pad = (e.clientX - r.left) * (w / r.width); };
+      c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); pad = (e.clientX - r.left) * (w / r.width); };
       c.onclick = () => { if (over) reset(); };
       timer = { loop: () => {
         if (!over) {
@@ -161,6 +167,7 @@ function createArcadeEngine(ctx) {
       const reset = () => { sn = [{ x: 6, y: 6 }]; sd = { x: 1, y: 0 }; sc = 0; over = false; };
       c.onclick = () => { if (over) reset(); };
       bodyEl.querySelectorAll("[data-sd]").forEach((b) => { b.onclick = () => { const m = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] }[b.dataset.sd]; if (m && (m[0] !== -sd.x || m[1] !== -sd.y)) sd = { x: m[0], y: m[1] }; }; });
+      isInterval = true;
       timer = setInterval(() => {
         if (isHidden() || getTab() !== "games" || over) return;
         const hd = { x: sn[0].x + sd.x, y: sn[0].y + sd.y };
@@ -192,7 +199,7 @@ function createArcadeEngine(ctx) {
     } else if (g === "space") {
       let px = 460, bullets = [], sc = 0;
       const enemies = Array.from({ length: 6 }, (_, i) => ({ x: 90 + i * 140, y: 45, d: 2.1 }));
-      c.onpointermove = (e) => { const r = c.getBoundingClientRect(); px = (e.clientX - r.left) * (w / r.width); };
+      c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); px = (e.clientX - r.left) * (w / r.width); };
       c.onclick = () => { bullets.push({ x: px, y: h - 32 }); };
       timer = { loop: () => {
         bullets.forEach((b) => { b.y -= 7.5; }); bullets = bullets.filter((b) => b.y > 0);
@@ -207,7 +214,7 @@ function createArcadeEngine(ctx) {
       let py = 170, sc = 0, over = false, shield = getWallet().perks.includes("shield") ? 1 : 0;
       let obs = Array.from({ length: 6 }, (_, i) => ({ x: w + i * 170, y: 30 + Math.random() * (h - 60), v: 4.5 }));
       const reset = () => { over = false; sc = 0; shield = getWallet().perks.includes("shield") ? 1 : 0; obs = Array.from({ length: 6 }, (_, i) => ({ x: w + i * 170, y: 30 + Math.random() * (h - 60), v: 4.5 })); };
-      c.onpointermove = (e) => { const r = c.getBoundingClientRect(); py = (e.clientY - r.top) * (h / r.height); };
+      c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); py = (e.clientY - r.top) * (h / r.height); };
       c.onclick = () => { if (over) reset(); };
       timer = { loop: () => {
         if (!over) {
@@ -221,7 +228,7 @@ function createArcadeEngine(ctx) {
       }};
     } else if (g === "tennis") {
       let py = 170, cy = 170, sc = [0, 0], b = { x: 460, y: 170, vx: 5.2, vy: 3.1 };
-      c.onpointermove = (e) => { const r = c.getBoundingClientRect(); py = Math.max(40, Math.min(h - 40, (e.clientY - r.top) * (h / r.height))); };
+      c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); py = Math.max(40, Math.min(h - 40, (e.clientY - r.top) * (h / r.height))); };
       timer = { loop: () => {
         cy += Math.max(-4.5, Math.min(4.5, (b.y - cy) * 0.08));
         b.x += b.vx; b.y += b.vy;
@@ -238,7 +245,7 @@ function createArcadeEngine(ctx) {
     } else if (g === "slither") {
       const segs = Array.from({ length: 12 }, (_, i) => ({ x: 460 - i * 8, y: 170 }));
       let ang = 0, food = { x: 640, y: 170 }, sc = 0;
-      c.onpointermove = (e) => { const r = c.getBoundingClientRect(); ang = Math.atan2((e.clientY - r.top) * (h / r.height) - segs[0].y, (e.clientX - r.left) * (w / r.width) - segs[0].x); };
+      c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); ang = Math.atan2((e.clientY - r.top) * (h / r.height) - segs[0].y, (e.clientX - r.left) * (w / r.width) - segs[0].x); };
       timer = { loop: () => {
         segs.unshift({ x: Math.max(12, Math.min(w - 12, segs[0].x + Math.cos(ang) * 3.6)), y: Math.max(12, Math.min(h - 12, segs[0].y + Math.sin(ang) * 3.6)) });
         if (Math.hypot(segs[0].x - food.x, segs[0].y - food.y) < 18) {
@@ -266,5 +273,5 @@ function createArcadeEngine(ctx) {
     onLoopChange?.();
   }
 
-  return { toggle, stop, sync, activeGame: () => active };
+  return { start, stop, sync, activeGame: () => active };
 }
