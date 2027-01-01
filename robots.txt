@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://crida1282-web.github.io/crida1282-web.github.io12/sitemap.xml
