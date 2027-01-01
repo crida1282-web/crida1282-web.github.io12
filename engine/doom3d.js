@@ -22,6 +22,7 @@ function createDoomEngine(ctx) {
   const { getWallet, saveWallet, beep, getTab, isHidden, onLoopChange } = ctx;
   const canvas = document.getElementById("doomCanvas");
   const dX = canvas.getContext("2d");
+  const btn = document.getElementById("doomBtn");
   const lvSel = document.getElementById("doomLv");
   for (let i = 1; i <= 10; i++) {
     const o = document.createElement("option");
@@ -31,7 +32,7 @@ function createDoomEngine(ctx) {
   }
 
   let running = false, gameOver = false, raf = null, dlv = 0, px = 1.5, py = 1.5, pa = 0;
-  let hp = 100, arm = 0, ammo = 14, rec = 0, atkCd = 0, en = [];
+  let hp = 100, arm = 0, ammo = 14, rec = 0, flash = 0, atkCd = 0, en = [];
   const K = {};
 
   function currentWeapon() {
@@ -48,7 +49,7 @@ function createDoomEngine(ctx) {
     dlv = Math.max(0, Math.min(9, n));
     lvSel.value = dlv;
     gameOver = false;
-    px = 1.5; py = 1.5; pa = 0; hp = 100; rec = 0; atkCd = 0;
+    px = 1.5; py = 1.5; pa = 0; hp = 100; rec = 0; flash = 0; atkCd = 0;
     setAmmoForEq();
     en = Array.from({ length: 3 + Math.floor(dlv / 2) }, (_, i) => ({
       x: 5.5 + (i % 3) * 1.6, y: i % 2 ? 2.2 : 4.4, hp: 55 + dlv * 8, maxHp: 55 + dlv * 8, alive: true
@@ -62,16 +63,17 @@ function createDoomEngine(ctx) {
   }
 
   function shoot() {
-    if (!running || gameOver) return;
+    if (gameOver) return;
+    if (!running) { running = true; btn.textContent = "Ferma Doom 3D"; sync(); }
     if (ammo <= 0) { setAmmoForEq(); return; }
     const w = currentWeapon();
-    ammo--; rec = 14; beep(190, 0.07, "sawtooth");
+    ammo--; rec = 18; flash = 4; beep(190, 0.07, "sawtooth");
     for (const e of en) {
       if (!e.alive) continue;
       let a = Math.atan2(e.y - py, e.x - px) - pa;
       while (a > Math.PI) a -= Math.PI * 2;
       while (a < -Math.PI) a += Math.PI * 2;
-      if (Math.abs(a) < 0.22) {
+      if (Math.abs(a) < 0.28) {
         e.hp -= wDmg(w);
         if (e.hp <= 0) { e.alive = false; getWallet().credits += 40; saveWallet(); }
         break;
@@ -130,8 +132,13 @@ function createDoomEngine(ctx) {
         dX.fillRect(sx - sz / 4, H / 2 - sz / 3 - 9, (sz / 2) * Math.max(0, e.hp / e.maxHp), 5);
       }
     });
+    if (flash > 0) {
+      dX.fillStyle = `rgba(251,191,36,${flash * 0.08})`;
+      dX.fillRect(0, 0, W, H);
+      flash--;
+    }
     drawMinimap();
-    rec = Math.max(0, rec - 1.5);
+    rec = Math.max(0, rec - 2);
     const w = currentWeapon();
     dX.fillStyle = w.color;
     dX.fillRect(W / 2 - 22, H - 115 + rec, 44, 115);
@@ -155,12 +162,12 @@ function createDoomEngine(ctx) {
   }
 
   function step() {
-    if (!running || getTab() !== "doom" || isHidden()) return;
+    if (!running || isHidden()) { raf = null; onLoopChange?.(); return; }
     if (!gameOver) {
-      if (K["arrowleft"]) pa -= 0.05;
-      if (K["arrowright"]) pa += 0.05;
+      if (K["arrowleft"]) pa -= 0.06;
+      if (K["arrowright"]) pa += 0.06;
       const mf = (K["w"] || K["arrowup"] ? 1 : 0) - (K["s"] || K["arrowdown"] ? 1 : 0);
-      const nx = px + Math.cos(pa) * mf * 0.06, ny = py + Math.sin(pa) * mf * 0.06;
+      const nx = px + Math.cos(pa) * mf * 0.075, ny = py + Math.sin(pa) * mf * 0.075;
       if (!wall(nx, py)) px = nx;
       if (!wall(px, ny)) py = ny;
 
@@ -180,13 +187,13 @@ function createDoomEngine(ctx) {
           if (arm > 0) { const abs = Math.min(arm, Math.ceil(dmg * 0.6)); arm -= abs; dmg -= abs; }
           hp = Math.max(0, hp - dmg);
           beep(120, 0.1, "square");
-          if (hp <= 0) { gameOver = true; running = false; document.getElementById("doomBtn").textContent = "Riprova Doom 3D"; }
+          if (hp <= 0) { gameOver = true; running = false; btn.textContent = "Riprova Doom 3D"; }
         }
       }
     }
     renderFrame();
     if (running) raf = requestAnimationFrame(step);
-    else onLoopChange?.();
+    else { raf = null; onLoopChange?.(); }
   }
 
   function stop() {
@@ -198,10 +205,10 @@ function createDoomEngine(ctx) {
     onLoopChange?.();
   }
 
-  document.getElementById("doomBtn").onclick = () => {
+  btn.onclick = () => {
     if (gameOver) { loadLevel(dlv); running = true; }
     else running = !running;
-    document.getElementById("doomBtn").textContent = running ? "Ferma Doom 3D" : "Avvia Doom 3D";
+    btn.textContent = running ? "Ferma Doom 3D" : "Avvia Doom 3D";
     sync();
   };
   document.getElementById("doomReload").onclick = setAmmoForEq;
@@ -218,8 +225,10 @@ function createDoomEngine(ctx) {
 
   const hold = (id, k) => {
     const el = document.getElementById(id);
-    el.onpointerdown = () => { K[k] = true; };
-    el.onpointerup = el.onpointerleave = () => { K[k] = false; };
+    const down = (e) => { e.preventDefault(); K[k] = true; };
+    const up = () => { K[k] = false; };
+    el.onpointerdown = down;
+    el.onpointerup = el.onpointerleave = el.onpointercancel = up;
   };
   hold("dLeft", "arrowleft"); hold("dRight", "arrowright"); hold("dFwd", "w"); hold("dBack", "s");
 
