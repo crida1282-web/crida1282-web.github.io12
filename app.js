@@ -95,24 +95,16 @@ async function syncBalanceFromWorker() {
   } catch {}
 }
 
-document.querySelectorAll(".tab").forEach((el) => {
-  el.onclick = () => switchTab(el.dataset.tab);
-});
+document.querySelectorAll(".tab").forEach((el) => { el.onclick = () => switchTab(el.dataset.tab); });
 document.addEventListener("visibilitychange", () => { doom.sync(); arcade.sync(); updateLoopBadge(); });
 
 async function jget(u) {
-  try {
-    const r = await fetch(u);
-    if (!r.ok) return null;
-    return await r.json();
-  } catch {
-    return null;
-  }
+  try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch { return null; }
 }
 
 const SEARCH_SUGGESTIONS = [
   "Pelé", "Michael Jordan", "Ayrton Senna", "Stanley Kubrick",
-  "Avatar: La via dell'acqua", "Leonardo da Vinci", "Formula 1", "Carbonara"
+  "Avatar: La via dell'acqua", "Eddy Merckx", "Valentino Rossi", "Carbonara"
 ];
 
 document.getElementById("quickChips").innerHTML = SEARCH_SUGGESTIONS.slice(0, 6)
@@ -121,142 +113,126 @@ document.querySelectorAll(".qchip").forEach((b) => { b.onclick = () => searchTop
 
 function collectGoatNames() {
   const out = [];
-  const data = typeof RANKINGS_DATA !== "undefined" ? RANKINGS_DATA : {};
-  Object.values(data).forEach((arr) => {
-    if (Array.isArray(arr)) arr.forEach((x) => x?.name && out.push(x.name));
-  });
+  Object.values(rData).forEach((arr) => { if (Array.isArray(arr)) arr.forEach((x) => x?.name && out.push(x.name)); });
   return out;
 }
-
 function levenshtein(a, b) {
   a = a.toLowerCase(); b = b.toLowerCase();
   const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
   for (let j = 1; j <= b.length; j++) dp[0][j] = j;
-  for (let i = 1; i <= a.length; i++) {
-    for (let j = 1; j <= b.length; j++) {
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    }
-  }
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return dp[a.length][b.length];
 }
-
 function similarity(a, b) {
   a = a.toLowerCase().trim(); b = b.toLowerCase().trim();
-  if (a === b) return 1;
-  return 1 - levenshtein(a, b) / Math.max(a.length, b.length, 1);
+  return a === b ? 1 : 1 - levenshtein(a, b) / Math.max(a.length, b.length, 1);
 }
-
 async function autocorrectQuery(q) {
   const direct = await jget("https://it.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(q));
-  if (direct?.extract) return { query: q, corrected: false, from: "" };
-
+  if (direct?.extract) return { query: q, corrected: false };
   const names = collectGoatNames();
-  let bestLocal = null, bestScore = 0;
-  for (const n of names) {
-    const sc = similarity(q, n);
-    if (sc > bestScore) { bestScore = sc; bestLocal = n; }
-  }
-  if (bestLocal && bestScore >= 0.78 && bestLocal.toLowerCase() !== q.toLowerCase()) {
-    return { query: bestLocal, corrected: true, from: "GOAT" };
-  }
-
+  let best = null, bestScore = 0;
+  for (const n of names) { const sc = similarity(q, n); if (sc > bestScore) { bestScore = sc; best = n; } }
+  if (best && bestScore >= 0.78 && best.toLowerCase() !== q.toLowerCase()) return { query: best, corrected: true };
   const os = await jget("https://it.wikipedia.org/w/api.php?action=opensearch&search=" + encodeURIComponent(q) + "&limit=1&namespace=0&format=json&origin=*");
   const sug = os?.[1]?.[0];
-  if (sug && sug.toLowerCase() !== q.toLowerCase()) {
-    return { query: sug, corrected: true, from: "Wikipedia" };
-  }
-  return { query: q, corrected: false, from: "" };
+  if (sug && sug.toLowerCase() !== q.toLowerCase()) return { query: sug, corrected: true };
+  return { query: q, corrected: false };
 }
 
 const qInput = document.getElementById("q");
-if (qInput && !qInput.value) {
-  const hint = SEARCH_SUGGESTIONS[Math.floor(Math.random() * SEARCH_SUGGESTIONS.length)];
-  qInput.placeholder = `Es. ${hint}, film, piatto, Wikipedia, libri...`;
-}
+if (qInput && !qInput.value) qInput.placeholder = `Es. ${SEARCH_SUGGESTIONS[Math.floor(Math.random() * SEARCH_SUGGESTIONS.length)]}, film, piatto...`;
 
 async function doSearch() {
-  let rawQ = document.getElementById("q").value.trim();
-  if (!rawQ) {
-    rawQ = SEARCH_SUGGESTIONS[Math.floor(Math.random() * SEARCH_SUGGESTIONS.length)];
-    document.getElementById("q").value = rawQ;
-  }
-
-  const aiTitle = document.getElementById("aiTitle");
-  const aiBody = document.getElementById("aiBody");
-  const spellBadge = document.getElementById("spellBadge");
-  const grid = document.getElementById("searchGrid");
-
+  let rawQ = document.getElementById("q").value.trim() || SEARCH_SUGGESTIONS[Math.floor(Math.random() * SEARCH_SUGGESTIONS.length)];
+  document.getElementById("q").value = rawQ;
   const fix = await autocorrectQuery(rawQ);
   const q = fix.query;
-  if (fix.corrected) {
-    document.getElementById("q").value = q;
-    spellBadge.textContent = `Corretto: "${rawQ}" → "${q}"`;
-    spellBadge.className = "pill ok";
-  } else {
-    spellBadge.textContent = "Auto-fix attivo";
-    spellBadge.className = "pill";
-  }
+  document.getElementById("q").value = q;
+  const spellBadge = document.getElementById("spellBadge");
+  spellBadge.textContent = fix.corrected ? `Corretto: "${rawQ}" → "${q}"` : "Auto-fix attivo";
+  spellBadge.className = fix.corrected ? "pill ok" : "pill";
 
   const enc = encodeURIComponent(q);
   const wikiUrl = "https://it.wikipedia.org/wiki/" + enc;
   const gUrl = "https://www.google.com/search?q=" + enc;
   const ytUrl = "https://www.youtube.com/results?search_query=" + enc;
-  document.getElementById("wikiLink").href = wikiUrl;
-  document.getElementById("gLink").href = gUrl;
-  document.getElementById("ytLink").href = ytUrl;
+  document.getElementById("wikiLink").href = wikiUrl; document.getElementById("gLink").href = gUrl; document.getElementById("ytLink").href = ytUrl;
 
-  aiTitle.textContent = `Ricerca in corso: "${q}"`;
-  aiBody.textContent = "Interrogazione Wikipedia, DuckDuckGo e OpenLibrary...";
+  const aiTitle = document.getElementById("aiTitle"), aiBody = document.getElementById("aiBody"), grid = document.getElementById("searchGrid");
+  aiTitle.textContent = `Ricerca: "${q}"`; aiBody.textContent = "Interrogazione Wikipedia, DuckDuckGo e OpenLibrary...";
 
   let w = await jget("https://it.wikipedia.org/api/rest_v1/page/summary/" + enc);
   if (!w?.extract) w = await jget("https://en.wikipedia.org/api/rest_v1/page/summary/" + enc);
-  const [d, b] = await Promise.all([
-    jget("https://api.duckduckgo.com/?q=" + enc + "&format=json&no_html=1"),
-    jget("https://openlibrary.org/search.json?q=" + enc + "&limit=4")
-  ]);
-
-  const summary = w?.extract || d?.AbstractText || `Nessun estratto diretto per "${q}". Apri Wikipedia, Google o YouTube per i risultati completi.`;
-  aiTitle.textContent = `Sintesi AI Multi-Fonte: "${q}"`;
-  aiBody.textContent = clipText(summary, 560);
+  const [d, b] = await Promise.all([jget("https://api.duckduckgo.com/?q=" + enc + "&format=json&no_html=1"), jget("https://openlibrary.org/search.json?q=" + enc + "&limit=4")]);
+  const summary = w?.extract || d?.AbstractText || `Nessun estratto diretto per "${q}". Apri Wikipedia, Google o YouTube.`;
+  aiTitle.textContent = `Sintesi AI Multi-Fonte: "${q}"`; aiBody.textContent = clipText(summary, 560);
 
   const cards = [];
   if (w?.extract) {
     const thumb = w.thumbnail?.source ? `<img class="thumb-portrait" src="${w.thumbnail.source}" alt="${w.title}" />` : "";
-    const wPage = w.content_urls?.desktop?.page || wikiUrl;
-    cards.push(`<div class="item">${thumb}<span class="pill ok">Wikipedia · Foto &amp; Voce</span><strong>${w.title}</strong><p class="muted">${clipText(w.extract, 320)}</p><div class="actions"><a href="${wPage}" target="_blank" rel="noopener">Wikipedia →</a><a href="${ytUrl}" target="_blank" rel="noopener">Video →</a></div></div>`);
+    cards.push(`<div class="item">${thumb}<span class="pill ok">Wikipedia</span><strong>${w.title}</strong><p class="muted">${clipText(w.extract, 320)}</p><div class="actions"><a href="${w.content_urls?.desktop?.page || wikiUrl}" target="_blank" rel="noopener">Wikipedia →</a><a href="${ytUrl}" target="_blank" rel="noopener">Video →</a></div></div>`);
   }
-  if (d?.AbstractText) {
-    const ddgUrl = d.AbstractURL || ("https://duckduckgo.com/?q=" + enc);
-    cards.push(`<div class="item"><span class="pill">DuckDuckGo · Web</span><strong>${d.Heading || q}</strong><p class="muted">${clipText(d.AbstractText, 260)}</p><a href="${ddgUrl}" target="_blank" rel="noopener">Apri sito →</a></div>`);
-  }
-  const qTokens = q.toLowerCase().split(/\s+/).filter((t) => t.length >= 3);
-  const books = (b?.docs || []).filter((x) => !qTokens.length || qTokens.some((t) => (x.title || "").toLowerCase().includes(t))).slice(0, 2);
+  if (d?.AbstractText) cards.push(`<div class="item"><span class="pill">DuckDuckGo</span><strong>${d.Heading || q}</strong><p class="muted">${clipText(d.AbstractText, 260)}</p><a href="${d.AbstractURL || gUrl}" target="_blank" rel="noopener">Apri sito →</a></div>`);
+  const books = (b?.docs || []).slice(0, 2);
   books.forEach((x) => {
     const cover = x.cover_i ? `<img class="thumb-book" src="https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg" alt="${x.title}" />` : "";
-    const olUrl = "https://openlibrary.org" + (x.key || "");
-    cards.push(`<div class="item">${cover}<span class="pill">Libro · OpenLibrary</span><strong>${x.title}</strong><p class="muted">${x.author_name?.[0] || "Autore N/D"}${x.first_publish_year ? " · " + x.first_publish_year : ""}</p><a href="${olUrl}" target="_blank" rel="noopener">Scheda libro →</a></div>`);
+    cards.push(`<div class="item">${cover}<span class="pill">Libro</span><strong>${x.title}</strong><p class="muted">${x.author_name?.[0] || "N/D"}</p><a href="https://openlibrary.org${x.key || ""}" target="_blank" rel="noopener">Scheda →</a></div>`);
   });
-  cards.push(`<div class="item"><span class="pill warn">Media &amp; Siti</span><strong>Approfondimento esterno</strong><p class="muted">Confronta enciclopedia, video e risultati indicizzati.</p><div class="actions"><a href="${wikiUrl}" target="_blank" rel="noopener">Wikipedia →</a><a href="${ytUrl}" target="_blank" rel="noopener">YouTube →</a><a href="${gUrl}" target="_blank" rel="noopener">Google →</a></div></div>`);
+  cards.push(`<div class="item"><span class="pill warn">Web &amp; Video</span><strong>Approfondimento</strong><div class="actions"><a href="${wikiUrl}" target="_blank" rel="noopener">Wikipedia →</a><a href="${ytUrl}" target="_blank" rel="noopener">YouTube →</a><a href="${gUrl}" target="_blank" rel="noopener">Google →</a></div></div>`);
   grid.innerHTML = cards.join("");
 }
 document.getElementById("searchBtn").onclick = doSearch;
 document.getElementById("q").addEventListener("keydown", (e) => { if (e.key === "Enter") doSearch(); });
 
+const EXTRA_SPORTS = {
+  "Ciclismo": [
+    { name: "Eddy Merckx", pub: 9.8, critic: 9.9, source: "UCI / Tour de France Archive", bio: "Il Cannibale: dominio su Grand Tour, classiche monumento e record dell'ora." },
+    { name: "Fausto Coppi", pub: 9.6, critic: 9.7, source: "Giro d'Italia / CONI", bio: "Pioniere della preparazione scientifica e delle fughe solitarie in montagna." },
+    { name: "Tadej Pogačar", pub: 9.4, critic: 9.5, source: "UCI WorldTour", bio: "Polivalenza moderna tra tappe di montagna, cronometro e corse di un giorno." }
+  ],
+  "Pallavolo": [
+    { name: "Karch Kiraly", pub: 9.7, critic: 9.8, source: "FIVB / Volleyball Hall of Fame", bio: "Oro olimpico sia indoor sia nel beach volley, riferimento tecnico assoluto." },
+    { name: "Lorenzo Bernardi", pub: 9.5, critic: 9.6, source: "FIVB / Lega Volley", bio: "Visione di gioco, attacco e leadership nella generazione d'oro italiana." }
+  ],
+  "Nuoto": [
+    { name: "Michael Phelps", pub: 9.9, critic: 9.9, source: "World Aquatics / IOC", bio: "Record olimpico assoluto di medaglie e dominio tra stile libero, farfalla e misti." },
+    { name: "Katie Ledecky", pub: 9.6, critic: 9.7, source: "World Aquatics", bio: "Continuità decennale nel mezzofondo e resistenza fuori scala." }
+  ],
+  "Boxe": [
+    { name: "Muhammad Ali", pub: 9.9, critic: 9.9, source: "IBHOF / Ring Magazine", bio: "Impatto tecnico, carisma globale e trilogie storiche dei pesi massimi." },
+    { name: "Sugar Ray Robinson", pub: 9.6, critic: 9.8, source: "IBHOF", bio: "Riferimento pound-for-pound per eleganza, combinazioni e longevità." }
+  ],
+  "MMA / UFC": [
+    { name: "Jon Jones", pub: 9.4, critic: 9.6, source: "UFC Records", bio: "Completezza nella lotta, controllo della distanza e longevità al vertice." },
+    { name: "Georges St-Pierre", pub: 9.5, critic: 9.6, source: "UFC Hall of Fame", bio: "Strategia, jab e transizioni tra striking e grappling nei welter." }
+  ],
+  "MotoGP": [
+    { name: "Valentino Rossi", pub: 9.9, critic: 9.7, source: "FIM / MotoGP Archive", bio: "Titoli in più classi, duelli iconici e trasformazione culturale del motociclismo." },
+    { name: "Giacomo Agostini", pub: 9.6, critic: 9.8, source: "FIM World Championship", bio: "Palmarès iridato record tra 350 e 500." }
+  ],
+  "Padel": [
+    { name: "Fernando Belasteguín", pub: 9.6, critic: 9.7, source: "FIP / World Padel Archive", bio: "Oltre un decennio al numero uno con tattica, solidità e mentalità." },
+    { name: "Juan Lebrón", pub: 9.3, critic: 9.2, source: "Premier Padel", bio: "Esplosività fisica e gioco offensivo moderno." }
+  ]
+};
+
+const rData = { ...(typeof RANKINGS_DATA !== "undefined" ? RANKINGS_DATA : {}), ...EXTRA_SPORTS };
+const cats = Array.from(new Set([...(typeof RANKING_CATS !== "undefined" ? RANKING_CATS : []), ...Object.keys(EXTRA_SPORTS)]));
+const catSelect = document.getElementById("catSelect");
+cats.forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c; catSelect.appendChild(o); });
+
 function getCategorySource(cat) {
   const c = (cat || "").toLowerCase();
-  if (c.includes("calci")) return "Fonti: FIFA, France Football (Pallone d'Oro), IFFHS";
-  if (c.includes("basket") || c.includes("nba")) return "Fonti: NBA, Naismith Memorial Hall of Fame";
-  if (c.includes("tennis")) return "Fonti: ATP, WTA, Grand Slam Archive";
-  if (c.includes("f1") || c.includes("formula") || c.includes("motor")) return "Fonti: FIA, Formula 1 Official Records";
-  if (c.includes("film") || c.includes("cinema") || c.includes("regist")) return "Fonti: AFI, Academy Awards, IMDb/Metacritic";
-  if (c.includes("music") || c.includes("cant") || c.includes("band")) return "Fonti: Rolling Stone, Billboard, Grammy Archive";
-  return "Fonti: Archivi storici, enciclopedie e premi ufficiali";
+  if (c.includes("calci")) return "FIFA, France Football, IFFHS";
+  if (c.includes("basket") || c.includes("nba")) return "NBA, Hall of Fame";
+  if (c.includes("tennis")) return "ATP, WTA, Grand Slam";
+  if (c.includes("cicl")) return "UCI, Grand Tour Archive";
+  if (c.includes("moto")) return "FIM, MotoGP Archive";
+  if (c.includes("boxe") || c.includes("mma")) return "IBHOF, UFC Records";
+  return "Archivi ufficiali e enciclopedie";
 }
 
-const catSelect = document.getElementById("catSelect");
-const cats = typeof RANKING_CATS !== "undefined" ? RANKING_CATS : [];
-const rData = typeof RANKINGS_DATA !== "undefined" ? RANKINGS_DATA : {};
-cats.forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c; catSelect.appendChild(o); });
 function renderRank() {
   const c = catSelect.value, s = document.getElementById("rankSort").value, f = document.getElementById("rankSearch").value.trim().toLowerCase();
   const baseSrc = getCategorySource(c);
@@ -265,9 +241,9 @@ function renderRank() {
     avg: Number(((x.critic + x.pub) / 2).toFixed(2)),
     gap: Number(Math.abs(x.pub - x.critic).toFixed(2)),
     src: x.source || baseSrc,
-    bio: x.bio || x.note || `Profilo di riferimento in ${c}: impatto storico, continuità ai vertici e consenso tra critica e pubblico.`
+    bio: x.bio || x.note || `Analisi ${c}: incidenza competitiva, picco tecnico, continuità nel tempo e confronto tra consenso popolare e giudizio specialistico.`
   }));
-  if (f) list = list.filter((x) => x.name.toLowerCase().includes(f) || x.bio.toLowerCase().includes(f));
+  if (f) list = list.filter((x) => x.name.toLowerCase().includes(f) || x.bio.toLowerCase().includes(f) || x.src.toLowerCase().includes(f));
   list.sort((a, b) => s === "pub" ? b.pub - a.pub : s === "critic" ? b.critic - a.critic : s === "gap" ? b.gap - a.gap : b.avg - a.avg);
   document.getElementById("rankMeta").textContent = `${cats.length} cat · ${list.length} voci · ${baseSrc}`;
   const grid = document.getElementById("rankGrid");
@@ -276,12 +252,78 @@ function renderRank() {
       <div class="rank-row"><strong>#${i + 1} ${x.name}</strong><span class="pill ok">${x.avg}</span></div>
       <span class="muted">Pubblico ${x.pub} · Critica ${x.critic} · Divario ${x.gap}</span>
       <p class="muted">${x.bio}</p>
-      <span class="muted" style="font-size:11px;opacity:.85">${x.src}</span>
+      <span class="muted" style="font-size:11px;opacity:.88">Fonte: ${x.src}</span>
       <span class="pill" style="align-self:flex-start">Clicca per IA, foto, video &amp; Wikipedia →</span>
     </div>`).join("");
   grid.querySelectorAll(".clickable").forEach((el) => { el.onclick = () => searchTopic(el.dataset.topic); });
 }
 catSelect.onchange = document.getElementById("rankSort").onchange = document.getElementById("rankSearch").oninput = renderRank;
+
+// Spazio Studio: 10 materie x 5 anni + esercizi
+const STUDY_SUBJECTS = [
+  "Matematica", "Fisica", "Informatica", "Italiano", "Storia",
+  "Filosofia", "Inglese", "Chimica", "Biologia", "Economia & Diritto"
+];
+const STUDY_TOPICS = {
+  Matematica: ["Insiemi, equazioni e funzioni base", "Sistemi, radicali e geometria analitica", "Esponenziali, logaritmi e trigonometria", "Limiti, continuità e derivate", "Integrali, equazioni differenziali e calcolo delle probabilità"],
+  Fisica: ["Grandezze, vettori e cinematica", "Dinamica, lavoro ed energia", "Termodinamica e onde", "Elettromagnetismo e circuiti", "Relatività ristretta e fisica quantistica"],
+  Informatica: ["Algoritmi, flow-chart e basi binarie", "Strutture dati, array e complessità", "OOP, ricorsione e SQL", "Reti, protocolli HTTP e sicurezza", "API, architetture distribuite e machine learning"],
+  Italiano: ["Figure retoriche, metrica e narratologia", "Umanesimo, Rinascimento e teatro", "Illuminismo, Romanticismo e Leopardi", "Verismo, Decadentismo e Pirandello", "Ermetismo, Neorealismo e narrativa del Novecento"],
+  Storia: ["Civiltà antiche e Roma repubblicana", "Impero romano, Medioevo e feudalesimo", "Età moderna, scoperte e riforme", "Rivoluzioni, Risorgimento e imperialismo", "Novecento, guerre mondiali e globalizzazione"],
+  Filosofia: ["Presocratici, Socrate e Platone", "Aristotele ed Ellenismo", "Scolastica, Rivoluzione scientifica e Cartesio", "Illuminismo, Kant e Idealismo", "Marx, Nietzsche, esistenzialismo e filosofia analitica"],
+  Inglese: ["Grammar A2/B1 e lettura guidata", "Tenses, modali e scrittura descrittiva", "Passive, condizionali e analisi letteraria", "Reported speech, argomentazione e saggio", "Academic English, sintesi critica e dibattito"],
+  Chimica: ["Materia, atomo e tavola periodica", "Legami chimici e stechiometria", "Soluzioni, acidi, basi e termochimica", "Equilibrio chimico e cinetica", "Chimica organica, polimeri e biochimica"],
+  Biologia: ["Cellula, metabolismo e biodiversità", "Tessuti, apparati e omeostasi", "Genetica mendeliana e DNA", "Evoluzione, biotecnologie e fisiologia", "Ecologia, neurobiologia e genomica"],
+  "Economia & Diritto": ["Bisogni, mercato e Costituzione", "Impresa, bilancio e fonti del diritto", "Politica economica e contratti", "Mercati finanziari e diritto del lavoro", "Economia internazionale e diritto europeo"]
+};
+
+const subSel = document.getElementById("studySubject");
+STUDY_SUBJECTS.forEach((s) => { const o = document.createElement("option"); o.value = s; o.textContent = s; subSel.appendChild(o); });
+
+function renderStudy() {
+  const subj = subSel.value;
+  const yr = Number(document.getElementById("studyYear").value);
+  const topic = STUDY_TOPICS[subj][yr - 1];
+  document.getElementById("studyLesson").innerHTML = `
+    <span class="pill ok">${subj} · ${yr}° Anno</span>
+    <strong>Programma: ${topic}</strong>
+    <p class="muted"><strong>Spiegazione guidata:</strong> In ${yr}° anno di ${subj} il focus è su <em>${topic.toLowerCase()}</em>. Parti sempre dalle definizioni formali, collega un esempio concreto e verifica il risultato con un controllo dimensionale o testuale.</p>
+    <div class="actions"><button type="button" class="btn sm ghost" id="studyWikiBtn">Approfondisci su Ricerca &amp; AI →</button></div>`;
+  document.getElementById("studyWikiBtn").onclick = () => searchTopic(`${subj} ${topic}`);
+  renderStudyExercise();
+}
+
+function renderStudyExercise() {
+  const subj = subSel.value;
+  const yr = Number(document.getElementById("studyYear").value);
+  const topic = STUDY_TOPICS[subj][yr - 1];
+  const exBox = document.getElementById("studyExercise");
+  const options = [
+    { txt: `Applicare la regola centrale di "${topic}" verificando le ipotesi`, ok: true },
+    { txt: "Saltare le condizioni di esistenza e usare una formula a memoria", ok: false },
+    { txt: "Confondere il contesto storico/tecnico con un altro periodo", ok: false }
+  ].sort(() => Math.random() - 0.5);
+  exBox.innerHTML = `
+    <span class="pill gold">Esercizio · ${yr}° Anno</span>
+    <strong>Qual è il metodo corretto per risolvere un problema su "${topic}"?</strong>
+    ${options.map((o) => `<button type="button" class="opt" data-ok="${o.ok ? 1 : 0}">${o.txt}</button>`).join("")}
+    <p class="muted" id="exFeedback" style="margin-top:6px"></p>`;
+  exBox.querySelectorAll(".opt").forEach((btn) => {
+    btn.onclick = () => {
+      exBox.querySelectorAll(".opt").forEach((b) => { b.disabled = true; });
+      const fb = document.getElementById("exFeedback");
+      if (btn.dataset.ok === "1") {
+        btn.classList.add("ok"); wallet.credits += 15; saveWallet(); beep(760);
+        fb.textContent = "Corretto (+15 crediti): verificare ipotesi e metodo è sempre il primo passo.";
+      } else {
+        btn.classList.add("no"); exBox.querySelector('[data-ok="1"]').classList.add("ok"); beep(210);
+        fb.textContent = "Non proprio: controlla sempre le ipotesi di partenza prima di calcolare.";
+      }
+    };
+  });
+}
+subSel.onchange = document.getElementById("studyYear").onchange = renderStudy;
+document.getElementById("studyExerciseBtn").onclick = renderStudyExercise;
 
 const vids = typeof VIDEOS !== "undefined" ? VIDEOS : [];
 function renderVid() {
@@ -298,13 +340,7 @@ function renderVid() {
   }).join("");
   document.querySelectorAll(".playv").forEach((b) => { b.onclick = () => { activeEmbeds.add(b.dataset.id); renderVid(); }; });
   document.querySelectorAll(".setv").forEach((b) => {
-    b.onclick = () => {
-      const cur = customYt[b.dataset.id] || "";
-      const val = prompt("ID YouTube (es. dQw4w9WgXcQ) o vuoto per rimuovere:", cur);
-      if (val === null) return;
-      if (val.trim()) customYt[b.dataset.id] = val.trim(); else delete customYt[b.dataset.id];
-      store.set("hub50x_yt_v1", customYt); renderVid();
-    };
+    b.onclick = () => { const cur = customYt[b.dataset.id] || ""; const val = prompt("ID YouTube:", cur); if (val === null) return; if (val.trim()) customYt[b.dataset.id] = val.trim(); else delete customYt[b.dataset.id]; store.set("hub50x_yt_v1", customYt); renderVid(); };
   });
 }
 document.getElementById("vidCat").onchange = document.getElementById("vidSearch").oninput = renderVid;
@@ -322,8 +358,7 @@ function nextQuiz() {
       box.querySelectorAll(".opt").forEach((b) => { b.disabled = true; });
       if (btn.dataset.ok === "1") { btn.classList.add("ok"); qScore += 10; qStreak++; wallet.credits += 10; saveWallet(); beep(760); }
       else { btn.classList.add("no"); qStreak = 0; box.querySelector('[data-ok="1"]').classList.add("ok"); beep(200); }
-      document.getElementById("qScore").textContent = "Punti: " + qScore;
-      document.getElementById("qStreak").textContent = "Serie: " + qStreak;
+      document.getElementById("qScore").textContent = "Punti: " + qScore; document.getElementById("qStreak").textContent = "Serie: " + qStreak;
     };
   });
 }
@@ -334,67 +369,46 @@ function renderRec() {
   const c = document.getElementById("rCat").value, f = document.getElementById("rSearch").value.trim().toLowerCase();
   const list = recList.filter((r) => (c === "all" || r.cat === c) && (!f || r.name.toLowerCase().includes(f) || (r.ingredients || []).join(" ").toLowerCase().includes(f)));
   const grid = document.getElementById("rGrid");
-  grid.innerHTML = list.map((r) => {
-    const ing = (r.ingredients && r.ingredients.length) ? r.ingredients.join(", ") : "Ingredienti base di dispensa, olio EVO, sale e aromi";
-    const diff = r.diff || "Media";
-    return `
-      <div class="item clickable" data-topic="${r.name.replace(/"/g, "&quot;")}">
-        <div class="rank-row"><span class="pill">${r.cat} · ${r.time}</span><span class="pill gold">${diff}</span></div>
-        <strong>${r.name}</strong>
-        <p class="muted"><strong>Ingredienti:</strong> ${ing}</p>
-        <p class="muted">${r.steps.join(" ")}</p>
-        <span class="pill" style="align-self:flex-start">Clicca per foto, video &amp; Wikipedia →</span>
-      </div>`;
-  }).join("");
+  grid.innerHTML = list.map((r) => `
+    <div class="item clickable" data-topic="${r.name.replace(/"/g, "&quot;")}">
+      <div class="rank-row"><span class="pill">${r.cat} · ${r.time}</span><span class="pill gold">${r.diff || "Media"}</span></div>
+      <strong>${r.name}</strong>
+      <p class="muted"><strong>Ingredienti:</strong> ${(r.ingredients || ["Ingredienti base, olio EVO, sale, pepe"]).join(", ")}</p>
+      <p class="muted">${r.steps.join(" ")}</p>
+      <span class="pill" style="align-self:flex-start">Clicca per foto, video &amp; Wikipedia →</span>
+    </div>`).join("");
   grid.querySelectorAll(".clickable").forEach((el) => { el.onclick = () => searchTopic(el.dataset.topic); });
 }
 document.getElementById("rCat").onchange = document.getElementById("rSearch").oninput = renderRec;
 
 const PACKS = [
-  { id: "pack_gems_100", pack: "100 Gemme", price: "€1,99", g: 100, c: 0, note: "Ricarica rapida per potenziamenti" },
-  { id: "pack_gems_350", pack: "350 Gemme", price: "€4,99", g: 350, c: 0, note: "Bundle convenienza + bonus" },
-  { id: "pack_vip_pass", pack: "VIP Pass Crediti", price: "€9,99", g: 500, c: 1000, note: "Spinta massima su Doom & Arcade" },
-  { id: "conv", pack: "20 Gemme → 200 Cr", price: "20 Gemme", g: -20, c: 200, note: "Conversione interna wallet" }
+  { id: "pack_gems_100", pack: "100 Gemme", price: "€1,99", g: 100, c: 0, note: "Ricarica rapida" },
+  { id: "pack_gems_350", pack: "350 Gemme", price: "€4,99", g: 350, c: 0, note: "Bundle convenienza" },
+  { id: "pack_vip_pass", pack: "VIP Pass Crediti", price: "€9,99", g: 500, c: 1000, note: "Boost completo" },
+  { id: "conv", pack: "20 Gemme → 200 Cr", price: "20 Gemme", g: -20, c: 200, note: "Conversione interna" }
 ];
 function renderWeapons() {
   document.getElementById("weaponGrid").innerHTML = WEAPONS.map((w) => {
-    const own = wallet.weapons.includes(w.id), eq = wallet.eq === w.id, lv = wallet.wlv[w.id] || 1;
-    const up = wallet.isOwner ? 0 : lv * 110;
-    const cost = wallet.isOwner ? 0 : w.cost;
-    const dmg = Math.round(w.dmg * (1 + (lv - 1) * 0.25));
-    return `<div class="item"><strong>${w.name} Lv.${lv}</strong><p class="muted">Dmg ${dmg} · Ammo ${w.ammo}</p>${
-      own ? `<div class="actions"><button type="button" class="btn ${eq ? "ok" : "ghost"} weq" data-id="${w.id}">${eq ? "Equip" : "Usa"}</button>${lv < 5 ? `<button type="button" class="btn gold wup" data-id="${w.id}">${wallet.isOwner ? "Up (GRATIS)" : `Up (${up})`}</button>` : ""}</div>`
-          : `<button type="button" class="btn gold wbuy" data-id="${w.id}">${wallet.isOwner ? "Sblocca (GRATIS)" : `Compra (${cost})`}</button>`
-    }</div>`;
+    const own = wallet.weapons.includes(w.id), eq = wallet.eq === w.id, lv = wallet.wlv[w.id] || 1, up = wallet.isOwner ? 0 : lv * 110, cost = wallet.isOwner ? 0 : w.cost;
+    return `<div class="item"><strong>${w.name} Lv.${lv}</strong><p class="muted">Dmg ${Math.round(w.dmg * (1 + (lv - 1) * 0.25))} · Ammo ${w.ammo}</p>${own ? `<div class="actions"><button type="button" class="btn ${eq ? "ok" : "ghost"} weq" data-id="${w.id}">${eq ? "Equip" : "Usa"}</button>${lv < 5 ? `<button type="button" class="btn gold wup" data-id="${w.id}">${wallet.isOwner ? "Up (GRATIS)" : `Up (${up})`}</button>` : ""}</div>` : `<button type="button" class="btn gold wbuy" data-id="${w.id}">${wallet.isOwner ? "Sblocca (GRATIS)" : `Compra (${cost})`}</button>`}</div>`;
   }).join("");
   document.querySelectorAll(".weq").forEach((b) => { b.onclick = () => { wallet.eq = b.dataset.id; doom.setAmmoForEq(); saveWallet(); }; });
   document.querySelectorAll(".wup").forEach((b) => { b.onclick = () => { const id = b.dataset.id, lv = wallet.wlv[id] || 1, c = wallet.isOwner ? 0 : lv * 110; if (wallet.credits < c) return alert("Crediti insufficienti"); wallet.credits -= c; wallet.wlv[id] = lv + 1; saveWallet(); }; });
   document.querySelectorAll(".wbuy").forEach((b) => { b.onclick = () => { const w = WEAPONS.find((x) => x.id === b.dataset.id); const c = wallet.isOwner ? 0 : w.cost; if (wallet.credits < c) return alert("Crediti insufficienti"); wallet.credits -= c; wallet.weapons.push(w.id); wallet.eq = w.id; doom.setAmmoForEq(); saveWallet(); }; });
 }
 function renderPerks() {
-  document.getElementById("perkGrid").innerHTML = PERKS.map((p) => {
-    const cost = wallet.isOwner ? 0 : p.cost;
-    return `<div class="item"><strong>${p.name}</strong><p class="muted">${p.desc}</p>${wallet.perks.includes(p.id) ? `<span class="pill ok">Attivo</span>` : `<button type="button" class="btn gold pb" data-id="${p.id}">${wallet.isOwner ? "Attiva (GRATIS)" : `Compra (${cost})`}</button>`}</div>`;
-  }).join("");
+  document.getElementById("perkGrid").innerHTML = PERKS.map((p) => `<div class="item"><strong>${p.name}</strong><p class="muted">${p.desc}</p>${wallet.perks.includes(p.id) ? `<span class="pill ok">Attivo</span>` : `<button type="button" class="btn gold pb" data-id="${p.id}">${wallet.isOwner ? "Attiva (GRATIS)" : `Compra (${p.cost})`}</button>`}</div>`).join("");
   document.querySelectorAll(".pb").forEach((b) => { b.onclick = () => { const p = PERKS.find((x) => x.id === b.dataset.id); const c = wallet.isOwner ? 0 : p.cost; if (wallet.credits < c) return alert("Crediti insufficienti"); wallet.credits -= c; wallet.perks.push(p.id); saveWallet(); }; });
 }
 function renderIap() {
-  document.getElementById("iapGrid").innerHTML = PACKS.map((p) => {
-    const labelPrice = (wallet.isOwner && p.id !== "conv") ? "GRATIS (Owner)" : p.price;
-    const btnText = (wallet.isOwner && p.id !== "conv") ? "Riscatta gratis" : "Acquista";
-    return `<div class="item"><strong>${p.pack}</strong><p class="muted">${p.note}</p><span class="pill gold">${labelPrice}</span><button type="button" class="btn gold ib" data-id="${p.id}">${btnText}</button></div>`;
-  }).join("");
+  document.getElementById("iapGrid").innerHTML = PACKS.map((p) => `<div class="item"><strong>${p.pack}</strong><p class="muted">${p.note}</p><span class="pill gold">${(wallet.isOwner && p.id !== "conv") ? "GRATIS (Owner)" : p.price}</span><button type="button" class="btn gold ib" data-id="${p.id}">${(wallet.isOwner && p.id !== "conv") ? "Riscatta gratis" : "Acquista"}</button></div>`).join("");
   document.querySelectorAll(".ib").forEach((b) => {
     b.onclick = async () => {
       const p = PACKS.find((x) => x.id === b.dataset.id);
       if (p.id === "conv") { if (wallet.gems < 20) return alert("Servono 20 gemme"); wallet.gems -= 20; wallet.credits += 200; saveWallet(); return; }
       const base = (wallet.workerUrl || "").replace(/\/+$/, "");
       if (base && !wallet.isOwner) {
-        try {
-          const r = await fetch(`${base}/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ packId: p.id, playerId: wallet.playerId || "player-demo-1" }) });
-          const j = await r.json();
-          if (j.url) { window.open(j.url, "_blank", "noopener"); return; }
-        } catch {}
+        try { const r = await fetch(`${base}/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ packId: p.id, playerId: wallet.playerId || "player-demo-1" }) }); const j = await r.json(); if (j.url) { window.open(j.url, "_blank", "noopener"); return; } } catch {}
       }
       wallet.gems += p.g; wallet.credits += p.c;
       wallet.receipts = [{ id: (wallet.isOwner ? "VIP" : "T") + Date.now().toString().slice(-5), pack: p.pack }, ...wallet.receipts].slice(0, 5);
@@ -404,23 +418,19 @@ function renderIap() {
 }
 document.getElementById("ownerToggleBtn").onclick = () => {
   if (wallet.isOwner) { wallet.isOwner = false; saveWallet(); return; }
-  const code = document.getElementById("ownerCodeInput").value.trim();
-  if (code !== OWNER_PIN) return alert("Codice Owner non valido");
-  wallet.isOwner = true;
-  document.getElementById("ownerCodeInput").value = "";
-  saveWallet();
+  if (document.getElementById("ownerCodeInput").value.trim() !== OWNER_PIN) return alert("Codice Owner non valido");
+  wallet.isOwner = true; document.getElementById("ownerCodeInput").value = ""; saveWallet();
 };
 document.getElementById("saveCfg").onclick = async () => {
   wallet.workerUrl = document.getElementById("checkoutUrl").value.trim().replace(/\/+$/, "");
   wallet.playerId = document.getElementById("playerIdInput").value.trim() || "player-demo-1";
   wallet.email = document.getElementById("contactEmailInput").value.trim() || fallbackEmail;
-  saveWallet();
-  await syncBalanceFromWorker();
+  saveWallet(); await syncBalanceFromWorker();
 };
 
-document.getElementById("gameGrid").innerHTML = GAMES.map((g) => `<div class="item"><strong>${g.toUpperCase()}</strong><button type="button" class="btn ok gg" data-g="${g}">Gioca</button></div>`).join("");
+document.getElementById("gameGrid").innerHTML = GAMES.map((g) => `<div class="item"><strong>${g.name}</strong><button type="button" class="btn ok gg" data-g="${g.id}">Gioca</button></div>`).join("");
 document.querySelectorAll(".gg").forEach((b) => { b.onclick = () => arcade.start(b.dataset.g); });
 document.getElementById("stopGameBtn").onclick = () => arcade.stop();
 
 document.getElementById("audioBtn").onclick = () => { audioOn = !audioOn; document.getElementById("audioBtn").textContent = "Audio: " + (audioOn ? "ON" : "OFF"); };
-saveWallet(); renderRank(); renderVid(); renderRec(); nextQuiz(); doom.loadLevel(0); doSearch(); updateLoopBadge(); syncBalanceFromWorker();
+saveWallet(); renderRank(); renderVid(); renderRec(); renderStudy(); nextQuiz(); doom.loadLevel(0); doSearch(); updateLoopBadge(); syncBalanceFromWorker();
