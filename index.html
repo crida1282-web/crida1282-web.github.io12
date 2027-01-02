@@ -2,8 +2,9 @@
 <html lang="it">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=<meta name="google-site-verification" content="kxM5Kb3DL2kq7Pq3_orPMCjDukJi98Pd0Ivc12C7P3Y" />
-  <title>Hub 50x — Classifiche GOAT, Open World, Arcade &amp; Ricerca AI</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="google-site-verification" content="kxM5Kb3DL2kq7Pq3_orPMCjDukJi98Pd0Ivc12C7P3Y" />
+  <title>Hub 50x</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -11,7 +12,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Hub 50x</h1>
-        <p>50 GOAT · 50 video · 20 giochi · GTA Mode · Studio 1°–5° · 50 quiz · 50 ricette</p>
+        <p>50 classifiche M/F · 50 video · 20 giochi · GTA Open World · Studio 1°–5° · 50 quiz · 50 ricette</p>
       </div>
       <div class="hud-pills">
         <span id="walletBadge" class="pill gold">Crediti: 500 · Gemme: 0</span>
@@ -24,16 +25,16 @@
       <button class="tab active" data-tab="search" type="button">Ricerca &amp; AI</button>
       <button class="tab" data-tab="rankings" type="button">Classifiche (50)</button>
       <button class="tab" data-tab="videos" type="button">Video (50)</button>
-      <button class="tab" data-tab="doom" type="button">GTA Mode</button>
+      <button class="tab" data-tab="doom" type="button">GTA Open World</button>
       <button class="tab" data-tab="games" type="button">Giochi (20)</button>
       <button class="tab" data-tab="study" type="button">Studio (1°–5°)</button>
       <button class="tab" data-tab="quiz" type="button">Quiz (50)</button>
       <button class="tab" data-tab="recipes" type="button">Ricette (50)</button>
-      <button class="tab" data-tab="shop" type="button">Shop</button>
+      <button class="tab" data-tab="shop" type="button">Shop &amp; Sponsor</button>
     </nav>
 
     <section class="searchbar card">
-      <input id="q" type="search" value="" placeholder="Cerca GOAT, film, piatto, Wikipedia, libri..." />
+      <input id="q" type="search" value="" placeholder="Cerca GOAT, film, piatto, Wikipedia, YouTube..." />
       <div class="actions">
         <button id="searchBtn" class="btn" type="button">Cerca + AI</button>
         <a id="wikiLink" class="pill ok" href="https://it.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>
@@ -47,9 +48,9 @@
         <div class="card">
           <div class="card-head">
             <strong id="aiTitle">Riassunto AI</strong>
-            <span id="spellBadge" class="pill">Auto-fix attivo</span>
+            <span id="spellBadge" class="pill">Pronto</span>
           </div>
-          <p id="aiBody" class="muted">Pronto.</p>
+          <p id="aiBody" class="muted">In attesa di ricerca.</p>
           <div id="quickChips" class="actions"></div>
         </div>
         <div id="searchGrid" class="grid"></div>
@@ -58,19 +59,17 @@
       <section id="tab-rankings" class="panel">
         <div class="card toolbar">
           <select id="catSelect"></select>
-          <select id="rankSort">
-            <option value="avg">Media GOAT</option>
-            <option value="pub">Pubblico</option>
-            <option value="critic">Critica</option>
-            <option value="gap">Divario</option>
-          </select>
           <select id="rankGender">
-            <option value="all">Tutti (M/F/U)</option>
+            <option value="all">M + F</option>
             <option value="M">Maschile</option>
             <option value="F">Femminile</option>
-            <option value="U">Generale / Opera</option>
           </select>
-          <input id="rankSearch" type="search" placeholder="Filtra nome, bio o fonte..." />
+          <select id="rankSort">
+            <option value="avg">Media</option>
+            <option value="pub">Pubblico</option>
+            <option value="critic">Critica</option>
+          </select>
+          <input id="rankSearch" type="search" placeholder="Filtra nome o bio..." />
           <span id="rankMeta" class="muted"></span>
         </div>
         <div id="rankGrid" class="grid rich"></div>
@@ -80,13 +79,11 @@
         <div class="card toolbar">
           <select id="vidCat">
             <option value="all">Tutti (50)</option>
-            <option value="sport">Sport</option>
-            <option value="motors">Motori</option>
-            <option value="cinema">Cinema &amp; Tech</option>
-            <option value="gaming">Gaming</option>
             <option value="kids">Bambini</option>
+            <option value="teens">Ragazzi</option>
+            <option value="dads">Papà</option>
           </select>
-          <input id="vidSearch" type="search" placeholder="Filtra tra i 50 video..." />
+          <input id="vidSearch" type="search" placeholder="Filtra video..." />
           <span id="vidMeta" class="muted"></span>
         </div>
         <div id="vidGrid" class="grid"></div>
@@ -95,7 +92,7 @@
       <section id="tab-doom" class="panel">
         <div class="card">
           <div class="toolbar">
-            <button id="doomBtn" class="btn" type="button">Avvia GTA Mode</button>
+            <button id="doomBtn" class="btn" type="button">Avvia Open World</button>
             <button id="doomReload" class="btn ghost" type="button">Ricarica (R)</button>
             <button id="doomMed" class="btn ok" type="button">Medkit (40)</button>
             <button id="doomArm" class="btn gold" type="button">Armatura (60)</button>
@@ -113,7 +110,7 @@
             <button class="btn danger" id="dFire" type="button">🔥 SPARA</button>
           </div>
           <details class="armory">
-            <summary>Arsenale &amp; Potenziamenti</summary>
+            <summary>Arsenale</summary>
             <div id="weaponGrid" class="grid compact" style="margin-top:8px"></div>
           </details>
         </div>
@@ -151,7 +148,7 @@
       <section id="tab-study" class="panel">
         <div class="card">
           <div class="card-head">
-            <strong>Spazio Studio — Superiori (1°–5° Anno)</strong>
+            <strong>Area Studio (1°–5° Anno)</strong>
             <span class="pill ok">10 Materie</span>
           </div>
           <div class="toolbar">
@@ -193,13 +190,13 @@
         <div class="card toolbar">
           <select id="rCat">
             <option value="all">Tutte (50)</option>
-            <option value="Mamme">Mamme</option>
+            <option value="Veloci">Veloci</option>
             <option value="Primi">Primi</option>
             <option value="Secondi">Secondi</option>
             <option value="Dolci">Dolci</option>
-            <option value="Mondo">Mondo</option>
+            <option value="Famiglia">Famiglia</option>
           </select>
-          <input id="rSearch" type="search" placeholder="Cerca ricetta o ingrediente..." />
+          <input id="rSearch" type="search" placeholder="Cerca ricetta..." />
         </div>
         <div id="rGrid" class="grid rich"></div>
       </section>
@@ -208,25 +205,22 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <strong>Shop &amp; Monetizzazione</strong>
+              <strong>Shop &amp; Sponsorizzazioni</strong>
               <p class="muted">Contatto: <a id="shopEmail" href="mailto:dagostinoger76@gmail.com">dagostinoger76@gmail.com</a></p>
             </div>
             <span id="ownerBadge" class="pill warn">Standard</span>
           </div>
           <div class="toolbar">
             <input id="ownerCodeInput" type="password" placeholder="Codice Owner (OWNER-50X)" />
-            <button id="ownerToggleBtn" class="btn gold" type="button">Attiva/Disattiva Owner</button>
+            <button id="ownerToggleBtn" class="btn gold" type="button">Owner VIP</button>
+            <input id="workerUrlInput" type="url" placeholder="URL Checkout/Sponsor (opzionale)" />
+            <button id="saveWorkerBtn" class="btn ok" type="button">Salva</button>
           </div>
           <div id="iapGrid" class="grid compact"></div>
           <p id="receipts" class="muted">Ricevute: nessuna</p>
         </div>
       </section>
     </main>
-
-    <footer class="footer">
-      <span>Hub 50x</span>
-      <span>GitHub Pages · Build autonoma</span>
-    </footer>
   </div>
 
   <script src="data.js"></script>
