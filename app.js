@@ -4,11 +4,13 @@ const store = {
 };
 
 const fallbackEmail = typeof DEFAULT_EMAIL === "string" ? DEFAULT_EMAIL : "dagostinoger76@gmail.com";
+const OWNER_PIN = "OWNER-50X";
 
 let wallet = store.get("hub50x_wallet_v1", {
   credits: 500, gems: 0, weapons: ["pistol"], eq: "pistol",
   wlv: { pistol: 1, shotgun: 1, rifle: 1, plasma: 1, rail: 1 },
-  perks: [], receipts: [], workerUrl: "", playerId: "player-demo-1", email: fallbackEmail
+  perks: [], receipts: [], workerUrl: "", playerId: "player-demo-1",
+  email: fallbackEmail, isOwner: false
 });
 let customYt = store.get("hub50x_yt_v1", {});
 const activeEmbeds = new Set();
@@ -44,8 +46,13 @@ function saveWallet() {
   store.set("hub50x_wallet_v1", wallet);
   document.getElementById("walletBadge").textContent = `Crediti: ${wallet.credits} · Gemme: ${wallet.gems}`;
   const em = wallet.email || fallbackEmail;
-  const fe = document.getElementById("footerEmail");
-  fe.textContent = em; fe.href = "mailto:" + em;
+  const se = document.getElementById("shopEmail");
+  if (se) { se.textContent = em; se.href = "mailto:" + em; }
+  const ob = document.getElementById("ownerBadge");
+  if (ob) {
+    ob.textContent = wallet.isOwner ? "Owner VIP (Gratis per te)" : "Utente Standard (A pagamento)";
+    ob.className = wallet.isOwner ? "pill ok" : "pill warn";
+  }
   document.getElementById("checkoutUrl").value = wallet.workerUrl || "";
   document.getElementById("playerIdInput").value = wallet.playerId || "player-demo-1";
   document.getElementById("contactEmailInput").value = em;
@@ -93,6 +100,43 @@ const SEARCH_SUGGESTIONS = [
   "Storia del calcio", "Leonardo da Vinci", "Formula 1", "Cucina napoletana"
 ];
 
+function collectGoatNames() {
+  const out = [];
+  const data = typeof RANKINGS_DATA !== "undefined" ? RANKINGS_DATA : {};
+  Object.values(data).forEach((arr) => {
+    if (Array.isArray(arr)) arr.forEach((x) => x?.name && out.push(x.name));
+  });
+  return out;
+}
+
+function similarity(a, b) {
+  a = a.toLowerCase(); b = b.toLowerCase();
+  if (a === b) return 1;
+  if (b.includes(a) || a.includes(b)) return 0.85;
+  const setA = new Set(a.split("")), setB = new Set(b.split(""));
+  let inter = 0;
+  setA.forEach((ch) => { if (setB.has(ch)) inter++; });
+  return inter / Math.max(setA.size, setB.size, 1);
+}
+
+async function autocorrectQuery(q) {
+  const names = collectGoatNames();
+  let bestLocal = null, bestScore = 0;
+  for (const n of names) {
+    const sc = similarity(q, n);
+    if (sc > bestScore) { bestScore = sc; bestLocal = n; }
+  }
+  if (bestLocal && bestScore >= 0.72 && bestLocal.toLowerCase() !== q.toLowerCase()) {
+    return { query: bestLocal, corrected: true, from: "GOAT" };
+  }
+  const os = await jget("https://it.wikipedia.org/w/api.php?action=opensearch&search=" + encodeURIComponent(q) + "&limit=1&namespace=0&format=json&origin=*");
+  const sug = os?.[1]?.[0];
+  if (sug && sug.toLowerCase() !== q.toLowerCase()) {
+    return { query: sug, corrected: true, from: "Wikipedia" };
+  }
+  return { query: q, corrected: false, from: "" };
+}
+
 const qInput = document.getElementById("q");
 if (qInput && !qInput.value) {
   const hint = SEARCH_SUGGESTIONS[Math.floor(Math.random() * SEARCH_SUGGESTIONS.length)];
@@ -100,20 +144,34 @@ if (qInput && !qInput.value) {
 }
 
 async function doSearch() {
-  let q = document.getElementById("q").value.trim();
-  if (!q) {
-    q = SEARCH_SUGGESTIONS[Math.floor(Math.random() * SEARCH_SUGGESTIONS.length)];
-    document.getElementById("q").value = q;
+  let rawQ = document.getElementById("q").value.trim();
+  if (!rawQ) {
+    rawQ = SEARCH_SUGGESTIONS[Math.floor(Math.random() * SEARCH_SUGGESTIONS.length)];
+    document.getElementById("q").value = rawQ;
   }
+
+  const aiTitle = document.getElementById("aiTitle");
+  const aiBody = document.getElementById("aiBody");
+  const spellBadge = document.getElementById("spellBadge");
+  const grid = document.getElementById("searchGrid");
+
+  const fix = await autocorrectQuery(rawQ);
+  const q = fix.query;
+  if (fix.corrected) {
+    document.getElementById("q").value = q;
+    spellBadge.textContent = `Corretto: "${rawQ}" → "${q}"`;
+    spellBadge.className = "pill ok";
+  } else {
+    spellBadge.textContent = "Auto-fix attivo";
+    spellBadge.className = "pill";
+  }
+
   const enc = encodeURIComponent(q);
   const gUrl = "https://www.google.com/search?q=" + enc;
   const ytUrl = "https://www.youtube.com/results?search_query=" + enc;
   document.getElementById("gLink").href = gUrl;
   document.getElementById("ytLink").href = ytUrl;
 
-  const aiTitle = document.getElementById("aiTitle");
-  const aiBody = document.getElementById("aiBody");
-  const grid = document.getElementById("searchGrid");
   aiTitle.textContent = `Ricerca in corso: "${q}"`;
   aiBody.textContent = "Interrogazione Wikipedia, DuckDuckGo e OpenLibrary...";
 
@@ -241,35 +299,44 @@ function renderRec() {
 document.getElementById("rCat").onchange = document.getElementById("rSearch").oninput = renderRec;
 
 const PACKS = [
-  { id: "pack_gems_100", pack: "100 Gemme (Test)", price: "€1,99", g: 100, c: 0 },
-  { id: "pack_gems_350", pack: "350 Gemme (Test)", price: "€4,99", g: 350, c: 0 },
+  { id: "pack_gems_100", pack: "100 Gemme", price: "€1,99", g: 100, c: 0 },
+  { id: "pack_gems_350", pack: "350 Gemme", price: "€4,99", g: 350, c: 0 },
   { id: "conv", pack: "20 Gemme → 200 Cr", price: "20 Gemme", g: -20, c: 200 }
 ];
 function renderWeapons() {
   document.getElementById("weaponGrid").innerHTML = WEAPONS.map((w) => {
-    const own = wallet.weapons.includes(w.id), eq = wallet.eq === w.id, lv = wallet.wlv[w.id] || 1, up = lv * 110;
+    const own = wallet.weapons.includes(w.id), eq = wallet.eq === w.id, lv = wallet.wlv[w.id] || 1;
+    const up = wallet.isOwner ? 0 : lv * 110;
+    const cost = wallet.isOwner ? 0 : w.cost;
     const dmg = Math.round(w.dmg * (1 + (lv - 1) * 0.25));
     return `<div class="item"><strong>${w.name} Lv.${lv}</strong><p class="muted">Dmg ${dmg} · Ammo ${w.ammo}</p>${
-      own ? `<div class="actions"><button type="button" class="btn ${eq ? "ok" : "ghost"} weq" data-id="${w.id}">${eq ? "Equip" : "Usa"}</button>${lv < 5 ? `<button type="button" class="btn gold wup" data-id="${w.id}">Up (${up})</button>` : ""}</div>`
-          : `<button type="button" class="btn gold wbuy" data-id="${w.id}">Compra (${w.cost})</button>`
+      own ? `<div class="actions"><button type="button" class="btn ${eq ? "ok" : "ghost"} weq" data-id="${w.id}">${eq ? "Equip" : "Usa"}</button>${lv < 5 ? `<button type="button" class="btn gold wup" data-id="${w.id}">${wallet.isOwner ? "Up (GRATIS)" : `Up (${up})`}</button>` : ""}</div>`
+          : `<button type="button" class="btn gold wbuy" data-id="${w.id}">${wallet.isOwner ? "Sblocca (GRATIS)" : `Compra (${cost})`}</button>`
     }</div>`;
   }).join("");
   document.querySelectorAll(".weq").forEach((b) => { b.onclick = () => { wallet.eq = b.dataset.id; doom.setAmmoForEq(); saveWallet(); }; });
-  document.querySelectorAll(".wup").forEach((b) => { b.onclick = () => { const id = b.dataset.id, lv = wallet.wlv[id] || 1, c = lv * 110; if (wallet.credits < c) return alert("Crediti insufficienti"); wallet.credits -= c; wallet.wlv[id] = lv + 1; saveWallet(); }; });
-  document.querySelectorAll(".wbuy").forEach((b) => { b.onclick = () => { const w = WEAPONS.find((x) => x.id === b.dataset.id); if (wallet.credits < w.cost) return alert("Crediti insufficienti"); wallet.credits -= w.cost; wallet.weapons.push(w.id); wallet.eq = w.id; doom.setAmmoForEq(); saveWallet(); }; });
+  document.querySelectorAll(".wup").forEach((b) => { b.onclick = () => { const id = b.dataset.id, lv = wallet.wlv[id] || 1, c = wallet.isOwner ? 0 : lv * 110; if (wallet.credits < c) return alert("Crediti insufficienti"); wallet.credits -= c; wallet.wlv[id] = lv + 1; saveWallet(); }; });
+  document.querySelectorAll(".wbuy").forEach((b) => { b.onclick = () => { const w = WEAPONS.find((x) => x.id === b.dataset.id); const c = wallet.isOwner ? 0 : w.cost; if (wallet.credits < c) return alert("Crediti insufficienti"); wallet.credits -= c; wallet.weapons.push(w.id); wallet.eq = w.id; doom.setAmmoForEq(); saveWallet(); }; });
 }
 function renderPerks() {
-  document.getElementById("perkGrid").innerHTML = PERKS.map((p) => `<div class="item"><strong>${p.name}</strong><p class="muted">${p.desc}</p>${wallet.perks.includes(p.id) ? `<span class="pill ok">Attivo</span>` : `<button type="button" class="btn gold pb" data-id="${p.id}">Compra (${p.cost})</button>`}</div>`).join("");
-  document.querySelectorAll(".pb").forEach((b) => { b.onclick = () => { const p = PERKS.find((x) => x.id === b.dataset.id); if (wallet.credits < p.cost) return alert("Crediti insufficienti"); wallet.credits -= p.cost; wallet.perks.push(p.id); saveWallet(); }; });
+  document.getElementById("perkGrid").innerHTML = PERKS.map((p) => {
+    const cost = wallet.isOwner ? 0 : p.cost;
+    return `<div class="item"><strong>${p.name}</strong><p class="muted">${p.desc}</p>${wallet.perks.includes(p.id) ? `<span class="pill ok">Attivo</span>` : `<button type="button" class="btn gold pb" data-id="${p.id}">${wallet.isOwner ? "Attiva (GRATIS)" : `Compra (${cost})`}</button>`}</div>`;
+  }).join("");
+  document.querySelectorAll(".pb").forEach((b) => { b.onclick = () => { const p = PERKS.find((x) => x.id === b.dataset.id); const c = wallet.isOwner ? 0 : p.cost; if (wallet.credits < c) return alert("Crediti insufficienti"); wallet.credits -= c; wallet.perks.push(p.id); saveWallet(); }; });
 }
 function renderIap() {
-  document.getElementById("iapGrid").innerHTML = PACKS.map((p) => `<div class="item"><strong>${p.pack}</strong><span class="pill gold">${p.price}</span><button type="button" class="btn gold ib" data-id="${p.id}">Acquista</button></div>`).join("");
+  document.getElementById("iapGrid").innerHTML = PACKS.map((p) => {
+    const labelPrice = (wallet.isOwner && p.id !== "conv") ? "GRATIS (Owner)" : p.price;
+    const btnText = (wallet.isOwner && p.id !== "conv") ? "Riscatta gratis" : "Acquista";
+    return `<div class="item"><strong>${p.pack}</strong><span class="pill gold">${labelPrice}</span><button type="button" class="btn gold ib" data-id="${p.id}">${btnText}</button></div>`;
+  }).join("");
   document.querySelectorAll(".ib").forEach((b) => {
     b.onclick = async () => {
       const p = PACKS.find((x) => x.id === b.dataset.id);
       if (p.id === "conv") { if (wallet.gems < 20) return alert("Servono 20 gemme"); wallet.gems -= 20; wallet.credits += 200; saveWallet(); return; }
       const base = (wallet.workerUrl || "").replace(/\/+$/, "");
-      if (base) {
+      if (base && !wallet.isOwner) {
         try {
           const r = await fetch(`${base}/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ packId: p.id, playerId: wallet.playerId || "player-demo-1" }) });
           const j = await r.json();
@@ -277,11 +344,23 @@ function renderIap() {
         } catch {}
       }
       wallet.gems += p.g; wallet.credits += p.c;
-      wallet.receipts = [{ id: "T" + Date.now().toString().slice(-5), pack: p.pack }, ...wallet.receipts].slice(0, 5);
+      wallet.receipts = [{ id: (wallet.isOwner ? "VIP" : "T") + Date.now().toString().slice(-5), pack: p.pack }, ...wallet.receipts].slice(0, 5);
       saveWallet();
     };
   });
 }
+document.getElementById("ownerToggleBtn").onclick = () => {
+  if (wallet.isOwner) {
+    wallet.isOwner = false;
+    saveWallet();
+    return;
+  }
+  const code = document.getElementById("ownerCodeInput").value.trim();
+  if (code !== OWNER_PIN) return alert("Codice Owner non valido");
+  wallet.isOwner = true;
+  document.getElementById("ownerCodeInput").value = "";
+  saveWallet();
+};
 document.getElementById("saveCfg").onclick = async () => {
   wallet.workerUrl = document.getElementById("checkoutUrl").value.trim().replace(/\/+$/, "");
   wallet.playerId = document.getElementById("playerIdInput").value.trim() || "player-demo-1";
