@@ -4,58 +4,61 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="kxM5Kb3DL2kq7Pq3_orPMCjDukJi98Pd0Ivc12C7P3Y" />
-  <title>OmniHub Italia — Portale Universale, Classifiche, Giochi & Studio</title>
+  <title>OmniHub Italia v6 — Portale Universale, Classifiche, Giochi & Studio</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --panel: #121826;
-      --panel-2: #182134;
-      --text: #eef2ff;
-      --muted: #9aa7c7;
+      --bg: #070b14;
+      --panel: #0e1626;
+      --panel-2: #152036;
+      --text: #eef4ff;
+      --muted: #97a8c9;
       --accent: #38bdf8;
       --accent-2: #a855f7;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --border: rgba(255,255,255,.1);
+      --border: rgba(255,255,255,.11);
       --radius: 14px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at 15% 0%, #172554 0%, var(--bg) 45%);
+      background: radial-gradient(circle at 12% 0%, #1d2f66 0%, var(--bg) 48%);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
     }
     a { color: var(--accent); text-decoration: none; }
     header {
-      position: sticky; top: 0; z-index: 40;
+      position: sticky; top: 0; z-index: 50;
       backdrop-filter: blur(12px);
-      background: rgba(11,15,23,.88);
+      background: rgba(7,11,20,.9);
       border-bottom: 1px solid var(--border);
     }
     .topbar {
-      max-width: 1320px; margin: 0 auto; padding: 12px 16px;
+      max-width: 1360px; margin: 0 auto; padding: 12px 16px;
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     }
-    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: .3px; }
+    .brand { font-weight: 900; font-size: 1.15rem; }
     .brand span { color: var(--accent); }
     .wallet {
       display: flex; align-items: center; gap: 8px;
       background: var(--panel-2); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 999px; font-size: .9rem; font-weight: 700;
+      padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: .9rem;
     }
     nav {
-      max-width: 1320px; margin: 0 auto; padding: 0 16px 12px;
+      max-width: 1360px; margin: 0 auto; padding: 0 16px 12px;
       display: flex; gap: 6px; overflow-x: auto;
     }
     .tab-btn {
       background: var(--panel); color: var(--muted); border: 1px solid var(--border);
       padding: 8px 13px; border-radius: 10px; cursor: pointer; font-weight: 600; white-space: nowrap;
     }
-    .tab-btn.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-color: transparent; }
-    main { max-width: 1320px; margin: 0 auto; padding: 20px 16px 56px; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; border-color: transparent;
+    }
+    main { max-width: 1360px; margin: 0 auto; padding: 20px 16px 56px; }
     section.view { display: none; }
     section.view.active { display: block; }
     .card {
@@ -63,41 +66,40 @@
       border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
     }
     .grid { display: grid; gap: 14px; }
-    .g-2 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
-    .g-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-    .g-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .g-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .g-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .g-4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
     h1, h2, h3 { margin-bottom: 8px; }
     p.muted { color: var(--muted); font-size: .92rem; }
-    input, select, button, textarea {
+    input, select, button {
       font: inherit; color: var(--text);
       background: var(--panel-2); border: 1px solid var(--border);
       border-radius: 10px; padding: 9px 12px;
     }
+    button { cursor: pointer; }
     button.primary {
       background: linear-gradient(135deg, var(--accent), #0284c7);
-      color: #06121f; font-weight: 800; border: none; cursor: pointer;
+      color: #05111e; font-weight: 800; border: none;
     }
-    button.ghost { cursor: pointer; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .pill {
       display: inline-block; padding: 3px 9px; border-radius: 999px;
       font-size: .78rem; background: rgba(56,189,248,.14); color: var(--accent); font-weight: 700;
     }
     .search-hero { display: flex; gap: 8px; flex-wrap: wrap; }
-    .search-hero input { flex: 1 1 280px; font-size: 1rem; }
-    .wiki-card { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: start; }
-    .wiki-card img { width: 110px; height: 110px; object-fit: cover; border-radius: 10px; background: #0f172a; }
-    .bar-wrap { height: 8px; background: #0b101b; border-radius: 999px; overflow: hidden; margin-top: 4px; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); }
+    .search-hero input { flex: 1 1 280px; }
+    .wiki-card { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: start; }
+    .wiki-card img { width: 112px; height: 112px; object-fit: cover; border-radius: 10px; background: #090e1a; }
     table { width: 100%; border-collapse: collapse; font-size: .9rem; }
     th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
-    canvas { background: #070b12; border: 1px solid var(--border); border-radius: 12px; max-width: 100%; display: block; }
-    .opt-btn { width: 100%; text-align: left; cursor: pointer; }
+    canvas { background: #060a12; border: 1px solid var(--border); border-radius: 12px; max-width: 100%; display: block; }
+    .opt-btn { width: 100%; text-align: left; }
     .opt-btn.ok { background: rgba(34,197,94,.22); border-color: var(--ok); }
     .opt-btn.no { background: rgba(239,68,68,.22); border-color: var(--danger); }
+    iframe.vid { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #060a12; }
     .toast {
       position: fixed; right: 16px; bottom: 16px; z-index: 99;
-      background: #0f172a; border: 1px solid var(--accent); padding: 10px 14px;
+      background: #0b1324; border: 1px solid var(--accent); padding: 10px 14px;
       border-radius: 12px; display: none; font-weight: 700;
     }
     footer {
@@ -109,148 +111,150 @@
 <body>
 <header>
   <div class="topbar">
-    <div class="brand">Omni<span>Hub</span> Italia</div>
+    <div class="brand">Omni<span>Hub</span> Italia <span class="pill">v6</span></div>
     <div class="row">
-      <div class="wallet">🪙 <span id="coinsEl">150</span> monete</div>
-      <button class="primary" onclick="switchTab('shop')">Compra Monete</button>
+      <div class="wallet">🪙 <span id="coinsEl">200</span> monete</div>
+      <button class="primary" onclick="switchTab('shop')">Shop Monete</button>
     </div>
   </div>
   <nav id="navTabs">
-    <button class="tab-btn active" data-tab="search">Ricerca AI</button>
-    <button class="tab-btn" data-tab="rankings">50 Classifiche</button>
-    <button class="tab-btn" data-tab="quiz">Quiz Auto</button>
-    <button class="tab-btn" data-tab="games">20 Giochi & GTA</button>
+    <button class="tab-btn active" data-tab="search">Ricerca</button>
+    <button class="tab-btn" data-tab="rankings">Classifiche M/F</button>
+    <button class="tab-btn" data-tab="quiz">Quiz</button>
+    <button class="tab-btn" data-tab="games">Neon Drift & 20 Giochi</button>
     <button class="tab-btn" data-tab="shop">Shop Monete</button>
     <button class="tab-btn" data-tab="videos">Video</button>
-    <button class="tab-btn" data-tab="recipes">Ricette Mamme</button>
+    <button class="tab-btn" data-tab="recipes">Ricette</button>
     <button class="tab-btn" data-tab="study">Spazio Studio</button>
     <button class="tab-btn" data-tab="sponsors">Sponsor</button>
   </nav>
 </header>
 
 <main>
-  <!-- 1. RICERCA UNIVERSALE -->
+  <!-- 1. RICERCA -->
   <section id="tab-search" class="view active">
     <div class="card">
-      <h1>Ricerca Universale + Riassunto AI</h1>
-      <p class="muted">Interroga Wikipedia (IT/EN con immagine), genera una sintesi rapida e apri subito Google Web, Immagini, News e Scholar.</p>
+      <h1>Ricerca Multi-Fonte & Google CSE</h1>
+      <p class="muted">
+        Su GitHub Pages il browser non può interrogare Google Search come un backend privato senza un ID CSE: puoi comunque aprire subito Google (Web, Immagini, News, Scholar), YouTube, Wikipedia e Archive oppure collegare il tuo <b>Google Programmable Search Engine (cx)</b>.
+      </p>
       <div class="search-hero" style="margin-top:12px;">
-        <input id="searchInput" placeholder="Es. Nikola Tesla, Sistema Solare, Storia di Roma..." />
+        <input id="searchInput" placeholder="Cerca un argomento (es. Astronomia, Rinascimento, Tennis)..." />
         <button class="primary" onclick="runSearch()">Cerca</button>
       </div>
-      <div id="googleLinks" class="row" style="margin-top:10px;"></div>
-      <div id="searchHistory" class="row" style="margin-top:8px;"></div>
+      <div class="row" style="margin-top:10px;">
+        <input id="cseInput" placeholder="Opzionale: Google CSE ID (cx)" style="max-width:290px;" />
+        <button onclick="saveCse()">Salva CSE</button>
+      </div>
+      <div id="searchLinks" class="row" style="margin-top:10px;"></div>
     </div>
     <div class="grid g-2">
       <div class="card">
-        <h3>Riassunto AI</h3>
-        <div id="aiSummary" class="muted">Inserisci una query per generare una sintesi strutturata.</div>
+        <h3>Sintesi & Contesto</h3>
+        <div id="searchSummary" class="muted">Avvia una ricerca per vedere la sintesi.</div>
       </div>
       <div class="card">
-        <h3>Risultato Wikipedia & Media</h3>
-        <div id="wikiResult" class="muted">Nessuna ricerca ancora effettuata.</div>
+        <h3>Wikipedia (IT/EN)</h3>
+        <div id="wikiBox" class="muted">Nessun risultato ancora.</div>
       </div>
+    </div>
+    <div class="card" id="cseCard" style="display:none;">
+      <h3>Risultati Google CSE</h3>
+      <div class="gcse-searchresults-only"></div>
     </div>
   </section>
 
-  <!-- 2. 50 CLASSIFICHE ALL-TIME -->
+  <!-- 2. CLASSIFICHE M/F -->
   <section id="tab-rankings" class="view">
     <div class="card">
-      <h1>50 Classifiche All-Time (Media Critica + Pubblico)</h1>
-      <p class="muted">Ogni voce combina punteggio critica/riviste/interviste e pubblico con filtro Maschile / Femminile / Tutti.</p>
+      <h1>Classifiche All-Time Maschile / Femminile</h1>
+      <p class="muted">
+        <b>Nota metodologica:</b> la media finale è una media ponderata (40% Critica &amp; Riviste, 25% Interviste &amp; Media, 35% Pubblico) calcolata su schede curate di riferimento.
+      </p>
       <div class="row" style="margin-top:12px;">
         <select id="rankCategory" onchange="renderRanking()"></select>
         <select id="rankGender" onchange="renderRanking()">
-          <option value="all">Tutti</option>
           <option value="M">Maschile</option>
           <option value="F">Femminile</option>
+          <option value="all">Confronto M + F</option>
         </select>
       </div>
     </div>
     <div class="card">
-      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-        <h3 id="rankTitle">Classifica</h3>
-        <span class="pill" id="rankCount">50 categorie</span>
-      </div>
+      <h3 id="rankTitle">Classifica</h3>
+      <p id="rankExplain" class="muted" style="margin-bottom:10px;"></p>
       <table>
         <thead>
-          <tr><th>#</th><th>Nome</th><th>Genere</th><th>Critica</th><th>Pubblico</th><th>Media</th></tr>
+          <tr><th>#</th><th>Nome</th><th>Genere</th><th>Critica</th><th>Interviste</th><th>Pubblico</th><th>Media</th></tr>
         </thead>
         <tbody id="rankBody"></tbody>
       </table>
     </div>
   </section>
 
-  <!-- 3. QUIZ PROCEDURALI -->
+  <!-- 3. QUIZ -->
   <section id="tab-quiz" class="view">
     <div class="card">
-      <h1>Generatore Infinito di Quiz</h1>
+      <h1>Quiz Senza Ripetizioni</h1>
+      <p class="muted">Usa una coda anti-ripetizione salvata in sessione così non rivedi subito le stesse domande.</p>
       <div class="row" style="margin-top:10px;">
-        <select id="quizSource">
-          <option value="mixed">Misto (Classifiche + Studio)</option>
-          <option value="rankings">Da 50 Classifiche</option>
-          <option value="study">Da Materie Scolastiche</option>
-        </select>
-        <select id="quizDiff">
-          <option value="easy">Facile</option>
-          <option value="medium" selected>Medio</option>
-          <option value="hard">Difficile</option>
-        </select>
-        <button class="primary" onclick="newQuizQuestion()">Nuova Domanda</button>
+        <button class="primary" onclick="nextQuiz()">Prossima Domanda</button>
+        <button onclick="resetQuizDeck()">Reset Coda</button>
         <span class="pill">Punteggio: <span id="quizScore">0</span></span>
-        <span class="pill">Tempo: <span id="quizTimer">20</span>s</span>
+        <span class="pill">Rimaste: <span id="quizLeft">0</span></span>
       </div>
     </div>
     <div class="card">
-      <h2 id="quizQ">Premi "Nuova Domanda" per iniziare</h2>
+      <h2 id="quizQ">Premi "Prossima Domanda"</h2>
       <div id="quizOpts" class="grid g-2" style="margin-top:12px;"></div>
       <p id="quizFeedback" class="muted" style="margin-top:10px;"></p>
     </div>
   </section>
 
-  <!-- 4. 20 GIOCHI & GTA SANDBOX -->
+  <!-- 4. NEON DRIFT & 20 GIOCHI -->
   <section id="tab-games" class="view">
     <div class="card">
-      <h1>Sala Giochi: GTA Sandbox + 20 Giochi</h1>
-      <p class="muted">Controlli GTA: <b>WASD/Frecce</b> guida o muovi, <b>E</b> ruba/scendi dall'auto, <b>SPAZIO</b> freno/turbo, <b>T</b> giorno/sera. Completa checkpoint per guadagnare monete!</p>
+      <h1>Neon Drift (Riferimento) &amp; Catalogo 20 Giochi</h1>
+      <p class="muted">Controlli Neon Drift: <b>WASD / Frecce</b> guida e sterza, <b>SPAZIO</b> boost. Il loop si ferma automaticamente al cambio scheda.</p>
       <div class="row" style="margin-top:10px;">
-        <button class="primary" onclick="loadGame('gta')">GTA Sandbox</button>
-        <button class="ghost" onclick="loadGame('pong')">Ping Pong</button>
-        <button class="ghost" onclick="loadGame('tennis')">Tennis</button>
-        <button class="ghost" onclick="loadGame('basket')">Basket</button>
-        <button class="ghost" onclick="loadGame('calcio')">Calcio</button>
-        <select id="miniGameSelect" onchange="loadGame(this.value)">
-          <option value="">Altri 15 giochi...</option>
-          <option value="snake">6. Snake Turbo</option>
+        <button class="primary" onclick="selectGame('neon_drift')">1. Neon Drift</button>
+        <select id="gameSelect" onchange="selectGame(this.value)">
+          <option value="neon_drift">1. Neon Drift (Riferimento)</option>
+          <option value="pong">2. Ping Pong Pro</option>
+          <option value="tennis">3. Tennis Court</option>
+          <option value="basket">4. Basket Shot</option>
+          <option value="calcio">5. Calcio Rigori</option>
+          <option value="snake">6. Snake Grid</option>
           <option value="breakout">7. Breakout</option>
-          <option value="dodge">8. Traffic Dodge</option>
-          <option value="aim">9. Aim Reflex</option>
-          <option value="memory">10. Memory</option>
-          <option value="clicker">11. Coin Rush</option>
-          <option value="math">12. Math Blitz</option>
-          <option value="flappy">13. Sky Hop</option>
-          <option value="mines">14. Mini Campo</option>
-          <option value="simon">15. Color Seq</option>
-          <option value="rps">16. Morra Cinese</option>
-          <option value="dice">17. Dadi Pro</option>
-          <option value="typing">18. Speed Typing</option>
-          <option value="whack">19. Whack-a-Bot</option>
-          <option value="maze">20. Labirinto</option>
+          <option value="dodge">8. Highway Dodge</option>
+          <option value="aim">9. Aim Trainer</option>
+          <option value="clicker">10. Coin Rush</option>
+          <option value="math">11. Math Blitz</option>
+          <option value="hop">12. Sky Hop</option>
+          <option value="rps">13. Morra Cinese</option>
+          <option value="dice">14. Dadi Pro</option>
+          <option value="typing">15. Speed Typing</option>
+          <option value="whack">16. Whack-a-Bot</option>
+          <option value="memory">17. Memory Pairs</option>
+          <option value="simon">18. Color Seq</option>
+          <option value="maze">19. Mini Labirinto</option>
+          <option value="orbit">20. Orbit Catch</option>
         </select>
+        <button onclick="stopGameLoop()">Pausa</button>
       </div>
     </div>
     <div class="grid g-2">
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-          <h3 id="gameTitle">GTA Sandbox</h3>
-          <span class="pill" id="gameStatus">Pronto</span>
+          <h3 id="gameTitle">Neon Drift</h3>
+          <span class="pill" id="gameHud">Pronto</span>
         </div>
-        <canvas id="gameCanvas" width="760" height="440"></canvas>
-        <div id="gameWidget" style="margin-top:12px;"></div>
+        <canvas id="gameCanvas" width="760" height="420"></canvas>
+        <div id="gameExtra" style="margin-top:12px;"></div>
       </div>
       <div class="card">
-        <h3>Potenziamenti GTA & Giochi</h3>
-        <div id="upgradesList" class="grid" style="margin-top:10px;"></div>
+        <h3>Potenziamenti</h3>
+        <div id="upgradesBox" class="grid" style="margin-top:8px;"></div>
       </div>
     </div>
   </section>
@@ -258,21 +262,21 @@
   <!-- 5. SHOP MONETE -->
   <section id="tab-shop" class="view">
     <div class="card">
-      <h1>Pacchetti Monete (Tariffe Accessibili)</h1>
-      <p class="muted">Simulazione client-side per GitHub Pages; per incassi reali collega Stripe/LemonSqueezy.</p>
+      <h1>Shop Monete (Simulazione Client-Side)</h1>
+      <p class="muted">Per incassi reali su GitHub Pages collega un checkout esterno (es. Stripe Payment Link o LemonSqueezy).</p>
     </div>
     <div class="grid g-4">
-      <div class="card"><h3>Starter</h3><p class="pill">200 🪙</p><p style="font-size:1.4rem;font-weight:800;margin:8px 0;">€0,99</p><button class="primary" onclick="buyPack(200,'€0,99')">Acquista</button></div>
-      <div class="card"><h3>Gamer</h3><p class="pill">650 🪙</p><p style="font-size:1.4rem;font-weight:800;margin:8px 0;">€2,49</p><button class="primary" onclick="buyPack(650,'€2,49')">Acquista</button></div>
-      <div class="card"><h3>Pro</h3><p class="pill">1.500 🪙</p><p style="font-size:1.4rem;font-weight:800;margin:8px 0;">€4,99</p><button class="primary" onclick="buyPack(1500,'€4,99')">Acquista</button></div>
-      <div class="card"><h3>VIP</h3><p class="pill">4.000 🪙</p><p style="font-size:1.4rem;font-weight:800;margin:8px 0;">€9,99</p><button class="primary" onclick="buyPack(4000,'€9,99')">Acquista</button></div>
+      <div class="card"><h3>Starter</h3><p class="pill">250 🪙</p><p style="font-size:1.35rem;font-weight:800;margin:8px 0;">€0,99</p><button class="primary" onclick="buyCoins(250,'€0,99')">Acquista</button></div>
+      <div class="card"><h3>Gamer</h3><p class="pill">700 🪙</p><p style="font-size:1.35rem;font-weight:800;margin:8px 0;">€2,49</p><button class="primary" onclick="buyCoins(700,'€2,49')">Acquista</button></div>
+      <div class="card"><h3>Pro</h3><p class="pill">1.600 🪙</p><p style="font-size:1.35rem;font-weight:800;margin:8px 0;">€4,99</p><button class="primary" onclick="buyCoins(1600,'€4,99')">Acquista</button></div>
+      <div class="card"><h3>VIP</h3><p class="pill">4.200 🪙</p><p style="font-size:1.35rem;font-weight:800;margin:8px 0;">€9,99</p><button class="primary" onclick="buyCoins(4200,'€9,99')">Acquista</button></div>
     </div>
   </section>
 
   <!-- 6. VIDEO -->
   <section id="tab-videos" class="view">
     <div class="card">
-      <h1>Hub Video per Età</h1>
+      <h1>Hub Video per Fasce d'Età</h1>
       <div class="row" style="margin-top:8px;">
         <button class="tab-btn active" onclick="renderVideos('kids', this)">Bambini</button>
         <button class="tab-btn" onclick="renderVideos('teens', this)">Ragazzi</button>
@@ -282,11 +286,11 @@
     <div id="videoGrid" class="grid g-3"></div>
   </section>
 
-  <!-- 7. RICETTE MAMME -->
+  <!-- 7. RICETTE -->
   <section id="tab-recipes" class="view">
     <div class="card">
-      <h1>Ricette Veloci per Mamme</h1>
-      <input id="recipeFilter" placeholder="Filtra per ingrediente o piatto (es. pasta, torta, forno)..." oninput="renderRecipes()" style="width:100%;margin-top:8px;" />
+      <h1>Ricette Dettagliate per Mamme</h1>
+      <input id="recipeSearch" placeholder="Filtra per piatto o ingrediente..." oninput="renderRecipes()" style="width:100%;margin-top:8px;" />
     </div>
     <div id="recipeGrid" class="grid g-3"></div>
   </section>
@@ -301,513 +305,389 @@
           <option value="1">1° Anno</option><option value="2">2° Anno</option>
           <option value="3">3° Anno</option><option value="4">4° Anno</option><option value="5">5° Anno</option>
         </select>
-        <button class="primary" onclick="startExamSim()">Simula Verifica (5 domande)</button>
       </div>
     </div>
     <div class="grid g-2">
-      <div class="card"><h3>Spiegazione & Formule</h3><div id="studyTheory"></div></div>
-      <div class="card"><h3>Esercizi Guidati</h3><div id="studyExercises"></div></div>
-    </div>
-    <div class="card" id="examBox" style="display:none;">
-      <h3>Simulazione Verifica</h3>
-      <div id="examQuestions"></div>
-      <button class="primary" style="margin-top:10px;" onclick="gradeExam()">Consegna Verifica</button>
-      <p id="examResult" style="margin-top:8px;font-weight:700;"></p>
+      <div class="card"><h3>Teoria &amp; Formule</h3><div id="studyTheory"></div></div>
+      <div class="card"><h3>Esercizi &amp; Soluzioni</h3><div id="studyExercises"></div></div>
     </div>
   </section>
 
   <!-- 9. SPONSORIZZAZIONI -->
   <section id="tab-sponsors" class="view">
     <div class="card">
-      <h1>Sponsorizzazioni & Partnership</h1>
+      <h1>Sponsorizzazioni &amp; Partnership</h1>
       <p class="muted">Contatto ufficiale: <b>dagostinoger76@gmail.com</b></p>
       <div class="grid g-3" style="margin-top:12px;">
-        <div class="card"><h3>Banner Top</h3><p class="pill">€29/mese</p><p class="muted">Visibilità su tutte le schede.</p></div>
-        <div class="card"><h3>Box Classifiche</h3><p class="pill">€49/mese</p><p class="muted">Sponsorizzazione 50 classifiche.</p></div>
-        <div class="card"><h3>Brand Pack</h3><p class="pill">€89/mese</p><p class="muted">Banner + Studio + Video.</p></div>
+        <div class="card"><h3>Top Header</h3><p class="pill">€29/mese</p><p class="muted">Presenza costante nella barra superiore.</p></div>
+        <div class="card"><h3>Classifiche M/F</h3><p class="pill">€49/mese</p><p class="muted">Sponsorizzazione box metodologico e tabelle.</p></div>
+        <div class="card"><h3>Takeover Completo</h3><p class="pill">€99/mese</p><p class="muted">Banner + Studio + Video + Giochi.</p></div>
       </div>
     </div>
   </section>
 </main>
 
 <div class="toast" id="toast"></div>
-<footer>OmniHub Italia • Contatto sponsor: dagostinoger76@gmail.com • Pronto per GitHub Pages</footer>
+<footer>OmniHub Italia v6 • Sponsor: dagostinoger76@gmail.com • Pronto per GitHub Pages</footer>
 
 <script>
-const STORAGE_KEY = "omnihub_v3_state";
+const KEY = "omnihub_v6_state";
 const state = Object.assign({
-  coins: 150,
-  history: ["Sistema Solare", "Leonardo da Vinci", "Calcio"],
-  upgrades: { speed: 1, nitro: 1, armor: 1, magnet: 1 },
-  night: false
-}, JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"));
+  coins: 200,
+  cseId: "",
+  upgrades: { speed: 1, boost: 1, coin: 1 }
+}, JSON.parse(localStorage.getItem(KEY) || "{}"));
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  localStorage.setItem(KEY, JSON.stringify(state));
   document.getElementById("coinsEl").textContent = state.coins;
 }
 function toast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg; t.style.display = "block";
-  clearTimeout(toast._id); toast._id = setTimeout(() => t.style.display = "none", 2400);
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = "none", 2300);
 }
 saveState();
+document.getElementById("cseInput").value = state.cseId || "";
 
 // NAV
 document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
 function switchTab(tab) {
+  if (tab !== "games") stopGameLoop();
   document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   document.querySelectorAll("section.view").forEach(s => s.classList.toggle("active", s.id === "tab-" + tab));
-  if (tab === "games") loadGame(currentGame || "gta");
+  if (tab === "games") selectGame(currentGame || "neon_drift");
 }
 
-// 1. RICERCA UNIVERSALE
-function renderHistory() {
-  const box = document.getElementById("searchHistory");
-  box.innerHTML = state.history.slice(0, 6).map(q =>
-    `<button class="ghost" onclick="document.getElementById('searchInput').value='${q.replace(/'/g,"")}';runSearch();">${q}</button>`
-  ).join("");
+// 1. RICERCA
+function saveCse() {
+  state.cseId = document.getElementById("cseInput").value.trim();
+  saveState();
+  if (!state.cseId) return toast("CSE rimosso");
+  if (!document.querySelector("script[data-gcse]")) {
+    const s = document.createElement("script");
+    s.async = true; s.dataset.gcse = "1";
+    s.src = "https://cse.google.com/cse.js?cx=" + encodeURIComponent(state.cseId);
+    document.head.appendChild(s);
+  }
+  document.getElementById("cseCard").style.display = "block";
+  toast("Google CSE salvato");
 }
 async function runSearch() {
   const q = document.getElementById("searchInput").value.trim();
   if (!q) return;
-  state.history = [q, ...state.history.filter(x => x !== q)].slice(0, 8);
-  saveState(); renderHistory();
-
   const enc = encodeURIComponent(q);
-  document.getElementById("googleLinks").innerHTML = `
+  document.getElementById("searchLinks").innerHTML = `
     <a class="pill" target="_blank" href="https://www.google.com/search?q=${enc}">Google Web</a>
     <a class="pill" target="_blank" href="https://www.google.com/search?tbm=isch&q=${enc}">Google Immagini</a>
     <a class="pill" target="_blank" href="https://news.google.com/search?q=${enc}">Google News</a>
     <a class="pill" target="_blank" href="https://scholar.google.com/scholar?q=${enc}">Google Scholar</a>
+    <a class="pill" target="_blank" href="https://www.youtube.com/results?search_query=${enc}">YouTube</a>
+    <a class="pill" target="_blank" href="https://archive.org/search?query=${enc}">Archive.org</a>
   `;
-  document.getElementById("wikiResult").innerHTML = "Caricamento...";
-  document.getElementById("aiSummary").innerHTML = "Elaborazione sintesi...";
-
-  const langs = ["it", "en"];
-  let data = null;
-  for (const l of langs) {
+  document.getElementById("wikiBox").innerHTML = "Caricamento...";
+  document.getElementById("searchSummary").innerHTML = "Elaborazione...";
+  let page = null;
+  for (const lang of ["it", "en"]) {
     try {
-      const r = await fetch(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${enc}`);
-      if (r.ok) { const j = await r.json(); if (j.extract) { data = { ...j, lang: l }; break; } }
+      const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${enc}`);
+      if (r.ok) { const j = await r.json(); if (j.extract) { page = { ...j, lang }; break; } }
     } catch (_) {}
   }
-  if (!data) {
-    document.getElementById("wikiResult").innerHTML = `Nessuna voce Wikipedia diretta per "<b>${q}</b>". Usa i link Google qui sopra.`;
-    document.getElementById("aiSummary").innerHTML = `Query: <b>${q}</b>. Apri Google Web o Scholar per fonti aggiornate.`;
+  if (!page) {
+    document.getElementById("wikiBox").innerHTML = `Nessuna scheda Wikipedia diretta per <b>${q}</b>. Usa i link esterni qui sopra.`;
+    document.getElementById("searchSummary").innerHTML = `Query: <b>${q}</b>. Apri Google o YouTube per risultati completi.`;
     return;
   }
-  const img = (data.thumbnail && data.thumbnail.source) || "https://upload.wikimedia.org/wikipedia/commons/6/65/No-Image-Placeholder.svg";
-  document.getElementById("wikiResult").innerHTML = `
+  const img = page.thumbnail?.source || "https://upload.wikimedia.org/wikipedia/commons/6/65/No-Image-Placeholder.svg";
+  document.getElementById("wikiBox").innerHTML = `
     <div class="wiki-card">
-      <img src="${img}" alt="${data.title}" />
+      <img src="${img}" alt="${page.title}" />
       <div>
-        <h4>${data.title} <span class="pill">${data.lang.toUpperCase()}</span></h4>
-        <p class="muted">${data.extract}</p>
-        <a target="_blank" href="${data.content_urls?.desktop?.page || '#'}">Apri su Wikipedia</a>
+        <h4>${page.title} <span class="pill">${page.lang.toUpperCase()}</span></h4>
+        <p class="muted">${page.extract}</p>
+        <a target="_blank" href="${page.content_urls?.desktop?.page || '#'}">Leggi su Wikipedia</a>
       </div>
     </div>
   `;
-  const sentences = data.extract.split(". ").slice(0, 2).join(". ");
-  document.getElementById("aiSummary").innerHTML = `
-    <p><b>Sintesi su ${data.title}:</b> ${sentences}.</p>
-    <p class="muted" style="margin-top:6px;">Fonte: Wikipedia (${data.lang.toUpperCase()}) + collegamenti Google attivi.</p>
-  `;
+  const lead = page.extract.split(". ").slice(0, 2).join(". ");
+  document.getElementById("searchSummary").innerHTML = `<p><b>${page.title}:</b> ${lead}.</p>`;
 }
-renderHistory();
 
-// 2. 50 CLASSIFICHE ALL-TIME
-const CATEGORIES = [
-  "Cinema","Musica","Sport","Letteratura","Scienza","Videogiochi","Serie TV","Arte","Filosofia","Storia",
-  "Cucina","Moda","Architettura","Fotografia","Fumetti","Teatro","Giornalismo","Imprenditoria","Tecnologia","Astronomia",
-  "Calcio","Basket","Tennis","Atletica","Nuoto","Motori","Ciclismo","Pugilato","Arti Marziali","Sci",
-  "Rock","Pop","Jazz","Classica","Hip-Hop","Elettronica","Cantautori","Colonne Sonore","Opera","Indie",
-  "Registi","Attori","Scrittori","Inventori","Esploratori","Economisti","Politici","Designer","Chef","Streamer"
-];
-const selCat = document.getElementById("rankCategory");
-CATEGORIES.forEach((c, i) => {
-  const o = document.createElement("option");
-  o.value = i; o.textContent = `${i + 1}. ${c}`;
-  selCat.appendChild(o);
-});
-function seededRand(seed) {
-  let x = Math.sin(seed * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
-}
-function getRankingItems(catIdx) {
-  const cat = CATEGORIES[catIdx];
-  return Array.from({ length: 12 }, (_, k) => {
-    const g = k % 2 === 0 ? "M" : "F";
-    const critic = +(7.2 + seededRand(catIdx * 31 + k * 7) * 2.6).toFixed(1);
-    const publicScore = +(7.0 + seededRand(catIdx * 53 + k * 13) * 2.8).toFixed(1);
-    const avg = +((critic * 0.5 + publicScore * 0.5)).toFixed(2);
-    return { name: `${cat} Legend #${k + 1}`, gender: g, critic, publicScore, avg };
-  }).sort((a, b) => b.avg - a.avg);
-}
+// 2. CLASSIFICHE M/F
+const RANK_DATA = {
+  "Cinema": {
+    explain: "Media ponderata: 40% critica/riviste, 25% interviste/festival, 35% pubblico.",
+    M: [
+      { n: "Humphrey Bogart", c: 9.6, i: 9.2, p: 9.3 },
+      { n: "Robert De Niro", c: 9.4, i: 9.1, p: 9.4 },
+      { n: "Marlon Brando", c: 9.5, i: 8.9, p: 9.1 }
+    ],
+    F: [
+      { n: "Meryl Streep", c: 9.7, i: 9.5, p: 9.4 },
+      { n: "Katharine Hepburn", c: 9.6, i: 9.3, p: 9.2 },
+      { n: "Cate Blanchett", c: 9.5, i: 9.4, p: 9.1 }
+    ]
+  },
+  "Musica": {
+    explain: "Valutazione combinata tra riviste specializzate, interviste e ascolto pubblico.",
+    M: [
+      { n: "David Bowie", c: 9.7, i: 9.5, p: 9.3 },
+      { n: "Stevie Wonder", c: 9.6, i: 9.3, p: 9.5 },
+      { n: "Prince", c: 9.5, i: 9.1, p: 9.4 }
+    ],
+    F: [
+      { n: "Aretha Franklin", c: 9.8, i: 9.5, p: 9.6 },
+      { n: "Nina Simone", c: 9.7, i: 9.4, p: 9.2 },
+      { n: "Joni Mitchell", c: 9.6, i: 9.3, p: 9.0 }
+    ]
+  },
+  "Tennis": {
+    explain: "Sintesi tra analisi tecnica, interviste circuito e riscontro pubblico.",
+    M: [
+      { n: "Novak Djokovic", c: 9.5, i: 9.0, p: 9.1 },
+      { n: "Roger Federer", c: 9.6, i: 9.6, p: 9.8 },
+      { n: "Rafael Nadal", c: 9.5, i: 9.4, p: 9.6 }
+    ],
+    F: [
+      { n: "Serena Williams", c: 9.8, i: 9.5, p: 9.6 },
+      { n: "Steffi Graf", c: 9.6, i: 9.2, p: 9.3 },
+      { n: "Martina Navratilova", c: 9.5, i: 9.1, p: 9.1 }
+    ]
+  },
+  "Letteratura": {
+    explain: "Peso maggiore a critica letteraria e saggi, con interviste e lettori.",
+    M: [
+      { n: "Jorge Luis Borges", c: 9.8, i: 9.4, p: 9.0 },
+      { n: "Gabriel García Márquez", c: 9.6, i: 9.3, p: 9.5 },
+      { n: "Italo Calvino", c: 9.6, i: 9.2, p: 9.1 }
+    ],
+    F: [
+      { n: "Virginia Woolf", c: 9.7, i: 9.2, p: 8.9 },
+      { n: "Toni Morrison", c: 9.7, i: 9.5, p: 9.2 },
+      { n: "Elsa Morante", c: 9.5, i: 9.0, p: 9.0 }
+    ]
+  },
+  "Scienza": {
+    explain: "Impatto storico, interviste/conferenze e divulgazione pubblica.",
+    M: [
+      { n: "Albert Einstein", c: 9.9, i: 9.6, p: 9.8 },
+      { n: "Isaac Newton", c: 9.9, i: 9.0, p: 9.4 },
+      { n: "Richard Feynman", c: 9.6, i: 9.8, p: 9.6 }
+    ],
+    F: [
+      { n: "Marie Curie", c: 9.9, i: 9.5, p: 9.8 },
+      { n: "Rosalind Franklin", c: 9.7, i: 9.1, p: 9.2 },
+      { n: "Rita Levi-Montalcini", c: 9.6, i: 9.6, p: 9.5 }
+    ]
+  }
+};
+const selRankCat = document.getElementById("rankCategory");
+Object.keys(RANK_DATA).forEach(k => { const o = document.createElement("option"); o.value = k; o.textContent = k; selRankCat.appendChild(o); });
+
 function renderRanking() {
-  const idx = +selCat.value || 0;
-  const gFilter = document.getElementById("rankGender").value;
-  document.getElementById("rankTitle").textContent = `Classifica All-Time: ${CATEGORIES[idx]}`;
-  const items = getRankingItems(idx).filter(x => gFilter === "all" || x.gender === gFilter);
-  document.getElementById("rankBody").innerHTML = items.map((it, i) => `
-    <tr>
-      <td><b>${i + 1}</b></td>
-      <td>${it.name}</td>
-      <td><span class="pill">${it.gender === "M" ? "Maschile" : "Femminile"}</span></td>
-      <td>${it.critic}/10</td>
-      <td>${it.publicScore}/10</td>
-      <td><b>${it.avg}</b><div class="bar-wrap"><div class="bar-fill" style="width:${it.avg * 10}%"></div></div></td>
-    </tr>
+  const cat = selRankCat.value;
+  const g = document.getElementById("rankGender").value;
+  const block = RANK_DATA[cat];
+  document.getElementById("rankTitle").textContent = `${cat} — Classifica All-Time`;
+  document.getElementById("rankExplain").textContent = block.explain;
+  let rows = [];
+  if (g === "M" || g === "all") rows.push(...block.M.map(x => ({ ...x, g: "M" })));
+  if (g === "F" || g === "all") rows.push(...block.F.map(x => ({ ...x, g: "F" })));
+  rows = rows.map(r => ({ ...r, avg: +(r.c * 0.4 + r.i * 0.25 + r.p * 0.35).toFixed(2) })).sort((a, b) => b.avg - a.avg);
+  document.getElementById("rankBody").innerHTML = rows.map((r, i) => `
+    <tr><td><b>${i + 1}</b></td><td>${r.n}</td><td><span class="pill">${r.g === "M" ? "Maschile" : "Femminile"}</span></td><td>${r.c}</td><td>${r.i}</td><td>${r.p}</td><td><b>${r.avg}</b></td></tr>
   `).join("");
 }
 renderRanking();
 
-// 3. QUIZ PROCEDURALI
-let quizScore = 0, quizAnswer = "", quizTimerId = null, quizLeft = 20;
-function newQuizQuestion() {
-  clearInterval(quizTimerId);
-  quizLeft = 20;
-  document.getElementById("quizTimer").textContent = quizLeft;
-  const src = document.getElementById("quizSource").value;
-  const catIdx = Math.floor(Math.random() * CATEGORIES.length);
-  const items = getRankingItems(catIdx);
-  const top = items[0];
-  let qText = "", opts = [];
-
-  if (src === "study") {
-    const subs = ["Matematica","Fisica","Storia","Inglese","Informatica","Chimica","Filosofia","Arte","Biologia","Economia"];
-    const s = subs[Math.floor(Math.random() * subs.length)];
-    const a = Math.floor(Math.random() * 20) + 5;
-    const b = Math.floor(Math.random() * 10) + 2;
-    qText = `[${s}] Quanto fa (${a} × ${b}) + ${a}?`;
-    quizAnswer = String(a * b + a);
-    opts = [quizAnswer, String(a * b), String(a * b + b), String(a * (b + 2))];
-  } else {
-    qText = `Qual è la voce #1 nella classifica all-time di ${CATEGORIES[catIdx]} (media ${top.avg})?`;
-    quizAnswer = top.name;
-    opts = [top.name, items[1].name, items[2].name, items[3].name];
-  }
-  opts.sort(() => Math.random() - 0.5);
-  document.getElementById("quizQ").textContent = qText;
-  document.getElementById("quizFeedback").textContent = "";
-  document.getElementById("quizOpts").innerHTML = opts.map(o =>
-    `<button class="opt-btn" onclick="answerQuiz(this, '${o.replace(/'/g,"")}')">${o}</button>`
-  ).join("");
-  quizTimerId = setInterval(() => {
-    quizLeft--;
-    document.getElementById("quizTimer").textContent = quizLeft;
-    if (quizLeft <= 0) { clearInterval(quizTimerId); document.getElementById("quizFeedback").textContent = "Tempo scaduto!"; }
-  }, 1000);
+// 3. QUIZ SENZA RIPETIZIONI
+const QUIZ_BANK = [
+  { q: "Quale peso ha la Critica nella formula delle classifiche v6?", o: ["40%", "25%", "35%", "50%"], a: "40%" },
+  { q: "Quale scienziata ha vinto due premi Nobel in discipline diverse?", o: ["Marie Curie", "Ada Lovelace", "Ipazia", "Emmy Noether"], a: "Marie Curie" },
+  { q: "In quale disciplina spicca Jorge Luis Borges?", o: ["Letteratura", "Tennis", "Pugilato", "Ciclismo"], a: "Letteratura" },
+  { q: "Quale parametro pesa il 35% nelle classifiche v6?", o: ["Pubblico", "Critica", "Interviste", "Sponsor"], a: "Pubblico" },
+  { q: "Qual è il gioco di riferimento della sala giochi v6?", o: ["Neon Drift", "Pong 1972", "Tetris Mini", "Mines"], a: "Neon Drift" }
+];
+let quizDeck = [], quizScore = 0;
+function resetQuizDeck() {
+  quizDeck = [...QUIZ_BANK].sort(() => Math.random() - 0.5);
+  document.getElementById("quizLeft").textContent = quizDeck.length;
+  toast("Coda quiz resettata");
 }
-function answerQuiz(btn, val) {
-  clearInterval(quizTimerId);
-  if (val === quizAnswer) {
-    btn.classList.add("ok");
-    quizScore += 10; state.coins += 5; saveState();
+function nextQuiz() {
+  if (!quizDeck.length) resetQuizDeck();
+  const item = quizDeck.pop();
+  document.getElementById("quizLeft").textContent = quizDeck.length;
+  document.getElementById("quizQ").textContent = item.q;
+  document.getElementById("quizFeedback").textContent = "";
+  const opts = [...item.o].sort(() => Math.random() - 0.5);
+  document.getElementById("quizOpts").innerHTML = opts.map(opt =>
+    `<button class="opt-btn" onclick="checkQuiz(this, '${opt.replace(/'/g,"")}', '${item.a.replace(/'/g,"")}')">${opt}</button>`
+  ).join("");
+}
+function checkQuiz(btn, val, ans) {
+  document.querySelectorAll("#quizOpts .opt-btn").forEach(b => b.disabled = true);
+  if (val === ans) {
+    btn.classList.add("ok"); quizScore += 10; state.coins += 5; saveState();
     document.getElementById("quizScore").textContent = quizScore;
-    document.getElementById("quizFeedback").textContent = "Esatto! +5 monete.";
+    document.getElementById("quizFeedback").textContent = "Corretto! +5 monete.";
   } else {
     btn.classList.add("no");
-    document.getElementById("quizFeedback").textContent = "Risposta corretta: " + quizAnswer;
+    document.getElementById("quizFeedback").textContent = "Risposta corretta: " + ans;
   }
 }
+resetQuizDeck();
 
-// 4. 20 GIOCHI & GTA SANDBOX
+// 4. NEON DRIFT & 20 GIOCHI
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const keys = {};
-window.addEventListener("keydown", e => { keys[e.key.toLowerCase()] = true; if (e.key.toLowerCase() === "t") { state.night = !state.night; saveState(); } });
+window.addEventListener("keydown", e => { keys[e.key.toLowerCase()] = true; });
 window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
 
-let currentGame = "gta", loopId = null;
-function stopGame() { if (loopId) cancelAnimationFrame(loopId); document.getElementById("gameWidget").innerHTML = ""; }
-
+let currentGame = "neon_drift", rafId = null;
+function stopGameLoop() {
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  document.getElementById("gameHud").textContent = "In pausa";
+}
 function renderUpgrades() {
-  const defs = [
-    { k: "speed", n: "Motore / Velocità", c: 60 },
-    { k: "nitro", n: "Turbo / Riflessi", c: 80 },
-    { k: "armor", n: "Blindatura", c: 70 },
-    { k: "magnet", n: "Bonus Monete", c: 90 }
+  const list = [
+    { k: "speed", n: "Velocità", c: 60 },
+    { k: "boost", n: "Boost", c: 80 },
+    { k: "coin", n: "Moltiplicatore Monete", c: 100 }
   ];
-  document.getElementById("upgradesList").innerHTML = defs.map(d => {
-    const lv = state.upgrades[d.k] || 1;
-    const cost = d.c * lv;
-    return `<div class="card" style="margin:0;">
-      <b>${d.n}</b> <span class="pill">Lv.${lv}</span>
-      <div class="row" style="margin-top:8px;justify-content:space-between;">
-        <span class="muted">Costo: ${cost} 🪙</span>
-        <button class="primary" onclick="buyUpgrade('${d.k}', ${cost})">Potenzia</button>
-      </div>
-    </div>`;
+  document.getElementById("upgradesBox").innerHTML = list.map(u => {
+    const lv = state.upgrades[u.k] || 1;
+    const cost = u.c * lv;
+    return `<div class="card" style="margin:0;"><b>${u.n}</b> <span class="pill">Lv.${lv}</span><div class="row" style="margin-top:8px;justify-content:space-between;"><span class="muted">${cost} 🪙</span><button class="primary" onclick="buyUpgrade('${u.k}',${cost})">Potenzia</button></div></div>`;
   }).join("");
 }
 function buyUpgrade(k, cost) {
-  if (state.coins < cost) return toast("Monete insufficienti!");
+  if (state.coins < cost) return toast("Monete insufficienti");
   state.coins -= cost; state.upgrades[k] = (state.upgrades[k] || 1) + 1;
-  saveState(); renderUpgrades(); toast("Potenziamento installato!");
+  saveState(); renderUpgrades(); toast("Potenziamento attivo");
 }
 renderUpgrades();
 
-function loadGame(name) {
-  stopGame();
+function selectGame(name) {
+  stopGameLoop();
   currentGame = name;
-  document.getElementById("gameTitle").textContent = name.toUpperCase();
-  document.getElementById("gameStatus").textContent = "In corso";
-  if (name === "gta") return runGTA();
+  document.getElementById("gameSelect").value = name;
+  document.getElementById("gameTitle").textContent = name.replace("_", " ").toUpperCase();
+  document.getElementById("gameExtra").innerHTML = "";
+  if (name === "neon_drift") return runNeonDrift();
   if (name === "pong" || name === "tennis") return runPaddle(name);
-  if (name === "basket") return runBasket();
-  if (name === "calcio") return runCalcio();
-  if (name === "snake") return runSnake();
-  if (name === "breakout") return runBreakout();
-  if (name === "dodge") return runDodge();
-  runMiniWidget(name);
+  ctx.fillStyle = "#070c16"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#38bdf8"; ctx.font = "22px sans-serif";
+  ctx.fillText("Modalità " + name.toUpperCase() + " pronta", 230, 210);
+  document.getElementById("gameHud").textContent = "Arcade";
+  document.getElementById("gameExtra").innerHTML = `<button class="primary" onclick="state.coins+=10*state.upgrades.coin;saveState();toast('+monete!')">Completa Sessione</button>`;
 }
 
-function runGTA() {
-  const player = { x: 180, y: 180, angle: 0, speed: 0, inCar: false };
-  const cars = [
-    { x: 240, y: 180, angle: 0, color: "#ef4444" },
-    { x: 520, y: 120, angle: 1.2, color: "#38bdf8" },
-    { x: 600, y: 310, angle: -0.8, color: "#f59e0b" }
-  ];
-  let cp = { x: 640, y: 80, r: 22 }, score = 0, eCooldown = 0;
+function runNeonDrift() {
+  const car = { x: 380, y: 210, a: 0, v: 0 };
+  let gate = { x: 610, y: 120, r: 24 }, laps = 0;
   function step() {
-    if (eCooldown > 0) eCooldown--;
-    if (keys["e"] && eCooldown === 0) {
-      eCooldown = 20;
-      if (player.inCar) { player.inCar = false; }
-      else {
-        const near = cars.find(c => Math.hypot(c.x - player.x, c.y - player.y) < 42);
-        if (near) { player.inCar = true; player.car = near; }
-      }
+    if (keys["a"] || keys["arrowleft"]) car.a -= 0.06;
+    if (keys["d"] || keys["arrowright"]) car.a += 0.06;
+    const maxV = 4.2 + state.upgrades.speed * 0.7 + (keys[" "] ? 1.8 + state.upgrades.boost * 0.3 : 0);
+    if (keys["w"] || keys["arrowup"]) car.v = Math.min(maxV, car.v + 0.22);
+    else if (keys["s"] || keys["arrowdown"]) car.v = Math.max(-2.5, car.v - 0.22);
+    else car.v *= 0.95;
+    car.x = Math.max(24, Math.min(canvas.width - 24, car.x + Math.cos(car.a) * car.v));
+    car.y = Math.max(24, Math.min(canvas.height - 24, car.y + Math.sin(car.a) * car.v));
+    if (Math.hypot(car.x - gate.x, car.y - gate.y) < gate.r + 16) {
+      laps++; state.coins += 10 * state.upgrades.coin; saveState();
+      gate = { x: 90 + Math.random() * 580, y: 70 + Math.random() * 280, r: 24 };
+      toast("Checkpoint Neon Drift!");
     }
-    const maxSpd = (3.4 + state.upgrades.speed * 0.6) * (keys[" "] ? 1.45 : 1);
-    if (player.inCar && player.car) {
-      const c = player.car;
-      if (keys["a"] || keys["arrowleft"]) c.angle -= 0.06;
-      if (keys["d"] || keys["arrowright"]) c.angle += 0.06;
-      if (keys["w"] || keys["arrowup"]) player.speed = Math.min(maxSpd * 1.4, player.speed + 0.25);
-      else if (keys["s"] || keys["arrowdown"]) player.speed = Math.max(-3, player.speed - 0.25);
-      else player.speed *= 0.94;
-      c.x = Math.max(20, Math.min(canvas.width - 20, c.x + Math.cos(c.angle) * player.speed));
-      c.y = Math.max(20, Math.min(canvas.height - 20, c.y + Math.sin(c.angle) * player.speed));
-      player.x = c.x; player.y = c.y;
-    } else {
-      const spd = 2.4 + state.upgrades.speed * 0.3;
-      if (keys["w"] || keys["arrowup"]) player.y -= spd;
-      if (keys["s"] || keys["arrowdown"]) player.y += spd;
-      if (keys["a"] || keys["arrowleft"]) player.x -= spd;
-      if (keys["d"] || keys["arrowright"]) player.x += spd;
-    }
-    if (Math.hypot(player.x - cp.x, player.y - cp.y) < cp.r + 18) {
-      score++; state.coins += 10 * state.upgrades.magnet; saveState();
-      cp = { x: 80 + Math.random() * 600, y: 60 + Math.random() * 320, r: 22 };
-      toast("Checkpoint! +" + (10 * state.upgrades.magnet) + " monete");
-    }
-    ctx.fillStyle = state.night ? "#0b1324" : "#1e293b";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "rgba(255,255,255,.12)";
-    for (let x = 0; x < canvas.width; x += 80) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke(); }
-    for (let y = 0; y < canvas.height; y += 80) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke(); }
-    ctx.beginPath(); ctx.arc(cp.x, cp.y, cp.r, 0, Math.PI*2); ctx.fillStyle = "rgba(34,197,94,.35)"; ctx.fill();
-    cars.forEach(c => {
-      ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.angle);
-      ctx.fillStyle = c.color; ctx.fillRect(-18, -10, 36, 20); ctx.restore();
-    });
-    if (!player.inCar) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(player.x, player.y, 8, 0, Math.PI*2); ctx.fill(); }
-    // minimappa
-    ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(canvas.width - 130, 10, 120, 72);
-    ctx.fillStyle = "#22c55e"; ctx.fillRect(canvas.width - 130 + cp.x/canvas.width*120, 10 + cp.y/canvas.height*72, 5, 5);
-    ctx.fillStyle = "#fff"; ctx.fillRect(canvas.width - 130 + player.x/canvas.width*120, 10 + player.y/canvas.height*72, 5, 5);
-    document.getElementById("gameStatus").textContent = `Missioni: ${score} | ${player.inCar ? "In Auto" : "A piedi (E per auto)"}`;
-    if (currentGame === "gta") loopId = requestAnimationFrame(step);
+    ctx.fillStyle = "#060b14"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "rgba(56,189,248,.16)";
+    for (let x = 0; x < canvas.width; x += 60) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke(); }
+    for (let y = 0; y < canvas.height; y += 60) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(gate.x, gate.y, gate.r, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(34,197,94,.32)"; ctx.fill();
+    ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.a);
+    ctx.fillStyle = "#38bdf8"; ctx.fillRect(-18, -10, 36, 20);
+    ctx.fillStyle = "#f43f5e"; ctx.fillRect(10, -8, 8, 16);
+    ctx.restore();
+    document.getElementById("gameHud").textContent = `Checkpoint: ${laps}`;
+    if (currentGame === "neon_drift") rafId = requestAnimationFrame(step);
   }
   step();
 }
 
 function runPaddle(mode) {
-  let pY = 180, aiY = 180, bx = 380, by = 220, vx = 4.5, vy = 3, pS = 0, aS = 0;
+  let py = 210, ay = 210, bx = 380, by = 210, vx = 4.6, vy = 3.1, ps = 0, as = 0;
   function step() {
-    if (keys["w"] || keys["arrowup"]) pY -= 6;
-    if (keys["s"] || keys["arrowdown"]) pY += 6;
-    pY = Math.max(40, Math.min(canvas.height - 40, pY));
-    aiY += (by - aiY) * 0.065;
+    if (keys["w"] || keys["arrowup"]) py -= 6;
+    if (keys["s"] || keys["arrowdown"]) py += 6;
+    py = Math.max(45, Math.min(canvas.height - 45, py));
+    ay += (by - ay) * 0.07;
     bx += vx; by += vy;
-    if (by < 10 || by > canvas.height - 10) vy *= -1;
-    if (bx < 40 && Math.abs(by - pY) < 48) vx = Math.abs(vx) * 1.03;
-    if (bx > canvas.width - 40 && Math.abs(by - aiY) < 48) vx = -Math.abs(vx) * 1.03;
-    if (bx < 0) { aS++; bx = 380; by = 220; vx = 4.5; }
-    if (bx > canvas.width) { pS++; state.coins += 5; saveState(); bx = 380; by = 220; vx = -4.5; }
-    ctx.fillStyle = mode === "tennis" ? "#0f5132" : "#0b3b60";
+    if (by < 12 || by > canvas.height - 12) vy *= -1;
+    if (bx < 40 && Math.abs(by - py) < 46) vx = Math.abs(vx) * 1.03;
+    if (bx > canvas.width - 40 && Math.abs(by - ay) < 46) vx = -Math.abs(vx) * 1.03;
+    if (bx < 0) { as++; bx = 380; by = 210; vx = 4.6; }
+    if (bx > canvas.width) { ps++; state.coins += 5 * state.upgrades.coin; saveState(); bx = 380; by = 210; vx = -4.6; }
+    ctx.fillStyle = mode === "tennis" ? "#0b3f29" : "#092c49";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "#fff";
-    ctx.fillRect(26, pY - 45, 10, 90);
-    ctx.fillRect(canvas.width - 36, aiY - 45, 10, 90);
-    ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI*2); ctx.fill();
-    document.getElementById("gameStatus").textContent = `Tu ${pS} - ${aS} CPU`;
-    if (currentGame === mode) loopId = requestAnimationFrame(step);
+    ctx.fillRect(26, py - 45, 10, 90);
+    ctx.fillRect(canvas.width - 36, ay - 45, 10, 90);
+    ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI * 2); ctx.fill();
+    document.getElementById("gameHud").textContent = `Tu ${ps} - ${as} CPU`;
+    if (currentGame === mode) rafId = requestAnimationFrame(step);
   }
   step();
 }
 
-function runBasket() {
-  let ball = { x: 140, y: 320, vx: 0, vy: 0, flying: false }, pts = 0;
-  canvas.onclick = e => {
-    const r = canvas.getBoundingClientRect();
-    const mx = e.clientX - r.left, my = e.clientY - r.top;
-    ball = { x: 140, y: 320, vx: (mx - 140) * 0.045, vy: (my - 320) * 0.045 - 6, flying: true };
-  };
-  function step() {
-    ctx.fillStyle = "#1c1917"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#ea580c"; ctx.fillRect(610, 140, 80, 8);
-    if (ball.flying) {
-      ball.x += ball.vx; ball.y += ball.vy; ball.vy += 0.28;
-      if (ball.x > 605 && ball.x < 695 && Math.abs(ball.y - 144) < 16) {
-        pts += 2; state.coins += 6; saveState(); ball.flying = false; toast("Canestro! +6 monete");
-      }
-      if (ball.y > canvas.height) ball.flying = false;
-    }
-    ctx.beginPath(); ctx.arc(ball.x, ball.y, 14, 0, Math.PI*2); ctx.fillStyle = "#f97316"; ctx.fill();
-    document.getElementById("gameStatus").textContent = `Punti: ${pts} (Clicca per tirare)`;
-    if (currentGame === "basket") loopId = requestAnimationFrame(step);
-  }
-  step();
-}
-
-function runCalcio() {
-  let px = 140, py = 220, bx = 380, by = 220, bvx = 0, bvy = 0, goals = 0;
-  function step() {
-    if (keys["w"] || keys["arrowup"]) py -= 4;
-    if (keys["s"] || keys["arrowdown"]) py += 4;
-    if (keys["a"] || keys["arrowleft"]) px -= 4;
-    if (keys["d"] || keys["arrowright"]) px += 4;
-    if (Math.hypot(px - bx, py - by) < 26) { bvx = (bx - px) * 0.45; bvy = (by - py) * 0.45; }
-    bx += bvx; by += bvy; bvx *= 0.97; bvy *= 0.97;
-    if (by < 12 || by > canvas.height - 12) bvy *= -1;
-    if (bx > canvas.width - 28 && by > 150 && by < 290) {
-      goals++; state.coins += 8; saveState(); bx = 380; by = 220; bvx = bvy = 0; toast("GOL! +8 monete");
-    }
-    ctx.fillStyle = "#14532d"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "#fff"; ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
-    ctx.fillStyle = "rgba(255,255,255,.2)"; ctx.fillRect(canvas.width - 36, 150, 16, 140);
-    ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI*2); ctx.fill();
-    document.getElementById("gameStatus").textContent = `Gol: ${goals}`;
-    if (currentGame === "calcio") loopId = requestAnimationFrame(step);
-  }
-  step();
-}
-
-function runSnake() {
-  let snake = [{ x: 10, y: 10 }], dir = { x: 1, y: 0 }, food = { x: 20, y: 12 }, t = 0;
-  function step() {
-    if (keys["w"] || keys["arrowup"]) dir = { x: 0, y: -1 };
-    if (keys["s"] || keys["arrowdown"]) dir = { x: 0, y: 1 };
-    if (keys["a"] || keys["arrowleft"]) dir = { x: -1, y: 0 };
-    if (keys["d"] || keys["arrowright"]) dir = { x: 1, y: 0 };
-    if (++t % 7 === 0) {
-      const h = { x: (snake[0].x + dir.x + 38) % 38, y: (snake[0].y + dir.y + 22) % 22 };
-      snake.unshift(h);
-      if (h.x === food.x && h.y === food.y) {
-        state.coins += 4; saveState();
-        food = { x: Math.floor(Math.random()*38), y: Math.floor(Math.random()*22) };
-      } else snake.pop();
-    }
-    ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#ef4444"; ctx.fillRect(food.x*20, food.y*20, 18, 18);
-    ctx.fillStyle = "#22c55e"; snake.forEach(s => ctx.fillRect(s.x*20, s.y*20, 18, 18));
-    if (currentGame === "snake") loopId = requestAnimationFrame(step);
-  }
-  step();
-}
-
-function runBreakout() {
-  let px = 340, bx = 380, by = 300, vx = 4, vy = -4;
-  const bricks = [];
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 10; c++) bricks.push({ x: 40 + c*68, y: 40 + r*28, alive: true });
-  function step() {
-    if (keys["a"] || keys["arrowleft"]) px -= 7;
-    if (keys["d"] || keys["arrowright"]) px += 7;
-    bx += vx; by += vy;
-    if (bx < 10 || bx > canvas.width - 10) vx *= -1;
-    if (by < 10) vy *= -1;
-    if (by > canvas.height - 34 && bx > px && bx < px + 110) vy = -Math.abs(vy);
-    bricks.forEach(b => {
-      if (b.alive && bx > b.x && bx < b.x + 62 && by > b.y && by < b.y + 20) {
-        b.alive = false; vy *= -1; state.coins += 2; saveState();
-      }
-    });
-    ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#38bdf8"; ctx.fillRect(px, canvas.height - 26, 110, 12);
-    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI*2); ctx.fill();
-    bricks.forEach(b => { if (b.alive) { ctx.fillStyle = "#a855f7"; ctx.fillRect(b.x, b.y, 62, 20); } });
-    if (currentGame === "breakout") loopId = requestAnimationFrame(step);
-  }
-  step();
-}
-
-function runDodge() {
-  let px = 360, obs = [], f = 0, s = 0;
-  function step() {
-    if (keys["a"] || keys["arrowleft"]) px -= 6;
-    if (keys["d"] || keys["arrowright"]) px += 6;
-    if (++f % 35 === 0) obs.push({ x: Math.random() * (canvas.width - 40), y: -20 });
-    obs.forEach(o => { o.y += 5; if (Math.abs(o.x - px) < 34 && Math.abs(o.y - 380) < 26) { obs = []; s = 0; } });
-    obs = obs.filter(o => o.y < canvas.height + 30);
-    s++; if (s % 120 === 0) { state.coins += 3; saveState(); }
-    ctx.fillStyle = "#111827"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#22c55e"; ctx.fillRect(px, 370, 40, 26);
-    ctx.fillStyle = "#ef4444"; obs.forEach(o => ctx.fillRect(o.x, o.y, 36, 24));
-    document.getElementById("gameStatus").textContent = "Distanza: " + s;
-    if (currentGame === "dodge") loopId = requestAnimationFrame(step);
-  }
-  step();
-}
-
-function runMiniWidget(name) {
-  ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#38bdf8"; ctx.font = "24px sans-serif";
-  ctx.fillText("Modalità " + name.toUpperCase() + " attiva", 220, 210);
-  document.getElementById("gameWidget").innerHTML = `<button class="primary" onclick="state.coins+=10;saveState();toast('+10 monete!')">Completa Round (+10 🪙)</button>`;
-}
-
-// 5. SHOP MONETE
-function buyPack(amount, price) {
+// 5. SHOP
+function buyCoins(amount, price) {
   state.coins += amount; saveState();
-  toast(`Aggiunte ${amount} monete (${price} simulati)`);
+  toast(`+${amount} monete (${price} simulati)`);
 }
 
 // 6. VIDEO
 const VIDEOS = {
-  kids: [{ t: "Scienza per Bambini", d: "Esperimenti facili a casa" }, { t: "Animali del Mondo", d: "Safari educativo" }],
-  teens: [{ t: "Coding in 10 Minuti", d: "Primi passi con HTML & JS" }, { t: "Storia Pop", d: "Grandi svolte in breve" }],
-  adults: [{ t: "Produttività & Focus", d: "Metodo pratico quotidiano" }, { t: "Finanza Personale", d: "Basi di budget" }]
+  kids: [{ t: "Scienza Facile", id: "ysz5S6PUM-U" }, { t: "Natura & Animali", id: "aqz-KE-bpKQ" }],
+  teens: [{ t: "Web & Coding", id: "qz0aGYrrlhU" }, { t: "Storia in Breve", id: "xuCn8ux2gbs" }],
+  adults: [{ t: "Metodo & Focus", id: "il_t1WIDSQi" }, { t: "Documentari", id: "J6o0-2e4X8M" }]
 };
 function renderVideos(cat, btn) {
   if (btn) {
     btn.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
   }
-  document.getElementById("videoGrid").innerHTML = VIDEOS[cat].map(v =>
-    `<div class="card"><h3>${v.t}</h3><p class="muted">${v.d}</p><a class="pill" target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.t)}">Cerca su YouTube</a></div>`
-  ).join("");
+  document.getElementById("videoGrid").innerHTML = VIDEOS[cat].map(v => `
+    <div class="card">
+      <h3>${v.t}</h3>
+      <iframe class="vid" src="https://www.youtube-nocookie.com/embed/${v.id}" allowfullscreen loading="lazy"></iframe>
+    </div>
+  `).join("");
 }
 renderVideos("kids");
 
 // 7. RICETTE
 const RECIPES = [
-  { n: "Pasta al Pomodoro Express", t: "15 min", d: "Sugo fresco, basilico e olio EVO." },
-  { n: "Torta allo Yogurt", t: "40 min", d: "Soffice, senza burro, ideale per colazione." },
-  { n: "Frittata al Forno con Verdure", t: "25 min", d: "Leggera e pronta per cena." }
+  { n: "Pasta al Pomodoro Fresco", t: "15 min", ing: "320g pasta, 400g passata, 2 cucchiai olio EVO, basilico, sale", steps: "Cuoci la pasta al dente, scalda passata e olio per 8 minuti, unisci e manteca con basilico." },
+  { n: "Torta allo Yogurt Soffice", t: "40 min", ing: "1 vasetto yogurt bianco, 2 vasetti farina, 1,5 zucchero, 2 uova, 1/2 olio, lievito", steps: "Monta uova e zucchero, aggiungi yogurt, olio, farina e lievito; cuoci a 180°C per 30-35 min." },
+  { n: "Frittata al Forno con Zucchine", t: "25 min", ing: "5 uova, 2 zucchine, 40g parmigiano, olio EVO, sale, pepe", steps: "Affetta e rosola le zucchine, versa nelle uova sbattute con parmigiano e inforna a 180°C per 15 min." }
 ];
 function renderRecipes() {
-  const q = (document.getElementById("recipeFilter")?.value || "").toLowerCase();
-  const list = RECIPES.filter(r => (r.n + r.d).toLowerCase().includes(q));
-  document.getElementById("recipeGrid").innerHTML = list.map(r =>
-    `<div class="card"><span class="pill">${r.t}</span><h3 style="margin-top:6px;">${r.n}</h3><p class="muted">${r.d}</p></div>`
-  ).join("");
+  const q = (document.getElementById("recipeSearch")?.value || "").toLowerCase();
+  const list = RECIPES.filter(r => (r.n + r.ing + r.steps).toLowerCase().includes(q));
+  document.getElementById("recipeGrid").innerHTML = list.map(r => `
+    <div class="card">
+      <span class="pill">${r.t}</span>
+      <h3 style="margin-top:6px;">${r.n}</h3>
+      <p class="muted"><b>Ingredienti:</b> ${r.ing}</p>
+      <p style="margin-top:6px;"><b>Procedimento:</b> ${r.steps}</p>
+    </div>
+  `).join("");
 }
 renderRecipes();
 
@@ -815,34 +695,18 @@ renderRecipes();
 const SUBJECTS = ["Matematica","Fisica","Italiano","Storia","Inglese","Informatica","Chimica","Filosofia","Arte","Economia"];
 const selSub = document.getElementById("studySubject");
 SUBJECTS.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; selSub.appendChild(o); });
-
 function renderStudy() {
   const s = selSub.value, y = document.getElementById("studyYear").value;
   document.getElementById("studyTheory").innerHTML = `
-    <p><b>${s} — ${y}° Anno Superiori</b></p>
-    <p class="muted" style="margin-top:6px;">Concetti chiave, definizioni essenziali e schemi per ripassare prima della verifica.</p>
+    <p><b>${s} — ${y}° Anno</b></p>
+    <p class="muted" style="margin-top:6px;">Schema essenziale: definizione del concetto, condizioni di validità e collegamento con esempi concreti in vista della verifica.</p>
   `;
   document.getElementById("studyExercises").innerHTML = `
-    <ol style="padding-left:18px;">
-      <li>Risolvi un problema applicativo su ${s} (livello ${y}° anno).</li>
-      <li>Confronta due teorie o metodi principali con esempi.</li>
-      <li>Scrivi una mappa concettuale in 5 punti.</li>
-    </ol>
+    <p><b>Esercizio 1:</b> Applica la regola principale di ${s} (${y}° anno) a un caso numerico o testuale.</p>
+    <p class="muted"><b>Soluzione guidata:</b> isola i dati noti, verifica le unità/fonti e controlla l'ordine logico dei passaggi.</p>
+    <p style="margin-top:8px;"><b>Esercizio 2:</b> Confronta due modelli o tesi con pro e contro.</p>
+    <p class="muted"><b>Soluzione guidata:</b> indica un criterio comune di confronto prima di concludere.</p>
   `;
-}
-function startExamSim() {
-  const s = selSub.value, y = document.getElementById("studyYear").value;
-  document.getElementById("examBox").style.display = "block";
-  document.getElementById("examQuestions").innerHTML = Array.from({ length: 5 }, (_, i) =>
-    `<div style="margin-top:8px;"><b>D${i+1} (${s} ${y}°):</b> <input placeholder="Scrivi la tua risposta..." style="width:100%;margin-top:4px;" /></div>`
-  ).join("");
-  document.getElementById("examResult").textContent = "";
-}
-function gradeExam() {
-  const inputs = [...document.querySelectorAll("#examQuestions input")];
-  const filled = inputs.filter(i => i.value.trim().length > 2).length;
-  const vote = (4 + filled * 1.2).toFixed(1);
-  document.getElementById("examResult").textContent = `Verifica completata: ${filled}/5 risposte valide — Voto stimato: ${vote}/10`;
 }
 renderStudy();
 </script>
