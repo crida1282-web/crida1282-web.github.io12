@@ -88,8 +88,23 @@ async function jget(u) {
   }
 }
 
+const SEARCH_SUGGESTIONS = [
+  "Pelé", "Michael Jordan", "Ayrton Senna", "Stanley Kubrick",
+  "Storia del calcio", "Leonardo da Vinci", "Formula 1", "Cucina napoletana"
+];
+
+const qInput = document.getElementById("q");
+if (qInput && !qInput.value) {
+  const hint = SEARCH_SUGGESTIONS[Math.floor(Math.random() * SEARCH_SUGGESTIONS.length)];
+  qInput.placeholder = `Es. ${hint}, film, piatto, Wikipedia, libri...`;
+}
+
 async function doSearch() {
-  const q = document.getElementById("q").value.trim() || "Diego Armando Maradona";
+  let q = document.getElementById("q").value.trim();
+  if (!q) {
+    q = SEARCH_SUGGESTIONS[Math.floor(Math.random() * SEARCH_SUGGESTIONS.length)];
+    document.getElementById("q").value = q;
+  }
   const enc = encodeURIComponent(q);
   const gUrl = "https://www.google.com/search?q=" + enc;
   const ytUrl = "https://www.youtube.com/results?search_query=" + enc;
@@ -136,17 +151,38 @@ async function doSearch() {
 document.getElementById("searchBtn").onclick = doSearch;
 document.getElementById("q").addEventListener("keydown", (e) => { if (e.key === "Enter") doSearch(); });
 
+function getCategorySource(cat) {
+  const c = (cat || "").toLowerCase();
+  if (c.includes("calci")) return "Fonti: FIFA, France Football (Pallone d'Oro), IFFHS";
+  if (c.includes("basket") || c.includes("nba")) return "Fonti: NBA, Naismith Memorial Hall of Fame";
+  if (c.includes("tennis")) return "Fonti: ATP, WTA, Grand Slam Archive";
+  if (c.includes("f1") || c.includes("formula") || c.includes("motor")) return "Fonti: FIA, Formula 1 Official Records";
+  if (c.includes("film") || c.includes("cinema") || c.includes("regist")) return "Fonti: AFI, Academy Awards, IMDb/Metacritic";
+  if (c.includes("music") || c.includes("cant") || c.includes("band")) return "Fonti: Rolling Stone, Billboard, Grammy Archive";
+  return "Fonti: Archivi storici, enciclopedie e premi ufficiali";
+}
+
 const catSelect = document.getElementById("catSelect");
 const cats = typeof RANKING_CATS !== "undefined" ? RANKING_CATS : [];
 const rData = typeof RANKINGS_DATA !== "undefined" ? RANKINGS_DATA : {};
 cats.forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c; catSelect.appendChild(o); });
 function renderRank() {
   const c = catSelect.value, s = document.getElementById("rankSort").value, f = document.getElementById("rankSearch").value.trim().toLowerCase();
-  let list = (rData[c] || []).map((x) => ({ ...x, avg: Number(((x.critic + x.pub) / 2).toFixed(2)), gap: Number(Math.abs(x.pub - x.critic).toFixed(2)) }));
+  let list = (rData[c] || []).map((x) => ({
+    ...x,
+    avg: Number(((x.critic + x.pub) / 2).toFixed(2)),
+    gap: Number(Math.abs(x.pub - x.critic).toFixed(2)),
+    src: x.source || getCategorySource(c)
+  }));
   if (f) list = list.filter((x) => x.name.toLowerCase().includes(f));
   list.sort((a, b) => s === "pub" ? b.pub - a.pub : s === "critic" ? b.critic - a.critic : s === "gap" ? b.gap - a.gap : b.avg - a.avg);
-  document.getElementById("rankMeta").textContent = `${cats.length} cat · ${list.length} voci`;
-  document.getElementById("rankGrid").innerHTML = list.map((x, i) => `<div class="item"><div class="rank-row"><strong>#${i + 1} ${x.name}</strong><span class="pill">${x.avg}</span></div><span class="muted">P ${x.pub} · C ${x.critic}</span></div>`).join("");
+  document.getElementById("rankMeta").textContent = `${cats.length} cat · ${list.length} voci · ${getCategorySource(c)}`;
+  document.getElementById("rankGrid").innerHTML = list.map((x, i) => `
+    <div class="item">
+      <div class="rank-row"><strong>#${i + 1} ${x.name}</strong><span class="pill ok">${x.avg}</span></div>
+      <span class="muted">Pubblico ${x.pub} · Critica ${x.critic}</span>
+      <span class="muted" style="font-size:11px;opacity:.85">${x.src}</span>
+    </div>`).join("");
 }
 catSelect.onchange = document.getElementById("rankSort").onchange = document.getElementById("rankSearch").oninput = renderRank;
 
