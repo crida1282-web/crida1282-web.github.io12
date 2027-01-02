@@ -167,7 +167,7 @@
     }
     .item-title { font-weight: 700; display: block; }
     .item-desc { color: var(--muted); font-size: 0.82rem; }
-    .loading, .empty { text-align: center; padding: 2.5rem 1rem; color: var(--muted); background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
+    .empty { text-align: center; padding: 2.5rem 1rem; color: var(--muted); background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
     footer {
       max-width: 1200px;
       margin: 0 auto;
@@ -192,7 +192,7 @@
     <div class="header-inner">
       <div class="brand">
         <h1 id="site-title">L'Atlante Assoluto</h1>
-        <p id="site-subtitle">Caricamento classifiche in corso...</p>
+        <p id="site-subtitle">Le 50 classifiche definitive: Critica &amp; Ranking Ufficiali vs. Pubblico &amp; Fan</p>
       </div>
       <div class="actions">
         <button class="btn" id="theme-toggle" type="button">Tema Scuro</button>
@@ -211,18 +211,48 @@
       <div class="filters" id="filter-buttons"></div>
     </section>
 
-    <section class="grid" id="rankings-grid">
-      <div class="loading">Caricamento di <strong>data.json</strong>...</div>
-    </section>
+    <section class="grid" id="rankings-grid"></section>
   </main>
 
   <footer>
-    <span>L'Atlante Assoluto — Dati caricati dinamicamente da <code>data.json</code></span>
+    <span>L'Atlante Assoluto — File unico autoportante (HTML + dati JSON integrati)</span>
     <span id="last-updated">Ultimo aggiornamento: —</span>
   </footer>
 
+  <script id="rankings-data" type="application/json">
+  {
+    "title": "L'Atlante Assoluto",
+    "subtitle": "Le 50 classifiche definitive: Critica & Ranking Ufficiali vs. Pubblico & Fan",
+    "lastUpdated": "2027-01-02",
+    "categories": [
+      {
+        "id": 1,
+        "name": "Videogiochi (Tutte le piattaforme)",
+        "macroArea": "Tech & Giochi",
+        "criticSource": "Metacritic / Riviste storiche",
+        "publicSource": "User Score / Sondaggi globali",
+        "critic": [
+          { "title": "The Legend of Zelda: Ocarina of Time", "desc": "Punto di svolta per il game design 3D e l'avventura." },
+          { "title": "Super Mario Galaxy", "desc": "Platform acclamato per l'uso inventivo della gravità sui pianeti." },
+          { "title": "Grand Theft Auto V", "desc": "Open world monumentale lodato per varietà e regia." },
+          { "title": "Baldur's Gate 3", "desc": "GDR fantasy premiato per libertà di scelta e reattività del mondo." },
+          { "title": "SoulCalibur", "desc": "Picchiaduro 3D rivoluzionario per fluidità e grafica all'uscita." }
+        ],
+        "public": [
+          { "title": "The Witcher 3: Wild Hunt", "desc": "Amato per la profondità delle missioni secondarie e della trama." },
+          { "title": "Red Dead Redemption 2", "desc": "Venerato per realismo, dettagli e arco narrativo western." },
+          { "title": "Dark Souls", "desc": "Cult popolare per la sfida appagante e il level design interconnesso." },
+          { "title": "The Last of Us", "desc": "Amatissimo per la carica emotiva e il rapporto tra Joel ed Ellie." },
+          { "title": "Minecraft", "desc": "Fenomeno generazionale per la creatività libera senza limiti." }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <script>
-    let allData = null;
+    const FALLBACK_URL = "./data.json";
+    let allData = JSON.parse(document.getElementById("rankings-data").textContent);
     let activeArea = "Tutte";
 
     const grid = document.getElementById("rankings-grid");
@@ -315,7 +345,7 @@
           </div>
           <div class="columns">
             <div class="col critic">
-              <h3>Critica & Ranking Ufficiali</h3>
+              <h3>Critica &amp; Ranking Ufficiali</h3>
               <span class="source">${escapeHtml(cat.criticSource)}</span>
               <ol>
                 ${cat.critic.map(item => `
@@ -329,7 +359,7 @@
               </ol>
             </div>
             <div class="col public">
-              <h3>Pubblico & Fan</h3>
+              <h3>Pubblico &amp; Fan</h3>
               <span class="source">${escapeHtml(cat.publicSource)}</span>
               <ol>
                 ${cat.public.map(item => `
@@ -347,27 +377,30 @@
       `).join("");
     }
 
-    async function loadRankings() {
-      try {
-        const res = await fetch("./data.json", { cache: "no-store" });
-        if (!res.ok) throw new Error("Impossibile caricare data.json");
-        allData = await res.json();
-        document.getElementById("site-title").textContent = allData.title || "L'Atlante Assoluto";
-        document.getElementById("site-subtitle").textContent = allData.subtitle || "";
-        lastUpdatedEl.textContent = `Ultimo aggiornamento: ${allData.lastUpdated || "N/D"}`;
-        buildFilters(allData.categories);
-        render();
-      } catch (err) {
-        grid.innerHTML = `
-          <div class="empty">
-            <strong>Impossibile caricare data.json.</strong><br/>
-            Carica sia <code>index.html</code> che <code>data.json</code> nella stessa cartella su <strong>GitHub Pages</strong> per vederlo funzionare online.
-          </div>`;
-        statsLabel.textContent = "Errore di caricamento";
+    async function init() {
+      document.getElementById("site-title").textContent = allData.title || "L'Atlante Assoluto";
+      document.getElementById("site-subtitle").textContent = allData.subtitle || "";
+      lastUpdatedEl.textContent = `Ultimo aggiornamento: ${allData.lastUpdated || "N/D"}`;
+      buildFilters(allData.categories);
+      render();
+
+      if (location.protocol === "http:" || location.protocol === "https:") {
+        try {
+          const res = await fetch(FALLBACK_URL, { cache: "no-store" });
+          if (res.ok) {
+            const remoteData = await res.json();
+            if (remoteData && Array.isArray(remoteData.categories)) {
+              allData = remoteData;
+              lastUpdatedEl.textContent = `Ultimo aggiornamento: ${allData.lastUpdated || "N/D"}`;
+              buildFilters(allData.categories);
+              render();
+            }
+          }
+        } catch (_) {}
       }
     }
 
-    loadRankings();
+    init();
   </script>
 </body>
 </html>
