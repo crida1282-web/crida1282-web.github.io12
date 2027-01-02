@@ -42,6 +42,21 @@ function updateLoopBadge() {
   b.textContent = "Loop: Stop"; b.className = "pill";
 }
 
+function switchTab(nextTab) {
+  tab = nextTab;
+  document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x.dataset.tab === tab));
+  document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + tab));
+  if (tab !== "games" && arcade?.activeGame()) arcade.stop();
+  doom?.sync(); arcade?.sync(); updateLoopBadge();
+}
+
+function searchTopic(topic) {
+  document.getElementById("q").value = topic;
+  switchTab("search");
+  doSearch();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function saveWallet() {
   store.set("hub50x_wallet_v1", wallet);
   document.getElementById("walletBadge").textContent = `Crediti: ${wallet.credits} · Gemme: ${wallet.gems}`;
@@ -53,6 +68,12 @@ function saveWallet() {
     ob.textContent = wallet.isOwner ? "Owner VIP (Gratis per te)" : "Utente Standard (A pagamento)";
     ob.className = wallet.isOwner ? "pill ok" : "pill warn";
   }
+  const kw = document.getElementById("kpiWallet");
+  const kr = document.getElementById("kpiReceipts");
+  const km = document.getElementById("kpiMode");
+  if (kw) kw.textContent = `${wallet.credits} Cr · ${wallet.gems} Gemme`;
+  if (kr) kr.textContent = String(wallet.receipts.length);
+  if (km) km.textContent = wallet.isOwner ? "Owner VIP" : "Standard";
   document.getElementById("checkoutUrl").value = wallet.workerUrl || "";
   document.getElementById("playerIdInput").value = wallet.playerId || "player-demo-1";
   document.getElementById("contactEmailInput").value = em;
@@ -75,13 +96,7 @@ async function syncBalanceFromWorker() {
 }
 
 document.querySelectorAll(".tab").forEach((el) => {
-  el.onclick = () => {
-    tab = el.dataset.tab;
-    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === el));
-    document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + tab));
-    if (tab !== "games" && arcade.activeGame()) arcade.stop();
-    doom.sync(); arcade.sync(); updateLoopBadge();
-  };
+  el.onclick = () => switchTab(el.dataset.tab);
 });
 document.addEventListener("visibilitychange", () => { doom.sync(); arcade.sync(); updateLoopBadge(); });
 
@@ -97,8 +112,12 @@ async function jget(u) {
 
 const SEARCH_SUGGESTIONS = [
   "Pelé", "Michael Jordan", "Ayrton Senna", "Stanley Kubrick",
-  "Storia del calcio", "Leonardo da Vinci", "Formula 1", "Cucina napoletana"
+  "Avatar: La via dell'acqua", "Leonardo da Vinci", "Formula 1", "Carbonara"
 ];
+
+document.getElementById("quickChips").innerHTML = SEARCH_SUGGESTIONS.slice(0, 6)
+  .map((s) => `<button type="button" class="btn sm ghost qchip" data-q="${s}">${s}</button>`).join("");
+document.querySelectorAll(".qchip").forEach((b) => { b.onclick = () => searchTopic(b.dataset.q); });
 
 function collectGoatNames() {
   const out = [];
@@ -109,26 +128,38 @@ function collectGoatNames() {
   return out;
 }
 
-function similarity(a, b) {
+function levenshtein(a, b) {
   a = a.toLowerCase(); b = b.toLowerCase();
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+function similarity(a, b) {
+  a = a.toLowerCase().trim(); b = b.toLowerCase().trim();
   if (a === b) return 1;
-  if (b.includes(a) || a.includes(b)) return 0.85;
-  const setA = new Set(a.split("")), setB = new Set(b.split(""));
-  let inter = 0;
-  setA.forEach((ch) => { if (setB.has(ch)) inter++; });
-  return inter / Math.max(setA.size, setB.size, 1);
+  return 1 - levenshtein(a, b) / Math.max(a.length, b.length, 1);
 }
 
 async function autocorrectQuery(q) {
+  const direct = await jget("https://it.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(q));
+  if (direct?.extract) return { query: q, corrected: false, from: "" };
+
   const names = collectGoatNames();
   let bestLocal = null, bestScore = 0;
   for (const n of names) {
     const sc = similarity(q, n);
     if (sc > bestScore) { bestScore = sc; bestLocal = n; }
   }
-  if (bestLocal && bestScore >= 0.72 && bestLocal.toLowerCase() !== q.toLowerCase()) {
+  if (bestLocal && bestScore >= 0.78 && bestLocal.toLowerCase() !== q.toLowerCase()) {
     return { query: bestLocal, corrected: true, from: "GOAT" };
   }
+
   const os = await jget("https://it.wikipedia.org/w/api.php?action=opensearch&search=" + encodeURIComponent(q) + "&limit=1&namespace=0&format=json&origin=*");
   const sug = os?.[1]?.[0];
   if (sug && sug.toLowerCase() !== q.toLowerCase()) {
@@ -167,8 +198,10 @@ async function doSearch() {
   }
 
   const enc = encodeURIComponent(q);
+  const wikiUrl = "https://it.wikipedia.org/wiki/" + enc;
   const gUrl = "https://www.google.com/search?q=" + enc;
   const ytUrl = "https://www.youtube.com/results?search_query=" + enc;
+  document.getElementById("wikiLink").href = wikiUrl;
   document.getElementById("gLink").href = gUrl;
   document.getElementById("ytLink").href = ytUrl;
 
@@ -182,19 +215,19 @@ async function doSearch() {
     jget("https://openlibrary.org/search.json?q=" + enc + "&limit=4")
   ]);
 
-  const summary = w?.extract || d?.AbstractText || `Nessun estratto diretto per "${q}". Apri Google o YouTube per i risultati completi.`;
-  aiTitle.textContent = `Riassunto AI: "${q}"`;
-  aiBody.textContent = clipText(summary, 520);
+  const summary = w?.extract || d?.AbstractText || `Nessun estratto diretto per "${q}". Apri Wikipedia, Google o YouTube per i risultati completi.`;
+  aiTitle.textContent = `Sintesi AI Multi-Fonte: "${q}"`;
+  aiBody.textContent = clipText(summary, 560);
 
   const cards = [];
   if (w?.extract) {
     const thumb = w.thumbnail?.source ? `<img class="thumb-portrait" src="${w.thumbnail.source}" alt="${w.title}" />` : "";
-    const wikiUrl = w.content_urls?.desktop?.page || ("https://it.wikipedia.org/wiki/" + enc);
-    cards.push(`<div class="item">${thumb}<span class="pill">Wikipedia</span><strong>${w.title}</strong><p class="muted">${clipText(w.extract, 260)}</p><a href="${wikiUrl}" target="_blank" rel="noopener">Apri voce →</a></div>`);
+    const wPage = w.content_urls?.desktop?.page || wikiUrl;
+    cards.push(`<div class="item">${thumb}<span class="pill ok">Wikipedia · Foto &amp; Voce</span><strong>${w.title}</strong><p class="muted">${clipText(w.extract, 320)}</p><div class="actions"><a href="${wPage}" target="_blank" rel="noopener">Wikipedia →</a><a href="${ytUrl}" target="_blank" rel="noopener">Video →</a></div></div>`);
   }
   if (d?.AbstractText) {
     const ddgUrl = d.AbstractURL || ("https://duckduckgo.com/?q=" + enc);
-    cards.push(`<div class="item"><span class="pill">DuckDuckGo</span><strong>${d.Heading || q}</strong><p class="muted">${clipText(d.AbstractText, 240)}</p><a href="${ddgUrl}" target="_blank" rel="noopener">Apri fonte →</a></div>`);
+    cards.push(`<div class="item"><span class="pill">DuckDuckGo · Web</span><strong>${d.Heading || q}</strong><p class="muted">${clipText(d.AbstractText, 260)}</p><a href="${ddgUrl}" target="_blank" rel="noopener">Apri sito →</a></div>`);
   }
   const qTokens = q.toLowerCase().split(/\s+/).filter((t) => t.length >= 3);
   const books = (b?.docs || []).filter((x) => !qTokens.length || qTokens.some((t) => (x.title || "").toLowerCase().includes(t))).slice(0, 2);
@@ -203,7 +236,7 @@ async function doSearch() {
     const olUrl = "https://openlibrary.org" + (x.key || "");
     cards.push(`<div class="item">${cover}<span class="pill">Libro · OpenLibrary</span><strong>${x.title}</strong><p class="muted">${x.author_name?.[0] || "Autore N/D"}${x.first_publish_year ? " · " + x.first_publish_year : ""}</p><a href="${olUrl}" target="_blank" rel="noopener">Scheda libro →</a></div>`);
   });
-  cards.push(`<div class="item"><span class="pill warn">Web &amp; Video</span><strong>Ricerca esterna</strong><p class="muted">Confronta risultati indicizzati e video correlati.</p><div class="actions"><a href="${gUrl}" target="_blank" rel="noopener">Google →</a><a href="${ytUrl}" target="_blank" rel="noopener">YouTube →</a></div></div>`);
+  cards.push(`<div class="item"><span class="pill warn">Media &amp; Siti</span><strong>Approfondimento esterno</strong><p class="muted">Confronta enciclopedia, video e risultati indicizzati.</p><div class="actions"><a href="${wikiUrl}" target="_blank" rel="noopener">Wikipedia →</a><a href="${ytUrl}" target="_blank" rel="noopener">YouTube →</a><a href="${gUrl}" target="_blank" rel="noopener">Google →</a></div></div>`);
   grid.innerHTML = cards.join("");
 }
 document.getElementById("searchBtn").onclick = doSearch;
@@ -226,21 +259,27 @@ const rData = typeof RANKINGS_DATA !== "undefined" ? RANKINGS_DATA : {};
 cats.forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c; catSelect.appendChild(o); });
 function renderRank() {
   const c = catSelect.value, s = document.getElementById("rankSort").value, f = document.getElementById("rankSearch").value.trim().toLowerCase();
+  const baseSrc = getCategorySource(c);
   let list = (rData[c] || []).map((x) => ({
     ...x,
     avg: Number(((x.critic + x.pub) / 2).toFixed(2)),
     gap: Number(Math.abs(x.pub - x.critic).toFixed(2)),
-    src: x.source || getCategorySource(c)
+    src: x.source || baseSrc,
+    bio: x.bio || x.note || `Profilo di riferimento in ${c}: impatto storico, continuità ai vertici e consenso tra critica e pubblico.`
   }));
-  if (f) list = list.filter((x) => x.name.toLowerCase().includes(f));
+  if (f) list = list.filter((x) => x.name.toLowerCase().includes(f) || x.bio.toLowerCase().includes(f));
   list.sort((a, b) => s === "pub" ? b.pub - a.pub : s === "critic" ? b.critic - a.critic : s === "gap" ? b.gap - a.gap : b.avg - a.avg);
-  document.getElementById("rankMeta").textContent = `${cats.length} cat · ${list.length} voci · ${getCategorySource(c)}`;
-  document.getElementById("rankGrid").innerHTML = list.map((x, i) => `
-    <div class="item">
+  document.getElementById("rankMeta").textContent = `${cats.length} cat · ${list.length} voci · ${baseSrc}`;
+  const grid = document.getElementById("rankGrid");
+  grid.innerHTML = list.map((x, i) => `
+    <div class="item clickable" data-topic="${x.name.replace(/"/g, "&quot;")}">
       <div class="rank-row"><strong>#${i + 1} ${x.name}</strong><span class="pill ok">${x.avg}</span></div>
-      <span class="muted">Pubblico ${x.pub} · Critica ${x.critic}</span>
+      <span class="muted">Pubblico ${x.pub} · Critica ${x.critic} · Divario ${x.gap}</span>
+      <p class="muted">${x.bio}</p>
       <span class="muted" style="font-size:11px;opacity:.85">${x.src}</span>
+      <span class="pill" style="align-self:flex-start">Clicca per IA, foto, video &amp; Wikipedia →</span>
     </div>`).join("");
+  grid.querySelectorAll(".clickable").forEach((el) => { el.onclick = () => searchTopic(el.dataset.topic); });
 }
 catSelect.onchange = document.getElementById("rankSort").onchange = document.getElementById("rankSearch").oninput = renderRank;
 
@@ -293,15 +332,29 @@ document.getElementById("qTopic").onchange = document.getElementById("qNext").on
 const recList = typeof RECIPES !== "undefined" ? RECIPES : [];
 function renderRec() {
   const c = document.getElementById("rCat").value, f = document.getElementById("rSearch").value.trim().toLowerCase();
-  const list = recList.filter((r) => (c === "all" || r.cat === c) && (!f || r.name.toLowerCase().includes(f)));
-  document.getElementById("rGrid").innerHTML = list.map((r) => `<div class="item"><span class="pill">${r.cat} · ${r.time}</span><strong>${r.name}</strong><p class="muted">${r.steps.join(" ")}</p></div>`).join("");
+  const list = recList.filter((r) => (c === "all" || r.cat === c) && (!f || r.name.toLowerCase().includes(f) || (r.ingredients || []).join(" ").toLowerCase().includes(f)));
+  const grid = document.getElementById("rGrid");
+  grid.innerHTML = list.map((r) => {
+    const ing = (r.ingredients && r.ingredients.length) ? r.ingredients.join(", ") : "Ingredienti base di dispensa, olio EVO, sale e aromi";
+    const diff = r.diff || "Media";
+    return `
+      <div class="item clickable" data-topic="${r.name.replace(/"/g, "&quot;")}">
+        <div class="rank-row"><span class="pill">${r.cat} · ${r.time}</span><span class="pill gold">${diff}</span></div>
+        <strong>${r.name}</strong>
+        <p class="muted"><strong>Ingredienti:</strong> ${ing}</p>
+        <p class="muted">${r.steps.join(" ")}</p>
+        <span class="pill" style="align-self:flex-start">Clicca per foto, video &amp; Wikipedia →</span>
+      </div>`;
+  }).join("");
+  grid.querySelectorAll(".clickable").forEach((el) => { el.onclick = () => searchTopic(el.dataset.topic); });
 }
 document.getElementById("rCat").onchange = document.getElementById("rSearch").oninput = renderRec;
 
 const PACKS = [
-  { id: "pack_gems_100", pack: "100 Gemme", price: "€1,99", g: 100, c: 0 },
-  { id: "pack_gems_350", pack: "350 Gemme", price: "€4,99", g: 350, c: 0 },
-  { id: "conv", pack: "20 Gemme → 200 Cr", price: "20 Gemme", g: -20, c: 200 }
+  { id: "pack_gems_100", pack: "100 Gemme", price: "€1,99", g: 100, c: 0, note: "Ricarica rapida per potenziamenti" },
+  { id: "pack_gems_350", pack: "350 Gemme", price: "€4,99", g: 350, c: 0, note: "Bundle convenienza + bonus" },
+  { id: "pack_vip_pass", pack: "VIP Pass Crediti", price: "€9,99", g: 500, c: 1000, note: "Spinta massima su Doom & Arcade" },
+  { id: "conv", pack: "20 Gemme → 200 Cr", price: "20 Gemme", g: -20, c: 200, note: "Conversione interna wallet" }
 ];
 function renderWeapons() {
   document.getElementById("weaponGrid").innerHTML = WEAPONS.map((w) => {
@@ -329,7 +382,7 @@ function renderIap() {
   document.getElementById("iapGrid").innerHTML = PACKS.map((p) => {
     const labelPrice = (wallet.isOwner && p.id !== "conv") ? "GRATIS (Owner)" : p.price;
     const btnText = (wallet.isOwner && p.id !== "conv") ? "Riscatta gratis" : "Acquista";
-    return `<div class="item"><strong>${p.pack}</strong><span class="pill gold">${labelPrice}</span><button type="button" class="btn gold ib" data-id="${p.id}">${btnText}</button></div>`;
+    return `<div class="item"><strong>${p.pack}</strong><p class="muted">${p.note}</p><span class="pill gold">${labelPrice}</span><button type="button" class="btn gold ib" data-id="${p.id}">${btnText}</button></div>`;
   }).join("");
   document.querySelectorAll(".ib").forEach((b) => {
     b.onclick = async () => {
@@ -350,11 +403,7 @@ function renderIap() {
   });
 }
 document.getElementById("ownerToggleBtn").onclick = () => {
-  if (wallet.isOwner) {
-    wallet.isOwner = false;
-    saveWallet();
-    return;
-  }
+  if (wallet.isOwner) { wallet.isOwner = false; saveWallet(); return; }
   const code = document.getElementById("ownerCodeInput").value.trim();
   if (code !== OWNER_PIN) return alert("Codice Owner non valido");
   wallet.isOwner = true;
