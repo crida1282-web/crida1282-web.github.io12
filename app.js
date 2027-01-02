@@ -37,7 +37,7 @@ let doom, arcade;
 function updateLoopBadge() {
   const b = document.getElementById("loopBadge");
   if (document.hidden) { b.textContent = "Loop: Pausa"; b.className = "pill warn"; return; }
-  if (tab === "doom" && doom?.isRunning()) { b.textContent = "Loop: Doom"; b.className = "pill ok"; return; }
+  if (tab === "doom" && doom?.isRunning()) { b.textContent = "Loop: GTA"; b.className = "pill ok"; return; }
   if (tab === "games" && arcade?.activeGame()) { b.textContent = "Loop: " + arcade.activeGame(); b.className = "pill ok"; return; }
   b.textContent = "Loop: Stop"; b.className = "pill";
 }
@@ -185,53 +185,39 @@ async function doSearch() {
 document.getElementById("searchBtn").onclick = doSearch;
 document.getElementById("q").addEventListener("keydown", (e) => { if (e.key === "Enter") doSearch(); });
 
-const EXTRA_SPORTS = {
-  "Ciclismo": [
-    { name: "Eddy Merckx", gender: "M", pub: 9.8, critic: 9.9, source: "UCI / Tour de France", bio: "Dominio su Grand Tour, classiche monumento e record dell'ora." },
-    { name: "Annemiek van Vleuten", gender: "F", pub: 9.6, critic: 9.7, source: "UCI Women's WorldTour", bio: "Palmarès tra Giro Donne, Tour, Mondiali e cronometro." }
-  ],
-  "Pallavolo": [
-    { name: "Karch Kiraly", gender: "M", pub: 9.7, critic: 9.8, source: "FIVB / Hall of Fame", bio: "Oro olimpico indoor e beach volley, punto di riferimento tecnico." },
-    { name: "Paola Egonu", gender: "F", pub: 9.5, critic: 9.6, source: "FIVB / Lega Volley", bio: "Potenza d'attacco, leadership e continuità internazionale." }
-  ],
-  "Nuoto": [
-    { name: "Michael Phelps", gender: "M", pub: 9.9, critic: 9.9, source: "World Aquatics / IOC", bio: "Record olimpico assoluto di medaglie tra stile, farfalla e misti." },
-    { name: "Katie Ledecky", gender: "F", pub: 9.7, critic: 9.8, source: "World Aquatics", bio: "Dominio decennale nel mezzofondo e resistenza fuori scala." }
-  ],
-  "Boxe": [
-    { name: "Muhammad Ali", gender: "M", pub: 9.9, critic: 9.9, source: "IBHOF / Ring Magazine", bio: "Impatto tecnico, carisma e trilogie storiche dei massimi." },
-    { name: "Katie Taylor", gender: "F", pub: 9.6, critic: 9.7, source: "IBHOF / Boxing Archive", bio: "Titoli in più categorie e carriere olimpica/professionistica ai vertici." }
-  ],
-  "MMA / UFC": [
-    { name: "Jon Jones", gender: "M", pub: 9.4, critic: 9.6, source: "UFC Records", bio: "Completezza nella lotta, controllo della distanza e longevità." },
-    { name: "Amanda Nunes", gender: "F", pub: 9.6, critic: 9.7, source: "UFC Records", bio: "Doppia cintura e vittorie sulle migliori campionesse dell'epoca." }
-  ],
-  "MotoGP": [
-    { name: "Valentino Rossi", gender: "M", pub: 9.9, critic: 9.7, source: "FIM / MotoGP", bio: "Titoli in più classi, duelli iconici e impatto culturale." },
-    { name: "Ana Carrasco", gender: "F", pub: 9.1, critic: 9.2, source: "FIM Archive", bio: "Pioniera femminile a vincere un titolo mondiale in pista." }
-  ],
-  "Padel": [
-    { name: "Fernando Belasteguín", gender: "M", pub: 9.6, critic: 9.7, source: "FIP Archive", bio: "Oltre un decennio al numero uno con tattica e solidità." },
-    { name: "Alejandra Salazar", gender: "F", pub: 9.5, critic: 9.6, source: "FIP Archive", bio: "Riferimento storico del circuito femminile per titoli e continuità." }
-  ]
+// Genere esplicito senza bug: U = opera/oggetto/gruppo, M = maschile, F = femminile
+const KNOWN_GENDER = {
+  "pelé": "M", "michael jordan": "M", "ayrton senna": "M", "stanley kubrick": "M",
+  "eddy merckx": "M", "fausto coppi": "M", "tadej pogačar": "M", "valentino rossi": "M",
+  "muhammad ali": "M", "michael phelps": "M", "karch kiraly": "M", "jon jones": "M",
+  "fernando belasteguín": "M", "serena williams": "F", "katie ledecky": "F",
+  "annemiek van vleuten": "F", "paola egonu": "F", "katie taylor": "F",
+  "amanda nunes": "F", "ana carrasco": "F", "alejandra salazar": "F"
 };
 
-const baseRankData = typeof RANKINGS_DATA !== "undefined" ? RANKINGS_DATA : {};
-const rData = {};
-const cats = Array.from(new Set([...(typeof RANKING_CATS !== "undefined" ? RANKING_CATS : []), ...Object.keys(EXTRA_SPORTS)]));
+function inferGender(item) {
+  if (item?.gender === "M" || item?.gender === "F" || item?.gender === "U") return item.gender;
+  const k = (item?.name || "").trim().toLowerCase();
+  if (KNOWN_GENDER[k]) return KNOWN_GENDER[k];
+  return "U";
+}
 
+const baseRankData = typeof RANKINGS_DATA !== "undefined" ? RANKINGS_DATA : {};
+const rawCats = Array.from(new Set(typeof RANKING_CATS !== "undefined" ? RANKING_CATS : Object.keys(baseRankData)));
+// Tetto rigido a 50 classifiche (niente 57)
+const cats = rawCats.slice(0, 50);
+
+const rData = {};
 cats.forEach((cat) => {
   const seen = new Set();
-  const merged = [];
-  const pushUnique = (item, fallbackGender) => {
-    const key = (item?.name || "").trim().toLowerCase();
+  const list = [];
+  (baseRankData[cat] || []).forEach((x) => {
+    const key = (x?.name || "").trim().toLowerCase();
     if (!key || seen.has(key)) return;
     seen.add(key);
-    merged.push({ ...item, gender: item.gender || fallbackGender });
-  };
-  (baseRankData[cat] || []).forEach((x, idx) => pushUnique(x, idx % 2 === 0 ? "M" : "F"));
-  (EXTRA_SPORTS[cat] || []).forEach((x) => pushUnique(x, x.gender || "M"));
-  rData[cat] = merged;
+    list.push({ ...x, gender: inferGender(x) });
+  });
+  rData[cat] = list;
 });
 
 const catSelect = document.getElementById("catSelect");
@@ -246,6 +232,10 @@ function getCategorySource(cat) {
   if (c.includes("moto")) return "FIM, MotoGP Archive";
   if (c.includes("boxe") || c.includes("mma")) return "IBHOF, UFC Records";
   return "Archivi ufficiali e enciclopedie";
+}
+
+function genderLabel(g) {
+  return g === "M" ? "Maschile" : g === "F" ? "Femminile" : "Generale / Opera";
 }
 
 function renderRank() {
@@ -264,12 +254,12 @@ function renderRank() {
   if (g !== "all") list = list.filter((x) => x.gender === g);
   if (f) list = list.filter((x) => x.name.toLowerCase().includes(f) || x.bio.toLowerCase().includes(f) || x.src.toLowerCase().includes(f));
   list.sort((a, b) => s === "pub" ? b.pub - a.pub : s === "critic" ? b.critic - a.critic : s === "gap" ? b.gap - a.gap : b.avg - a.avg);
-  document.getElementById("rankMeta").textContent = `${cats.length} cat · ${list.length} voci · ${baseSrc}`;
+  document.getElementById("rankMeta").textContent = `${cats.length}/50 cat · ${list.length} voci · ${baseSrc}`;
   const grid = document.getElementById("rankGrid");
   grid.innerHTML = list.map((x, i) => `
     <div class="item clickable" data-topic="${x.name.replace(/"/g, "&quot;")}">
       <div class="rank-row"><strong>#${i + 1} ${x.name}</strong><span class="pill ok">${x.avg}</span></div>
-      <span class="muted">${x.gender === "F" ? "Femminile" : "Maschile"} · Pubblico ${x.pub} · Critica ${x.critic}</span>
+      <span class="muted">${genderLabel(x.gender)} · Pubblico ${x.pub} · Critica ${x.critic}</span>
       <p class="muted">${x.bio}</p>
       <span class="muted" style="font-size:11px;opacity:.88">Fonte: ${x.src}</span>
       <span class="pill" style="align-self:flex-start">Clicca per IA, foto, video &amp; Wikipedia →</span>
