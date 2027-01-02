@@ -36,6 +36,7 @@
       <input id="q" type="search" value="" placeholder="Cerca GOAT, film, piatto, Wikipedia, libri..." />
       <div class="actions">
         <button id="searchBtn" class="btn" type="button">Cerca + AI</button>
+        <a id="wikiLink" class="pill ok" href="https://it.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>
         <a id="gLink" class="pill" href="https://www.google.com" target="_blank" rel="noopener">Google</a>
         <a id="ytLink" class="pill warn" href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a>
       </div>
@@ -49,6 +50,7 @@
             <span id="spellBadge" class="pill">Auto-fix attivo</span>
           </div>
           <p id="aiBody" class="muted">Caricamento...</p>
+          <div id="quickChips" class="actions"></div>
         </div>
         <div id="searchGrid" class="grid"></div>
       </section>
@@ -65,7 +67,7 @@
           <input id="rankSearch" type="search" placeholder="Filtra tra i 10 GOAT..." />
           <span id="rankMeta" class="muted"></span>
         </div>
-        <div id="rankGrid" class="grid dense"></div>
+        <div id="rankGrid" class="grid rich"></div>
       </section>
 
       <section id="tab-videos" class="panel">
@@ -165,26 +167,52 @@
             <option value="Dolci">Dolci</option>
             <option value="Mondo">Mondo</option>
           </select>
-          <input id="rSearch" type="search" placeholder="Cerca ricetta..." />
+          <input id="rSearch" type="search" placeholder="Cerca ricetta o ingrediente..." />
         </div>
-        <div id="rGrid" class="grid"></div>
+        <div id="rGrid" class="grid rich"></div>
       </section>
 
       <section id="tab-shop" class="panel">
-        <div class="card">
+        <div class="card revenue-hero">
           <div class="card-head">
-            <strong>Shop &amp; Monetizzazione</strong>
+            <div>
+              <strong>Shop, Monetizzazione &amp; Revenue Hub</strong>
+              <p class="muted">Contatto business &amp; pagamenti: <a id="shopEmail" href="mailto:dagostinoger76@gmail.com">dagostinoger76@gmail.com</a></p>
+            </div>
             <span id="ownerBadge" class="pill warn">Utente Standard (A pagamento)</span>
           </div>
-          <p class="muted">
-            Contatto business &amp; pagamenti: <a id="shopEmail" href="mailto:dagostinoger76@gmail.com">dagostinoger76@gmail.com</a>.
-            Con codice Owner attivo lo shop è gratuito in locale; per gli altri utenti resta Stripe + Worker.
-          </p>
+          <div class="kpi-row">
+            <div class="kpi"><span class="muted">Saldo utente</span><strong id="kpiWallet">500 Cr · 0 Gemme</strong></div>
+            <div class="kpi"><span class="muted">Ricevute locali</span><strong id="kpiReceipts">0</strong></div>
+            <div class="kpi"><span class="muted">Modalità</span><strong id="kpiMode">Standard</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <strong>Accesso Owner / VIP (Gratis per te)</strong>
+            <span class="pill">Verifica lato Worker consigliata</span>
+          </div>
+          <p class="muted">In un sito statico il PIN locale è solo per comodità: per bloccare davvero gli altri utenti usa una whitelist/firma sul Cloudflare Worker.</p>
           <div class="toolbar">
             <input id="ownerCodeInput" type="password" placeholder="Codice Owner (es. OWNER-50X)" />
             <button id="ownerToggleBtn" class="btn gold" type="button">Attiva/Disattiva Owner</button>
           </div>
-          <div id="iapGrid" class="grid compact"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <strong>Pacchetti Gemme, VIP &amp; Conversioni</strong>
+            <span class="pill gold">Stripe Checkout</span>
+          </div>
+          <div id="iapGrid" class="grid revenue-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <strong>Configurazione Cloudflare Worker &amp; Ricevute</strong>
+            <span class="pill ok">KV Sync</span>
+          </div>
           <div class="toolbar">
             <input id="playerIdInput" type="text" value="player-demo-1" placeholder="Player ID" />
             <input id="checkoutUrl" type="url" placeholder="Worker Base URL (https://...)" />
