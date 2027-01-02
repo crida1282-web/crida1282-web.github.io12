@@ -1,0 +1,420 @@
+const WEAPONS = [
+  { id: "pistol", name: "9mm Street", cost: 0, dmg: 26, ammo: 15, spread: 0.03, pellets: 1, color: "#e2e8f0" },
+  { id: "shotgun", name: "Pump 12G", cost: 180, dmg: 20, ammo: 8, spread: 0.14, pellets: 4, color: "#f59e0b" },
+  { id: "rifle", name: "Carbine", cost: 320, dmg: 32, ammo: 30, spread: 0.02, pellets: 1, color: "#38bdf8" },
+  { id: "plasma", name: "EMP Pulse", cost: 540, dmg: 48, ammo: 18, spread: 0.05, pellets: 1, color: "#a855f7" },
+  { id: "rail", name: "Heavy Rail", cost: 820, dmg: 140, ammo: 10, spread: 0.005, pellets: 1, color: "#22c55e" }
+];
+
+const CITY_DISTRICTS = [
+  "Ocean Strip (Tramonto)", "Downtown Neon", "Port Docks (Pioggia)", "Vine Hills", "Sunset Blvd",
+  "Marina Bay", "Industrial Yard", "Casino Row", "Airport Loop", "Vice Finale"
+];
+
+function createDoomEngine(ctx) {
+  const { getWallet, saveWallet, beep, getTab, isHidden, onLoopChange } = ctx;
+  const canvas = document.getElementById("doomCanvas");
+  const dX = canvas.getContext("2d");
+  const btn = document.getElementById("doomBtn");
+  const lvSel = document.getElementById("doomLv");
+
+  lvSel.innerHTML = "";
+  for (let i = 1; i <= 10; i++) {
+    const o = document.createElement("option");
+    o.value = i - 1;
+    o.textContent = `Zona ${i}`;
+    lvSel.appendChild(o);
+  }
+
+  const WORLD_W = 2400, WORLD_H = 1600, BLOCK = 240, ROAD = 76;
+  const buildings = [];
+  for (let gx = 0; gx < WORLD_W / BLOCK; gx++) {
+    for (let gy = 0; gy < WORLD_H / BLOCK; gy++) {
+      const bx = gx * BLOCK + ROAD;
+      const by = gy * BLOCK + ROAD;
+      const bw = BLOCK - ROAD;
+      const bh = BLOCK - ROAD;
+      if (bw > 60 && bh > 60) {
+        buildings.push({
+          x: bx, y: by, w: bw, h: bh,
+          floors: 3 + ((gx * 7 + gy * 13) % 9),
+          hue: (gx * 47 + gy * 83) % 360
+        });
+      }
+    }
+  }
+
+  const rainDrops = Array.from({ length: 120 }, () => ({
+    x: Math.random() * 960, y: Math.random() * 480, spd: 8 + Math.random() * 6
+  }));
+
+  let running = false, raf = null, district = 0;
+  let player = { x: 200, y: 200, vx: 0, vy: 0, angle: 0, speed: 0, hp: 100, arm: 0, wanted: 0, inCar: true, cash: 0 };
+  let ammo = 15, fireCd = 0, muzzle = 0, timePhase = 0.25, cameraShake = 0;
+  let traffic = [], cops = [], pickups = [], bullets = [], particles = [];
+  const K = {};
+
+  function currentWeapon() {
+    const eq = getWallet().eq || "pistol";
+    return WEAPONS.find((w) => w.id === eq) || WEAPONS[0];
+  }
+  function setAmmoForEq() { ammo = currentWeapon().ammo; renderFrame(); }
+
+  function hitsBuilding(x, y, rad = 14) {
+    for (const b of buildings) {
+      if (x + rad > b.x && x - rad < b.x + b.w && y + rad > b.y && y - rad < b.y + b.h) return b;
+    }
+    return null;
+  }
+
+  function spawnEntities() {
+    traffic = Array.from({ length: 16 + district * 2 }, (_, i) => ({
+      x: (Math.floor(i / 4) % 9) * BLOCK + ROAD / 2,
+      y: ((i * 310) % (WORLD_H - 120)) + 60,
+      angle: i % 2 === 0 ? 0 : Math.PI / 2,
+      speed: 2.2 + (i % 3) * 0.7,
+      color: ["#f97316", "#38bdf8", "#eab308", "#a855f7", "#ec4899", "#22c55e"][i % 6],
+      hp: 60
+    }));
+    cops = [];
+    pickups = Array.from({ length: 10 }, (_, i) => ({
+      x: 160 + ((i * 290) % (WORLD_W - 240)),
+      y: 160 + ((i * 230) % (WORLD_H - 240)),
+      type: i % 3 === 0 ? "arm" : i % 3 === 1 ? "med" : "cash"
+    }));
+    bullets = [];
+    particles = [];
+  }
+
+  function spawnCop() {
+    const ang = Math.random() * Math.PI * 2;
+    cops.push({
+      x: Math.max(80, Math.min(WORLD_W - 80, player.x + Math.cos(ang) * 520)),
+      y: Math.max(80, Math.min(WORLD_H - 80, player.y + Math.sin(ang) * 520)),
+      angle: 0, speed: 4.3 + player.wanted * 0.35, hp: 90, cd: 40
+    });
+  }
+
+  function loadLevel(n) {
+    district = Math.max(0, Math.min(9, n));
+    lvSel.value = district;
+    timePhase = (district * 0.13) % 1;
+    player = { x: 180, y: 180, vx: 0, vy: 0, angle: 0, speed: 0, hp: 100, arm: 0, wanted: 0, inCar: true, cash: 0 };
+    setAmmoForEq();
+    spawnEntities();
+    renderFrame();
+  }
+
+  function addSparks(x, y, color, count = 8) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = 1.5 + Math.random() * 4.5;
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 16 + Math.random() * 10, color });
+    }
+  }
+
+  function shoot() {
+    if (fireCd > 0) return;
+    if (!running) { running = true; btn.textContent = "Pausa GTA Mode"; sync(); }
+    if (ammo <= 0) { setAmmoForEq(); beep(140, 0.08, "triangle"); return; }
+    const w = currentWeapon();
+    ammo--; fireCd = w.id === "rifle" ? 6 : 13; muzzle = 4; cameraShake = 4;
+    beep(w.id === "rail" ? 820 : 210, 0.07, "sawtooth");
+
+    for (let p = 0; p < w.pellets; p++) {
+      const a = player.angle + (Math.random() - 0.5) * w.spread;
+      bullets.push({
+        x: player.x + Math.cos(a) * 20, y: player.y + Math.sin(a) * 20,
+        vx: Math.cos(a) * 20, vy: Math.sin(a) * 20,
+        dmg: w.dmg, color: w.color, life: 34, fromCop: false
+      });
+    }
+  }
+
+  function damagePlayer(dmg) {
+    if (player.arm > 0) {
+      const abs = Math.min(player.arm, Math.ceil(dmg * 0.65));
+      player.arm -= abs; dmg -= abs;
+    }
+    player.hp = Math.max(0, player.hp - dmg);
+    cameraShake = 6;
+    if (player.hp <= 0) {
+      player.hp = 100; player.arm = 0; player.wanted = 0;
+      player.x = 180; player.y = 180; player.speed = 0; player.inCar = true;
+      beep(110, 0.25, "square");
+    }
+  }
+
+  function step() {
+    if (!running || isHidden()) { raf = null; onLoopChange?.(); return; }
+    fireCd = Math.max(0, fireCd - 1);
+    cameraShake = Math.max(0, cameraShake - 0.45);
+    timePhase = (timePhase + 0.00018) % 1;
+
+    const steer = (K["arrowright"] || K["d"] ? 1 : 0) - (K["arrowleft"] || K["a"] ? 1 : 0);
+    const gas = (K["arrowup"] || K["w"] ? 1 : 0) - (K["arrowdown"] || K["s"] ? 1 : 0);
+
+    if (player.inCar) {
+      const turnRate = 0.048 * Math.min(1, Math.abs(player.speed) / 2.2 + 0.35);
+      player.angle += steer * turnRate * (player.speed >= -0.2 ? 1 : -1);
+      if (gas > 0) player.speed = Math.min(9.5, player.speed + 0.24);
+      else if (gas < 0) player.speed = Math.max(-4.0, player.speed - 0.22);
+      else player.speed *= 0.965;
+    } else {
+      player.angle += steer * 0.065;
+      const targetSpd = gas * 3.8;
+      player.speed += (targetSpd - player.speed) * 0.25;
+    }
+
+    const nx = Math.max(30, Math.min(WORLD_W - 30, player.x + Math.cos(player.angle) * player.speed));
+    const ny = Math.max(30, Math.min(WORLD_H - 30, player.y + Math.sin(player.angle) * player.speed));
+    if (!hitsBuilding(nx, player.y, player.inCar ? 18 : 11)) player.x = nx;
+    else { player.speed *= -0.35; addSparks(nx, player.y, "#facc15", 5); }
+    if (!hitsBuilding(player.x, ny, player.inCar ? 18 : 11)) player.y = ny;
+    else { player.speed *= -0.35; addSparks(player.x, ny, "#facc15", 5); }
+
+    // Traffic AI
+    for (const car of traffic) {
+      if (car.hp <= 0) continue;
+      const tx = car.x + Math.cos(car.angle) * car.speed;
+      const ty = car.y + Math.sin(car.angle) * car.speed;
+      if (hitsBuilding(tx, ty, 18) || tx < 40 || tx > WORLD_W - 40 || ty < 40 || ty > WORLD_H - 40) {
+        car.angle += Math.PI / 2;
+      } else { car.x = tx; car.y = ty; }
+
+      if (Math.hypot(car.x - player.x, car.y - player.y) < 34 && Math.abs(player.speed) > 3.5) {
+        car.hp -= 40;
+        player.speed *= 0.55;
+        player.wanted = Math.min(5, player.wanted + 1);
+        addSparks(car.x, car.y, "#f97316", 12);
+        if (car.hp <= 0) {
+          getWallet().credits += 35; saveWallet();
+        }
+      }
+    }
+
+    // Wanted / Police AI
+    const desiredCops = player.wanted * 2;
+    while (cops.length < desiredCops && cops.length < 8) spawnCop();
+    for (const cop of cops) {
+      const dx = player.x - cop.x, dy = player.y - cop.y, dist = Math.hypot(dx, dy);
+      cop.angle = Math.atan2(dy, dx);
+      const cx = cop.x + Math.cos(cop.angle) * cop.speed;
+      const cy = cop.y + Math.sin(cop.angle) * cop.speed;
+      if (!hitsBuilding(cx, cop.y, 16)) cop.x = cx;
+      if (!hitsBuilding(cop.x, cy, 16)) cop.y = cy;
+
+      if (dist < 42) {
+        damagePlayer(4);
+        cop.x -= Math.cos(cop.angle) * 24;
+        cop.y -= Math.sin(cop.angle) * 24;
+      } else if (dist < 360 && --cop.cd <= 0) {
+        cop.cd = 65;
+        bullets.push({
+          x: cop.x, y: cop.y, vx: Math.cos(cop.angle) * 9, vy: Math.sin(cop.angle) * 9,
+          dmg: 8, color: "#ef4444", life: 42, fromCop: true
+        });
+      }
+    }
+
+    // Pickups
+    for (const pk of pickups) {
+      if (Math.hypot(pk.x - player.x, pk.y - player.y) < 30) {
+        if (pk.type === "med") player.hp = Math.min(100, player.hp + 40);
+        else if (pk.type === "arm") player.arm = Math.min(100, player.arm + 50);
+        else { getWallet().credits += 60; saveWallet(); }
+        pk.x = 120 + Math.random() * (WORLD_W - 240);
+        pk.y = 120 + Math.random() * (WORLD_H - 240);
+        beep(720, 0.08);
+      }
+    }
+
+    // Bullets
+    for (const b of bullets) {
+      b.x += b.vx; b.y += b.vy; b.life--;
+      if (hitsBuilding(b.x, b.y, 4)) { b.life = 0; addSparks(b.x, b.y, b.color, 4); continue; }
+      if (b.fromCop) {
+        if (Math.hypot(b.x - player.x, b.y - player.y) < 20) { damagePlayer(b.dmg); b.life = 0; }
+      } else {
+        for (const car of traffic) {
+          if (car.hp > 0 && Math.hypot(b.x - car.x, b.y - car.y) < 24) {
+            car.hp -= b.dmg; b.life = 0; addSparks(b.x, b.y, "#f59e0b", 8);
+            if (car.hp <= 0) { player.wanted = Math.min(5, player.wanted + 1); getWallet().credits += 45; saveWallet(); }
+            break;
+          }
+        }
+        for (let i = cops.length - 1; i >= 0; i--) {
+          const cp = cops[i];
+          if (Math.hypot(b.x - cp.x, b.y - cp.y) < 22) {
+            cp.hp -= b.dmg; b.life = 0; addSparks(b.x, b.y, "#38bdf8", 8);
+            if (cp.hp <= 0) { cops.splice(i, 1); getWallet().credits += 70; saveWallet(); }
+            break;
+          }
+        }
+      }
+    }
+    bullets = bullets.filter((b) => b.life > 0);
+
+    particles.forEach((p) => { p.x += p.vx; p.y += p.vy; p.life--; });
+    particles = particles.filter((p) => p.life > 0);
+
+    renderFrame();
+    raf = requestAnimationFrame(step);
+  }
+
+  function renderFrame() {
+    const W = canvas.width, H = canvas.height;
+    const camX = player.x - W / 2 + (Math.random() - 0.5) * cameraShake;
+    const camY = player.y - H / 2 + (Math.random() - 0.5) * cameraShake;
+
+    dX.fillStyle = "#141821";
+    dX.fillRect(0, 0, W, H);
+
+    dX.save();
+    dX.translate(-camX, -camY);
+
+    // Road grid & markings
+    dX.fillStyle = "#1f2532";
+    for (let x = 0; x < WORLD_W; x += BLOCK) dX.fillRect(x, 0, ROAD, WORLD_H);
+    for (let y = 0; y < WORLD_H; y += BLOCK) dX.fillRect(0, y, WORLD_W, ROAD);
+    dX.strokeStyle = "rgba(250,204,21,.35)";
+    dX.setLineDash([14, 14]);
+    for (let x = ROAD / 2; x < WORLD_W; x += BLOCK) {
+      dX.beginPath(); dX.moveTo(x, 0); dX.lineTo(x, WORLD_H); dX.stroke();
+    }
+    for (let y = ROAD / 2; y < WORLD_H; y += BLOCK) {
+      dX.beginPath(); dX.moveTo(0, y); dX.lineTo(WORLD_W, y); dX.stroke();
+    }
+    dX.setLineDash([]);
+
+    // Pickups
+    for (const pk of pickups) {
+      dX.fillStyle = pk.type === "med" ? "#22c55e" : pk.type === "arm" ? "#38bdf8" : "#facc15";
+      dX.beginPath(); dX.arc(pk.x, pk.y, 10, 0, Math.PI * 2); dX.fill();
+    }
+
+    // Traffic
+    for (const car of traffic) {
+      if (car.hp <= 0) continue;
+      dX.save(); dX.translate(car.x, car.y); dX.rotate(car.angle);
+      dX.fillStyle = "rgba(0,0,0,.45)"; dX.fillRect(-20, -10, 44, 24);
+      dX.fillStyle = car.color; dX.fillRect(-22, -12, 44, 24);
+      dX.fillStyle = "#fef08a"; dX.fillRect(18, -9, 5, 6); dX.fillRect(18, 3, 5, 6);
+      dX.restore();
+    }
+
+    // Police cars with flashing lights
+    const strobe = Math.floor(performance.now() / 130) % 2 === 0;
+    for (const cp of cops) {
+      dX.save(); dX.translate(cp.x, cp.y); dX.rotate(cp.angle);
+      dX.fillStyle = "#f8fafc"; dX.fillRect(-22, -12, 44, 24);
+      dX.fillStyle = "#0f172a"; dX.fillRect(-10, -12, 20, 24);
+      dX.fillStyle = strobe ? "#ef4444" : "#3b82f6"; dX.fillRect(-4, -8, 8, 16);
+      dX.restore();
+    }
+
+    // Player
+    dX.save(); dX.translate(player.x, player.y); dX.rotate(player.angle);
+    if (player.inCar) {
+      dX.fillStyle = "rgba(0,0,0,.5)"; dX.fillRect(-21, -11, 46, 26);
+      dX.fillStyle = "#ef4444"; dX.fillRect(-23, -13, 46, 26);
+      dX.fillStyle = "#e0f2fe"; dX.fillRect(19, -10, 6, 7); dX.fillRect(19, 3, 6, 7);
+      if (muzzle > 0) { dX.fillStyle = "#fef08a"; dX.beginPath(); dX.arc(30, 0, 10, 0, Math.PI * 2); dX.fill(); muzzle--; }
+    } else {
+      dX.fillStyle = "#22c55e"; dX.beginPath(); dX.arc(0, 0, 11, 0, Math.PI * 2); dX.fill();
+    }
+    dX.restore();
+
+    // Bullets & particles
+    for (const b of bullets) { dX.fillStyle = b.color; dX.fillRect(b.x - 3, b.y - 3, 6, 6); }
+    for (const p of particles) { dX.fillStyle = p.color; dX.fillRect(p.x - 2, p.y - 2, 4, 4); }
+
+    // 2.5D Buildings with parallax roof offset
+    for (const b of buildings) {
+      if (b.x + b.w < camX - 80 || b.x > camX + W + 80 || b.y + b.h < camY - 80 || b.y > camY + H + 80) continue;
+      const depth = b.floors * 4.5;
+      const rx = b.x + (b.x + b.w / 2 - (camX + W / 2)) * 0.035 * (b.floors * 0.25);
+      const ry = b.y + (b.y + b.h / 2 - (camY + H / 2)) * 0.035 * (b.floors * 0.25);
+      dX.fillStyle = `hsla(${b.hue},26%,22%,.95)`;
+      dX.fillRect(b.x, b.y, b.w, b.h);
+      dX.fillStyle = `hsla(${b.hue},36%,34%,.98)`;
+      dX.fillRect(rx - depth * 0.25, ry - depth * 0.25, b.w, b.h);
+    }
+    dX.restore();
+
+    // Atmospheric lighting (sunset / night / rain)
+    const nightAlpha = Math.max(0, Math.sin(timePhase * Math.PI * 2) * 0.36);
+    if (nightAlpha > 0.02) {
+      dX.fillStyle = `rgba(15,23,42,${nightAlpha})`;
+      dX.fillRect(0, 0, W, H);
+    }
+    if (district % 3 === 2) {
+      dX.strokeStyle = "rgba(186,230,253,.35)";
+      for (const rd of rainDrops) {
+        rd.x -= 2.5; rd.y += rd.spd;
+        if (rd.y > H) { rd.y = -10; rd.x = Math.random() * (W + 120); }
+        dX.beginPath(); dX.moveTo(rd.x, rd.y); dX.lineTo(rd.x - 3, rd.y + 12); dX.stroke();
+      }
+    }
+
+    // Minimap
+    const mmW = 156, mmH = 104, mmX = W - mmW - 14, mmY = 14;
+    dX.fillStyle = "rgba(2,6,23,.82)"; dX.fillRect(mmX, mmY, mmW, mmH);
+    dX.strokeStyle = "rgba(255,255,255,.25)"; dX.strokeRect(mmX, mmY, mmW, mmH);
+    dX.fillStyle = "#ef4444";
+    dX.fillRect(mmX + (player.x / WORLD_W) * mmW - 2, mmY + (player.y / WORLD_H) * mmH - 2, 5, 5);
+    cops.forEach((cp) => {
+      dX.fillStyle = "#3b82f6";
+      dX.fillRect(mmX + (cp.x / WORLD_W) * mmW - 1.5, mmY + (cp.y / WORLD_H) * mmH - 1.5, 3, 3);
+    });
+
+    const stars = "★".repeat(player.wanted) + "☆".repeat(5 - player.wanted);
+    const kmh = Math.round(Math.abs(player.speed) * 24);
+    document.getElementById("doomHud").textContent =
+      `${CITY_DISTRICTS[district]} · ${stars} · ${kmh} km/h · HP ${Math.ceil(player.hp)} · ARM ${Math.ceil(player.arm)} · Ammo ${ammo}`;
+  }
+
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
+  function sync() {
+    stop();
+    if (running && getTab() === "doom" && !isHidden()) raf = requestAnimationFrame(step);
+    onLoopChange?.();
+  }
+
+  btn.onclick = () => {
+    running = !running;
+    btn.textContent = running ? "Pausa GTA Mode" : "Avvia GTA Mode";
+    sync();
+  };
+  document.getElementById("doomReload").onclick = setAmmoForEq;
+  document.getElementById("doomMed").onclick = () => {
+    const w = getWallet(); if (w.credits < 40) return alert("Servono 40 cr");
+    w.credits -= 40; player.hp = Math.min(100, player.hp + 45); saveWallet(); renderFrame();
+  };
+  document.getElementById("doomArm").onclick = () => {
+    const w = getWallet(); if (w.credits < 60) return alert("Servono 60 cr");
+    w.credits -= 60; player.arm = Math.min(100, player.arm + 50); saveWallet(); renderFrame();
+  };
+  lvSel.onchange = () => loadLevel(Number(lvSel.value));
+  document.getElementById("dFire").onclick = canvas.onclick = shoot;
+
+  const hold = (id, k) => {
+    const el = document.getElementById(id);
+    const down = (e) => { e.preventDefault(); K[k] = true; };
+    const up = () => { K[k] = false; };
+    el.onpointerdown = down;
+    el.onpointerup = el.onpointerleave = el.onpointercancel = up;
+  };
+  hold("dLeft", "arrowleft"); hold("dRight", "arrowright"); hold("dFwd", "w"); hold("dBack", "s");
+
+  addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    K[k] = true;
+    if (getTab() === "doom" && k === "f") player.inCar = !player.inCar;
+    if (getTab() === "doom" && running && e.code === "Space") { e.preventDefault(); shoot(); }
+    if (k === "r") setAmmoForEq();
+  });
+  addEventListener("keyup", (e) => { K[e.key.toLowerCase()] = false; });
+
+  return { loadLevel, setAmmoForEq, sync, stop, isRunning: () => running };
+}
