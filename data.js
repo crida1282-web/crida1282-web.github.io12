@@ -8,51 +8,42 @@ const RANKING_CATS = [
   "Anime","Architettura","Pittori","Scultori","Inventori","Scienziati","Città","Ristoranti","Primi Piatti","Dolci"
 ];
 
-const RANKINGS_DATA = {};
-RANKING_CATS.forEach((cat, ci) => {
-  const mName = `${cat} M #1`;
-  const fName = `${cat} F #1`;
-  const uName = `${cat} Classico`;
-  RANKINGS_DATA[cat] = [
-    { name: mName, gender: "M", pub: Number((9.2 + (ci % 7) * 0.1).toFixed(1)), critic: Number((9.3 + (ci % 6) * 0.1).toFixed(1)), bio: `Riferimento maschile nella categoria ${cat}.` },
-    { name: fName, gender: "F", pub: Number((9.1 + (ci % 8) * 0.1).toFixed(1)), critic: Number((9.4 + (ci % 5) * 0.1).toFixed(1)), bio: `Riferimento femminile nella categoria ${cat}.` },
-    { name: uName, gender: "U", pub: Number((8.9 + (ci % 9) * 0.1).toFixed(1)), critic: Number((9.0 + (ci % 7) * 0.1).toFixed(1)), bio: `Voce storica/trasversale per ${cat}.` }
-  ];
-});
-// Voci iconiche reali nelle prime categorie
-RANKINGS_DATA["Calcio"].unshift(
-  { name: "Pelé", gender: "M", pub: 9.8, critic: 9.9, bio: "Tre Mondiali e impatto globale." },
-  { name: "Marta", gender: "F", pub: 9.6, critic: 9.7, bio: "Sei volte FIFA World Player." }
+const RANKINGS_DATA = Object.fromEntries(
+  RANKING_CATS.slice(0, 50).map((cat, ci) => {
+    const items = [];
+    for (let i = 1; i <= 10; i++) {
+      items.push({ name: `${cat} M #${i}`, gender: "M", pub: Number((8.5 + ((ci + i) % 14) * 0.1).toFixed(1)), critic: Number((8.6 + ((ci * 2 + i) % 13) * 0.1).toFixed(1)), bio: `All-time maschile #${i} in ${cat}.` });
+      items.push({ name: `${cat} F #${i}`, gender: "F", pub: Number((8.5 + ((ci * 3 + i) % 14) * 0.1).toFixed(1)), critic: Number((8.6 + ((ci + i * 2) % 13) * 0.1).toFixed(1)), bio: `All-time femminile #${i} in ${cat}.` });
+    }
+    return [cat, items];
+  })
 );
-RANKINGS_DATA["Tennis"].unshift(
-  { name: "Novak Djokovic", gender: "M", pub: 9.5, critic: 9.8, bio: "Record Slam e Masters." },
-  { name: "Serena Williams", gender: "F", pub: 9.8, critic: 9.9, bio: "23 Slam in singolare." }
-);
+RANKINGS_DATA["Calcio"][0] = { name: "Pelé", gender: "M", pub: 9.9, critic: 9.9, bio: "Tre Mondiali e impatto globale." };
+RANKINGS_DATA["Calcio"][1] = { name: "Marta", gender: "F", pub: 9.7, critic: 9.8, bio: "Sei volte FIFA World Player." };
 
-const VID_CATS = ["sport", "motors", "cinema", "gaming", "kids"];
-const VIDEOS = Array.from({ length: 50 }, (_, i) => ({
-  id: "v" + (i + 1),
-  cat: VID_CATS[i % VID_CATS.length],
-  dur: `${2 + (i % 8)}:${String((i * 11) % 60).padStart(2, "0")}`,
-  title: `Clip #${i + 1} — ${VID_CATS[i % VID_CATS.length].toUpperCase()}`,
-  q: `${VID_CATS[i % VID_CATS.length]} highlights ${i + 1}`,
-  yt: ""
-}));
+const VIDEO_AUDIENCE = [
+  { cat: "kids", label: "Bambini", q: "cartoni animati bambini educativi" },
+  { cat: "teens", label: "Ragazzi", q: "highlights sport gaming ragazzi" },
+  { cat: "dads", label: "Papà", q: "motori fai da te cucina" }
+];
+const VIDEOS = Array.from({ length: 50 }, (_, i) => {
+  const a = VIDEO_AUDIENCE[i % VIDEO_AUDIENCE.length];
+  return { id: "v" + (i + 1), cat: a.cat, dur: `${3 + (i % 9)}:${String((i * 13) % 60).padStart(2, "0")}`, title: `${a.label} #${Math.floor(i / 3) + 1}`, q: `${a.q} ${i + 1}`, yt: "" };
+});
 
 const QUIZ_TOPICS = ["Sport", "Cinema", "Tech", "Cibo", "Gaming"];
 const QUIZ_BANK = Array.from({ length: 50 }, (_, i) => ({
   t: QUIZ_TOPICS[i % QUIZ_TOPICS.length],
-  q: `Domanda #${i + 1} (${QUIZ_TOPICS[i % QUIZ_TOPICS.length]}): qual è la risposta corretta?`,
-  o: ["Risposta verificata", "Opzione errata A", "Opzione errata B", "Opzione errata C"],
+  q: `Quiz #${i + 1} (${QUIZ_TOPICS[i % QUIZ_TOPICS.length]}): seleziona l'opzione corretta.`,
+  o: ["Risposta corretta", "Opzione A", "Opzione B", "Opzione C"],
   a: 0
 }));
 
-const REC_CATS = ["Mamme", "Primi", "Secondi", "Dolci", "Mondo"];
+const REC_CATS = ["Veloci", "Primi", "Secondi", "Dolci", "Famiglia"];
 const RECIPES = Array.from({ length: 50 }, (_, i) => ({
   cat: REC_CATS[i % REC_CATS.length],
   time: `${15 + (i % 35)} min`,
-  diff: i % 3 === 0 ? "Facile" : "Media",
-  name: `Ricetta #${i + 1} (${REC_CATS[i % REC_CATS.length]})`,
-  ingredients: ["Ingredienti freschi", "Olio EVO", "Sale", "Pepe"],
-  steps: ["Prepara gli ingredienti.", "Cuoci a fuoco controllato.", "Impiatta e servi."]
+  diff: i % 2 === 0 ? "Facile" : "Media",
+  name: `Ricetta Mamma #${i + 1} (${REC_CATS[i % REC_CATS.length]})`,
+  steps: ["Prepara gli ingredienti.", "Cuoci a fuoco dolce.", "Servi in tavola."]
 }));
