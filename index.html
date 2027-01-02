@@ -2821,7 +2821,7 @@
       ]
     }
   ]
-},
+}
   </script>
 
   <script>
@@ -3034,7 +3034,7 @@
           const res = await fetch(FALLBACK_URL, { cache: "no-store" });
           if (res.ok) {
             const remoteData = await res.json();
-            if (remoteData && Array.isArray(remoteData.categories)) {
+            if (remoteData && Array.isArray(remoteData.categories) && remoteData.categories.length >= allData.categories.length) {
               allData = remoteData;
               lastUpdatedEl.textContent = `Ultimo aggiornamento: ${allData.lastUpdated || "N/D"}`;
               buildFilters(allData.categories);
