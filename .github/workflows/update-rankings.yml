@@ -1,0 +1,52 @@
+name: Update Rankings
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Ogni lunedì alle 06:00 UTC
+  workflow_dispatch: # Permette anche l'avvio manuale da GitHub
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Update data.json
+        run: |
+          python - <<'EOF'
+          import json
+          from datetime import datetime, timezone
+
+          path = "data.json"
+          with open(path, "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          # Qui puoi collegare in futuro fetch/API esterne per aggiornare le voci.
+          # Intanto aggiorna la data di controllo/sincronizzazione.
+          data["lastUpdated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          EOF
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet data.json; then
+            echo "Nessuna modifica in data.json"
+          else
+            git add data.json
+            git commit -m "chore: aggiorna data.json automaticamente"
+            git push
+          fi
