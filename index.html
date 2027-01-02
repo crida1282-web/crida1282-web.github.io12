@@ -29,7 +29,7 @@
       <button class="tab" data-tab="games" type="button">Giochi (10)</button>
       <button class="tab" data-tab="quiz" type="button">Quiz (50)</button>
       <button class="tab" data-tab="recipes" type="button">Ricette (50)</button>
-      <button class="tab" data-tab="shop" type="button">Shop</button>
+      <button class="tab" data-tab="shop" type="button">Shop &amp; Monetizzazione</button>
     </nav>
 
     <section class="searchbar card">
@@ -46,7 +46,7 @@
         <div class="card">
           <div class="card-head">
             <strong id="aiTitle">Riassunto AI</strong>
-            <span class="pill">Multi-fonte</span>
+            <span id="spellBadge" class="pill">Auto-fix attivo</span>
           </div>
           <p id="aiBody" class="muted">Caricamento...</p>
         </div>
@@ -173,15 +173,22 @@
       <section id="tab-shop" class="panel">
         <div class="card">
           <div class="card-head">
-            <strong>Shop &amp; Cloudflare Worker</strong>
-            <span class="pill">Stripe + KV</span>
+            <strong>Shop &amp; Monetizzazione</strong>
+            <span id="ownerBadge" class="pill warn">Utente Standard (A pagamento)</span>
           </div>
-          <p class="muted">Collega il Worker per checkout reale, webhook verificato e sincronizzazione saldo.</p>
+          <p class="muted">
+            Contatto business &amp; pagamenti: <a id="shopEmail" href="mailto:dagostinoger76@gmail.com">dagostinoger76@gmail.com</a>.
+            Con codice Owner attivo lo shop è gratuito in locale; per gli altri utenti resta Stripe + Worker.
+          </p>
+          <div class="toolbar">
+            <input id="ownerCodeInput" type="password" placeholder="Codice Owner (es. OWNER-50X)" />
+            <button id="ownerToggleBtn" class="btn gold" type="button">Attiva/Disattiva Owner</button>
+          </div>
           <div id="iapGrid" class="grid compact"></div>
           <div class="toolbar">
             <input id="playerIdInput" type="text" value="player-demo-1" placeholder="Player ID" />
             <input id="checkoutUrl" type="url" placeholder="Worker Base URL (https://...)" />
-            <input id="contactEmailInput" type="email" value="dagostinoger76@gmail.com" placeholder="Email contatto" />
+            <input id="contactEmailInput" type="email" value="dagostinoger76@gmail.com" placeholder="Email business" />
             <button id="saveCfg" class="btn ok" type="button">Salva &amp; Sync</button>
           </div>
           <div id="receipts" class="muted"></div>
@@ -190,7 +197,7 @@
     </main>
 
     <footer class="footer">
-      <span>Contatto: <a id="footerEmail" href="mailto:dagostinoger76@gmail.com">dagostinoger76@gmail.com</a></span>
+      <span>Hub 50x</span>
       <span>GitHub Pages · Architettura modulare</span>
     </footer>
   </div>
