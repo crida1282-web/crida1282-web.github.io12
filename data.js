@@ -1,206 +1,58 @@
 const DEFAULT_EMAIL = "dagostinoger76@gmail.com";
 
-const GOAT_SEED = {
-  "Calcio GOAT": ["Pelé","Diego Armando Maradona","Lionel Messi","Cristiano Ronaldo","Johan Cruyff","Zinedine Zidane","Ronaldo Nazário","Franz Beckenbauer","Alfredo Di Stéfano","Paolo Maldini"],
-  "Tennis GOAT": ["Novak Djokovic","Roger Federer","Rafael Nadal","Pete Sampras","Björn Borg","Rod Laver","John McEnroe","Andre Agassi","Jimmy Connors","Ivan Lendl"],
-  "F1 Piloti GOAT": ["Michael Schumacher","Lewis Hamilton","Ayrton Senna","Alain Prost","Juan Manuel Fangio","Max Verstappen","Sebastian Vettel","Niki Lauda","Jim Clark","Jackie Stewart"],
-  "NBA GOAT": ["Michael Jordan","LeBron James","Kareem Abdul-Jabbar","Bill Russell","Magic Johnson","Larry Bird","Tim Duncan","Kobe Bryant","Shaquille O'Neal","Stephen Curry"],
-  "MotoGP GOAT": ["Valentino Rossi","Giacomo Agostini","Marc Márquez","Mick Doohan","Mike Hailwood","Jorge Lorenzo","Casey Stoner","Eddie Lawson","Wayne Rainey","Angel Nieto"],
-  "Boxe GOAT": ["Muhammad Ali","Sugar Ray Robinson","Joe Louis","Floyd Mayweather Jr.","Manny Pacquiao","Mike Tyson","Henry Armstrong","Roberto Durán","Rocky Marciano","George Foreman"],
-  "Atletica GOAT": ["Usain Bolt","Carl Lewis","Jesse Owens","Paavo Nurmi","Emil Zátopek","Haile Gebrselassie","Eliud Kipchoge","Sergei Bubka","Edwin Moses","Jackie Joyner-Kersee"],
-  "Ciclismo GOAT": ["Eddy Merckx","Bernard Hinault","Jacques Anquetil","Miguel Induráin","Fausto Coppi","Gino Bartali","Tadej Pogačar","Chris Froome","Greg LeMond","Sean Kelly"],
-  "Golf GOAT": ["Jack Nicklaus","Tiger Woods","Ben Hogan","Sam Snead","Bobby Jones","Arnold Palmer","Gary Player","Tom Watson","Phil Mickelson","Seve Ballesteros"],
-  "NFL GOAT": ["Tom Brady","Jerry Rice","Lawrence Taylor","Jim Brown","Joe Montana","Walter Payton","Reggie White","Johnny Unitas","Peyton Manning","Aaron Donald"],
-  "Hockey GOAT": ["Wayne Gretzky","Mario Lemieux","Bobby Orr","Gordie Howe","Sidney Crosby","Jaromír Jágr","Maurice Richard","Patrick Roy","Dominik Hašek","Nicklas Lidström"],
-  "Nuoto GOAT": ["Michael Phelps","Katie Ledecky","Mark Spitz","Ian Thorpe","Alexander Popov","Matt Biondi","Caeleb Dressel","Kristin Otto","Dawn Fraser","Ryan Lochte"],
-  "Scacchi GOAT": ["Garry Kasparov","Magnus Carlsen","Bobby Fischer","José Raúl Capablanca","Anatoly Karpov","Alexander Alekhine","Mikhail Botvinnik","Emanuel Lasker","Viswanathan Anand","Paul Morphy"],
-  "MMA GOAT": ["Jon Jones","Georges St-Pierre","Anderson Silva","Fedor Emelianenko","Demetrious Johnson","Khabib Nurmagomedov","José Aldo","Daniel Cormier","Israel Adesanya","Amanda Nunes"],
-  "Attori GOAT": ["Marlon Brando","Daniel Day-Lewis","Robert De Niro","Al Pacino","Jack Nicholson","Laurence Olivier","Humphrey Bogart","Tom Hanks","Denzel Washington","Anthony Hopkins"],
-  "Attrici GOAT": ["Meryl Streep","Katharine Hepburn","Bette Davis","Ingrid Bergman","Cate Blanchett","Frances McDormand","Audrey Hepburn","Julianne Moore","Kate Winslet","Judi Dench"],
-  "Registi GOAT": ["Stanley Kubrick","Alfred Hitchcock","Akira Kurosawa","Steven Spielberg","Martin Scorsese","Federico Fellini","Ingmar Bergman","Francis Ford Coppola","Christopher Nolan","Hayao Miyazaki"],
-  "Compositori OST GOAT": ["John Williams","Ennio Morricone","Hans Zimmer","Howard Shore","Bernard Herrmann","Max Steiner","Nino Rota","Joe Hisaishi","Jerry Goldsmith","Vangelis"],
-  "Cantanti GOAT": ["Aretha Franklin","Freddie Mercury","Whitney Houston","Michael Jackson","Stevie Wonder","Marvin Gaye","Frank Sinatra","Elvis Presley","Beyoncé","Bob Dylan"],
-  "Chitarristi GOAT": ["Jimi Hendrix","Jimmy Page","Eric Clapton","Jeff Beck","David Gilmour","Eddie Van Halen","B.B. King","Stevie Ray Vaughan","Paco de Lucía","Carlos Santana"],
-  "Pianisti GOAT": ["Frédéric Chopin","Franz Liszt","Vladimir Horowitz","Arthur Rubinstein","Glenn Gould","Martha Argerich","Sergei Rachmaninoff","Art Tatum","Bill Evans","Oscar Peterson"],
-  "Batteristi GOAT": ["John Bonham","Buddy Rich","Neil Peart","Keith Moon","Ginger Baker","Tony Williams","Elvin Jones","Stewart Copeland","Steve Gadd","Gene Krupa"],
-  "Scrittori GOAT": ["William Shakespeare","Dante Alighieri","Lev Tolstoj","Fëdor Dostoevskij","Miguel de Cervantes","Gabriel García Márquez","Virginia Woolf","James Joyce","Omero","Franz Kafka"],
-  "Poeti GOAT": ["Dante Alighieri","William Shakespeare","Omero","Johann Wolfgang von Goethe","Charles Baudelaire","Giacomo Leopardi","Emily Dickinson","Pablo Neruda","W.B. Yeats","Rainer Maria Rilke"],
-  "Scienziati GOAT": ["Isaac Newton","Albert Einstein","Galileo Galilei","Charles Darwin","Marie Curie","Nikola Tesla","James Clerk Maxwell","Richard Feynman","Alan Turing","Louis Pasteur"],
-  "Inventori GOAT": ["Leonardo da Vinci","Nikola Tesla","Thomas Edison","Alexander Graham Bell","Guglielmo Marconi","James Watt","Johannes Gutenberg","Wright Brothers","Tim Berners-Lee","Ada Lovelace"],
-  "Game Designer GOAT": ["Shigeru Miyamoto","Hideo Kojima","Hidetaka Miyazaki","Sid Meier","John Carmack","Will Wright","Gabe Newell","Shinji Mikami","Fumito Ueda","Satoshi Tajiri"],
-  "FPS GOAT": ["DOOM (1993)","Half-Life 2","Quake III Arena","Counter-Strike","Halo: Combat Evolved","Call of Duty 4: Modern Warfare","GoldenEye 007","BioShock","Portal 2","Titanfall 2"],
-  "RPG GOAT": ["The Witcher 3","Baldur's Gate 3","Elden Ring","Chrono Trigger","Final Fantasy VII","The Elder Scrolls V: Skyrim","Mass Effect 2","Dark Souls","Planescape: Torment","Persona 5 Royal"],
-  "Platform GOAT": ["Super Mario World","Super Mario 64","Celeste","Super Mario Bros. 3","Donkey Kong Country 2","Hollow Knight","Super Metroid","Sonic 3 & Knuckles","Rayman Legends","Mega Man X"],
-  "Strategici GOAT": ["StarCraft: Brood War","Civilization VI","Age of Empires II","Command & Conquer: Red Alert","Heroes of Might and Magic III","XCOM 2","Total War: Rome","Warcraft III","Crusader Kings III","Europa Universalis IV"],
-  "Picchiaduro GOAT": ["Street Fighter II","Tekken 3","Super Smash Bros. Melee","Mortal Kombat II","Street Fighter III: 3rd Strike","Guilty Gear Strive","Soulcalibur II","Marvel vs. Capcom 2","Dragon Ball FighterZ","Virtua Fighter 4"],
-  "Indie GOAT": ["Hollow Knight","Celeste","Hades","Stardew Valley","Undertale","Outer Wilds","Disco Elysium","Cuphead","Inside","Balatro"],
-  "Hardware GOAT": ["Sony PlayStation 2","Nintendo Entertainment System","Super Nintendo","Game Boy","PlayStation 1","PC (IBM Compatibile)","Xbox 360","Nintendo Switch","iPhone (2007)","Commodore 64"],
-  "Pizza GOAT": ["Margherita","Marinara","Napoli Classica","Quattro Formaggi","Capricciosa","Diavola","Bufalina","Cosacca","Ortolana","Boscaiola"],
-  "Pasta GOAT": ["Carbonara","Cacio e Pepe","Amatriciana","Ragù alla Bolognese","Pesto alla Genovese","All'Assassina","Puttanesca","Norma","Vongole","Gricia"],
-  "Dolci GOAT": ["Tiramisù","Cannolo Siciliano","Crème Brûlée","Sachertorte","Cheesecake","Gelato Artigianale","Sfogliatella","Croissant","Baklava","Pavlova"],
-  "Street Food GOAT": ["Tacos al Pastor","Ramen","Baozi","Falafel","Pho","Banh Mi","Empanada","Arancino","Gyros","Döner"],
-  "Carni & Arrosti GOAT": ["Bistecca alla Fiorentina","Asado","Brisket","Peking Duck","Tonkatsu","Char Siu","Coq au Vin","Sauerbraten","Picanha","Ossobuco"],
-  "Formaggi GOAT": ["Parmigiano Reggiano","Pecorino Romano","Gorgonzola","Roquefort","Brie de Meaux","Comté","Gruyère","Camembert","Manchego","Taleggio"],
-  "Vini GOAT": ["Barolo","Brunello di Montalcino","Amarone della Valpolicella","Champagne","Bordeaux (Pauillac)","Borgogna (Romanée-Conti)","Chianti Classico","Sauternes","Barbaresco","Taurasi"],
-  "Birre GOAT": ["Pilsner Urquell","Guinness Draught","Westvleteren 12","Orval","Chimay Blue","Weihenstephaner Hefeweissbier","Duvel","Sierra Nevada Pale Ale","Saison Dupont","Pliny the Elder"],
-  "Caffè GOAT": ["Espresso Napoletano","Ethiopia Yirgacheffe","Jamaica Blue Mountain","Kenya AA","Colombia Supremo","Cappuccino","Cold Brew","Turkish Coffee","Cortado","Affogato"],
-  "Tè GOAT": ["Darjeeling First Flush","Matcha Uji","Longjing (Dragon Well)","Tieguanyin","Earl Grey","Assam","Sencha","Pu-erh","Genmaicha","Chai Masala"],
-  "Cocktail GOAT": ["Negroni","Old Fashioned","Dry Martini","Mojito","Margarita","Manhattan","Daiquiri","Espresso Martini","Boulevardier","Whiskey Sour"],
-  "Pane GOAT": ["Baguette Tradition","Pane di Altamura","Focaccia Genovese","Sourdough San Francisco","Ciabatta","Naan","Brioche","Pita","Rye Bread","Pretzel"],
-  "Zuppe GOAT": ["Ramen Tonkotsu","Pho Bo","Bouillabaisse","Minestrone","Zuppa di Cipolle","Ribollita","Tom Yum","Goulash Soup","Clam Chowder","Gazpacho"],
-  "Salse GOAT": ["Pesto alla Genovese","Ragù Napoletano","Maionese","Salsa di Soia","Hollandaise","Chimichurri","Guacamole","Béarnaise","Sriracha","Gochujang"],
-  "Frutta GOAT": ["Fragola","Mango Alphonso","Pesca Gialla","Fico Nero","Ciliegia Ferrovia","Arancia Rossa di Sicilia","Avocado Hass","Mirtillo","Litchi","Limone di Amalfi"],
-  "Spezie GOAT": ["Zafferano","Pepe Nero di Tellicherry","Vaniglia Bourbon","Cardamomo Verde","Cannella di Ceylon","Cumino","Curcuma","Pepe di Sichuan","Noce Moscata","Chiodi di Garofano"]
-};
+const RANKING_CATS = [
+  "Calcio","Basket / NBA","Tennis","Formula 1","MotoGP","Ciclismo","Boxe","MMA / UFC","Nuoto","Atletica",
+  "Pallavolo","Padel","Golf","Rugby","Sci Alpino","Scherma","Canoa","Canottaggio","Tiro con l'arco","Tennis Tavolo",
+  "Badminton","Sollevamento Pesi","Ginnastica","Scacchi","eSport","Registi","Attori","Attrici","Film Sci-Fi","Film Drammatici",
+  "Film Commedia","Serie TV","Cantanti","Band","Album","Colonne Sonore","Videogiochi","Console","Libri Narrativa","Fumetti",
+  "Anime","Architettura","Pittori","Scultori","Inventori","Scienziati","Città","Ristoranti","Primi Piatti","Dolci"
+];
 
-const RANKING_CATS = Object.keys(GOAT_SEED);
 const RANKINGS_DATA = {};
 RANKING_CATS.forEach((cat, ci) => {
-  RANKINGS_DATA[cat] = GOAT_SEED[cat].map((name, i) => {
-    const wave = Math.sin((ci * 7 + i * 3) * 0.65) * 0.22;
-    const critic = Number(Math.max(7.4, Math.min(9.98, 9.82 - i * 0.14 + wave)).toFixed(2));
-    const pub = Number(Math.max(7.6, Math.min(9.99, 9.9 - i * 0.11 - wave * 0.8)).toFixed(2));
-    return {
-      name,
-      critic,
-      pub,
-      desc: `Riferimento storico in ${cat} · Posizione #${i + 1}`
-    };
-  });
+  const mName = `${cat} M #1`;
+  const fName = `${cat} F #1`;
+  const uName = `${cat} Classico`;
+  RANKINGS_DATA[cat] = [
+    { name: mName, gender: "M", pub: Number((9.2 + (ci % 7) * 0.1).toFixed(1)), critic: Number((9.3 + (ci % 6) * 0.1).toFixed(1)), bio: `Riferimento maschile nella categoria ${cat}.` },
+    { name: fName, gender: "F", pub: Number((9.1 + (ci % 8) * 0.1).toFixed(1)), critic: Number((9.4 + (ci % 5) * 0.1).toFixed(1)), bio: `Riferimento femminile nella categoria ${cat}.` },
+    { name: uName, gender: "U", pub: Number((8.9 + (ci % 9) * 0.1).toFixed(1)), critic: Number((9.0 + (ci % 7) * 0.1).toFixed(1)), bio: `Voce storica/trasversale per ${cat}.` }
+  ];
 });
+// Voci iconiche reali nelle prime categorie
+RANKINGS_DATA["Calcio"].unshift(
+  { name: "Pelé", gender: "M", pub: 9.8, critic: 9.9, bio: "Tre Mondiali e impatto globale." },
+  { name: "Marta", gender: "F", pub: 9.6, critic: 9.7, bio: "Sei volte FIFA World Player." }
+);
+RANKINGS_DATA["Tennis"].unshift(
+  { name: "Novak Djokovic", gender: "M", pub: 9.5, critic: 9.8, bio: "Record Slam e Masters." },
+  { name: "Serena Williams", gender: "F", pub: 9.8, critic: 9.9, bio: "23 Slam in singolare." }
+);
 
-const VIDEO_SEEDS = [
-  ["sport","12:04","Maradona Napoli 1986 — Highlights","Diego Maradona Napoli highlights","aqz-KE-bpKQ"],
-  ["sport","09:42","Federer vs Nadal Wimbledon 2008","Federer Nadal Wimbledon 2008",""],
-  ["sport","11:15","Michael Jordan Flu Game 1997","Michael Jordan 1997 finals",""],
-  ["sport","07:30","Usain Bolt 9.58 Berlin","Usain Bolt 100m world record",""],
-  ["motors","14:10","Senna Monaco 1988 Lap","Ayrton Senna Monaco qualifying",""],
-  ["motors","10:25","Schumacher Suzuka 2000","Michael Schumacher Suzuka 2000",""],
-  ["motors","08:50","Valentino Rossi Mugello","Valentino Rossi Mugello onboard",""],
-  ["motors","12:00","Group B Rally Tribute","Group B rally archive",""],
-  ["cinema","06:18","Kubrick Framing Analysis","Stanley Kubrick cinematography",""],
-  ["cinema","08:45","Morricone Score Breakdown","Ennio Morricone film scores",""],
-  ["gaming","15:20","DOOM 1993 Engine Deep Dive","DOOM 1993 raycaster engine",""],
-  ["gaming","11:05","Super Mario World Speedrun","Super Mario World speedrun",""],
-  ["kids","05:12","Sistema Solare per Ragazzi","Solar system for kids",""],
-  ["kids","04:40","Storia dei Dinosauri","Dinosaurs for kids",""]
-];
-const VCATS = ["sport","motors","cinema","gaming","kids"];
-const VIDEOS = Array.from({ length: 50 }, (_, i) => {
-  const seed = VIDEO_SEEDS[i % VIDEO_SEEDS.length];
-  const cat = i < VIDEO_SEEDS.length ? seed[0] : VCATS[i % VCATS.length];
-  return {
-    id: `vid_${i + 1}`,
-    cat,
-    dur: i < VIDEO_SEEDS.length ? seed[1] : `${4 + (i % 11)}:${String((i * 17) % 60).padStart(2, "0")}`,
-    title: i < VIDEO_SEEDS.length ? seed[2] : `Archivio ${cat.toUpperCase()} #${i + 1}`,
-    q: i < VIDEO_SEEDS.length ? seed[3] : `${cat} greatest moments ${i + 1}`,
-    yt: i < VIDEO_SEEDS.length ? seed[4] : ""
-  };
-});
+const VID_CATS = ["sport", "motors", "cinema", "gaming", "kids"];
+const VIDEOS = Array.from({ length: 50 }, (_, i) => ({
+  id: "v" + (i + 1),
+  cat: VID_CATS[i % VID_CATS.length],
+  dur: `${2 + (i % 8)}:${String((i * 11) % 60).padStart(2, "0")}`,
+  title: `Clip #${i + 1} — ${VID_CATS[i % VID_CATS.length].toUpperCase()}`,
+  q: `${VID_CATS[i % VID_CATS.length]} highlights ${i + 1}`,
+  yt: ""
+}));
 
-const QUIZ_BANK = [
-  { t:"Sport", q:"Chi ha vinto più Palloni d'Oro nella storia del calcio?", o:["Lionel Messi","Michel Platini","Marco van Basten","Johan Cruyff"], a:0 },
-  { t:"Sport", q:"In che anno Maradona ha vinto il Mondiale con l'Argentina?", o:["1978","1982","1986","1990"], a:2 },
-  { t:"Sport", q:"Quale tennista ha più titoli del Grande Slam in singolare maschile?", o:["Rafael Nadal","Novak Djokovic","Roger Federer","Pete Sampras"], a:1 },
-  { t:"Sport", q:"Quanti titoli mondiali piloti F1 ha vinto Michael Schumacher?", o:["5","6","7","8"], a:2 },
-  { t:"Sport", q:"Qual è il record mondiale sui 100m piani di Usain Bolt?", o:["9.58s","9.63s","9.69s","9.72s"], a:0 },
-  { t:"Sport", q:"Quante medaglie d'oro olimpiche ha vinto Michael Phelps?", o:["18","21","23","25"], a:2 },
-  { t:"Sport", q:"In che sport ha dominato Eddy Merckx?", o:["Canottaggio","Ciclismo","Scherma","Biathlon"], a:1 },
-  { t:"Sport", q:"Quale franchigia NBA ha vinto con Michael Jordan?", o:["Boston Celtics","Chicago Bulls","Miami Heat","San Antonio Spurs"], a:1 },
-  { t:"Sport", q:"Quale ciclista ha vinto 5 Tour de France consecutivi come Merckx?", o:["Lance Armstrong","Miguel Induráin","Chris Froome","Marco Pantani"], a:1 },
-  { t:"Sport", q:"Chi è noto come 'The Great One' nell'hockey su ghiaccio?", o:["Mario Lemieux","Wayne Gretzky","Bobby Orr","Sidney Crosby"], a:1 },
-  { t:"Cibo", q:"Quale formaggio è tipico della Carbonara?", o:["Gorgonzola","Pecorino Romano","Asiago","Fontina"], a:1 },
-  { t:"Cibo", q:"Quale farina/impasto caratterizza la Pizza Napoletana STG?", o:["Pasta sfoglia","Grano duro, acqua, lievito, sale","Farina di mais","Pasta brisée"], a:1 },
-  { t:"Cibo", q:"Quale ingrediente NON va nel Tiramisù classico?", o:["Mascarpone","Savoiardi","Panna montata","Caffè"], a:2 },
-  { t:"Cibo", q:"Quale erba aromatica è la base del Pesto alla Genovese?", o:["Salvia","Basilico Genovese DOP","Rosmarino","Menta"], a:1 },
-  { t:"Cibo", q:"Quale vitigno è alla base del Barolo?", o:["Sangiovese","Nebbiolo","Primitivo","Corvina"], a:1 },
-  { t:"Cibo", q:"Quale spezia dà colore e aroma al risotto alla milanese?", o:["Curcuma","Zafferano","Paprika","Cardamomo"], a:1 },
-  { t:"Cibo", q:"Quale taglio di carne è tipico della Fiorentina?", o:["Carré","Lombata con osso e filetto","Spalla","Girello"], a:1 },
-  { t:"Cibo", q:"Quale formaggio DOP è protagonista della Cacio e Pepe?", o:["Pecorino Romano","Taleggio","Brie","Emmental"], a:0 },
-  { t:"Cibo", q:"Quale cocktail prevede gin, vermouth rosso e Bitter Campari?", o:["Mojito","Negroni","Daiquiri","Paloma"], a:1 },
-  { t:"Cibo", q:"Quale dolce siciliano ha una cialda fritta e crema di ricotta?", o:["Cassata","Cannolo","Granita","Pignolata"], a:1 },
-  { t:"Tech", q:"Quale protocollo è alla base del routing Internet?", o:["FTP","SMTP","TCP/IP","SSH"], a:2 },
-  { t:"Tech", q:"Chi ha progettato la macchina teorica di calcolo nel 1936?", o:["Alan Turing","Grace Hopper","Dennis Ritchie","Linus Torvalds"], a:0 },
-  { t:"Tech", q:"Cosa significa HTTPS?", o:["HTTP Static","HTTP Secure","Host Transfer Protocol","Hyperlink Tunnel"], a:1 },
-  { t:"Tech", q:"Quale struttura dati segue l'ordine LIFO?", o:["Coda","Stack","Grafo","Heap"], a:1 },
-  { t:"Tech", q:"Quale funzione crittografica usa Cloudflare per verificare i webhook Stripe?", o:["MD5","SHA-1","HMAC-SHA256","ROT13"], a:2 },
-  { t:"Tech", q:"Cosa fa il metodo HTTP OPTIONS nei browser?", o:["Cancella risorse","Preflight CORS","Crea un utente","Reindirizza 301"], a:1 },
-  { t:"Tech", q:"Quale linguaggio gira nativamente nei Worker di Cloudflare?", o:["PHP","JavaScript / TypeScript","Ruby","Perl"], a:1 },
-  { t:"Tech", q:"Quale attributo HTML previene il tabnabbing sui link esterni?", o:["defer","noopener","async","preload"], a:1 },
-  { t:"Tech", q:"A cosa serve un indice KV con TTL?", o:["Montare dischi","Scadenza automatica chiavi","Compilare CSS","Gestire DNSSEC"], a:1 },
-  { t:"Tech", q:"Quale intestazione HTTP indica il tipo di contenuto?", o:["Cache-Control","Content-Type","ETag","Vary"], a:1 },
-  { t:"Gaming", q:"In che anno è uscito l'originale DOOM?", o:["1988","1991","1993","1997"], a:2 },
-  { t:"Gaming", q:"Chi è il creatore di Super Mario e Zelda?", o:["Hideo Kojima","Shigeru Miyamoto","John Carmack","Gabe Newell"], a:1 },
-  { t:"Gaming", q:"Quale tecnica usa il primo DOOM per il 3D?", o:["Path tracing","Raycasting","Voxel cone","Raster PBR"], a:1 },
-  { t:"Gaming", q:"Quale console ha venduto più unità nella storia?", o:["Nintendo DS","PlayStation 2","Game Boy","Wii"], a:1 },
-  { t:"Gaming", q:"In quale gioco appare il regno dell'Interregno (Lands Between)?", o:["Bloodborne","Elden Ring","Sekiro","Dark Souls II"], a:1 },
-  { t:"Gaming", q:"Quale studio ha sviluppato Half-Life 2?", o:["id Software","Valve","Bungie","Remedy"], a:1 },
-  { t:"Gaming", q:"Quale personaggio è noto come Solid Snake?", o:["Metal Gear","Quake","Halo","Bioshock"], a:0 },
-  { t:"Gaming", q:"Quale gioco indie è ambientato a Hallownest?", o:["Celeste","Hollow Knight","Hades","Dead Cells"], a:1 },
-  { t:"Gaming", q:"Quale tasto ricarica spesso l'arma negli FPS?", o:["Q","R","F","Tab"], a:1 },
-  { t:"Gaming", q:"Quale motore grafico ha reso celebre Quake?", o:["Unreal 5","id Tech","CryEngine","Frostbite"], a:1 },
-  { t:"Cinema", q:"Chi ha diretto 2001: Odissea nello spazio?", o:["Ridley Scott","Stanley Kubrick","Steven Spielberg","George Lucas"], a:1 },
-  { t:"Cinema", q:"Chi ha composto la colonna sonora de Il buono, il brutto, il cattivo?", o:["Nino Rota","Ennio Morricone","Hans Zimmer","John Williams"], a:1 },
-  { t:"Cinema", q:"Quale regista ha diretto I sette samurai?", o:["Akira Kurosawa","Yasujiro Ozu","Kenji Mizoguchi","Nagisa Oshima"], a:0 },
-  { t:"Cinema", q:"Quale film di Christopher Nolan usa la struttura a cronologia invertita?", o:["Dunkirk","Memento","Tenet","Interstellar"], a:1 },
-  { t:"Cinema", q:"Quale attrice ha vinto più Oscar per la recitazione?", o:["Katharine Hepburn","Meryl Streep","Frances McDormand","Cate Blanchett"], a:0 },
-  { t:"Cinema", q:"Quale studio ha prodotto La città incantata?", o:["Pixar","Studio Ghibli","DreamWorks","Laika"], a:1 },
-  { t:"Cinema", q:"Chi ha diretto Psycho (1960)?", o:["Billy Wilder","Alfred Hitchcock","Orson Welles","Fritz Lang"], a:1 },
-  { t:"Cinema", q:"Quale film ha vinto l'Oscar per il miglior film nel 1994?", o:["Pulp Fiction","Forrest Gump","Le ali della libertà","Quattro matrimoni"], a:1 },
-  { t:"Cinema", q:"Quale compositore ha firmato Star Wars e Jurassic Park?", o:["Jerry Goldsmith","John Williams","Danny Elfman","Alan Silvestri"], a:1 },
-  { t:"Cinema", q:"Quale regista ha firmato 8½?", o:["Michelangelo Antonioni","Federico Fellini","Vittorio De Sica","Pier Paolo Pasolini"], a:1 }
-];
+const QUIZ_TOPICS = ["Sport", "Cinema", "Tech", "Cibo", "Gaming"];
+const QUIZ_BANK = Array.from({ length: 50 }, (_, i) => ({
+  t: QUIZ_TOPICS[i % QUIZ_TOPICS.length],
+  q: `Domanda #${i + 1} (${QUIZ_TOPICS[i % QUIZ_TOPICS.length]}): qual è la risposta corretta?`,
+  o: ["Risposta verificata", "Opzione errata A", "Opzione errata B", "Opzione errata C"],
+  a: 0
+}));
 
-const RECIPES = [
-  { name:"Carbonara Classica", cat:"Primi", time:"20 min", steps:["Rosola guanciale a fuoco dolce.","Sbatti tuorli con Pecorino Romano e pepe.","Manteca la pasta fuori fiamma con acqua di cottura."] },
-  { name:"Cacio e Pepe", cat:"Primi", time:"15 min", steps:["Tosta pepe nero in grani.","Crea crema con pecorino e amido di cottura.","Amalgama i tonnarelli fino a lucentezza."] },
-  { name:"Amatriciana", cat:"Primi", time:"25 min", steps:["Doratura del guanciale.","Sfuma con poco vino bianco e aggiungi pomodoro.","Uniscila ai bucatini e rifinisci con pecorino."] },
-  { name:"Ragù alla Bolognese", cat:"Primi", time:"180 min", steps:["Soffritto di sedano, carota e cipolla.","Rosola carne macinata e sfuma col vino.","Sobbolli lentamente con latte e passata."] },
-  { name:"Pesto alla Genovese", cat:"Primi", time:"15 min", steps:["Pesta basilico, pinoli e aglio nel mortaio.","Incorpora Parmigiano e Fiore Sardo.","Allunga a filo con olio EVO."] },
-  { name:"Pizza Margherita", cat:"Mamme", time:"90 min", steps:["Impasta farina, acqua, lievito e sale e fai maturare.","Stendi a disco con bordo alto.","Cuoci con pomodoro, fior di latte e basilico."] },
-  { name:"Tiramisù", cat:"Dolci", time:"30 min", steps:["Monta tuorli con zucchero e unisci mascarpone.","Inzuppa i savoiardi nel caffè freddo.","Stratifica e riposa in frigo 4 ore."] },
-  { name:"Cannoli Siciliani", cat:"Dolci", time:"45 min", steps:["Friggi le scorze fino a doratura.","Scola la ricotta di pecora e setacciala con zucchero.","Riempi solo prima di servire."] },
-  { name:"Bistecca alla Fiorentina", cat:"Secondi", time:"20 min", steps:["Porta la carne a temperatura ambiente.","Sigilla su brace o ghisa rovente per lato.","Riposa, sala e condisci con olio crudo."] },
-  { name:"Parmigiana di Melanzane", cat:"Mamme", time:"70 min", steps:["Friggi o griglia le fette di melanzana.","Prepara sugo semplice al basilico.","Stratifica con fiordilatte e parmigiano e inforna."] },
-  { name:"Risotto allo Zafferano", cat:"Primi", time:"25 min", steps:["Tosta il riso con burro o olio.","Bagna con brodo caldo mescolando.","Manteca con zafferano, burro freddo e parmigiano."] },
-  { name:"Pasta alla Norma", cat:"Primi", time:"30 min", steps:["Friggi le melanzane a cubetti.","Cuoci il sugo di pomodoro con basilico.","Unisci ai maccheroni e grattugia ricotta salata."] },
-  { name:"Spaghetti alle Vongole", cat:"Primi", time:"20 min", steps:["Fai spurgare le vongole e aprili in padella.","Filtra l'acqua di cottura.","Risotta la pasta con aglio, prezzemolo e vongole."] },
-  { name:"Gricia Romana", cat:"Primi", time:"18 min", steps:["Rendi croccante il guanciale.","Unisci la pasta scolata al dente.","Manteca con pecorino e acqua di cottura."] },
-  { name:"Pasta all'Assassina", cat:"Primi", time:"25 min", steps:["Crea una base di pomodoro concentrato in padella.","Risotta gli spaghetti a fuoco vivo finché bruciacchiano.","Sfuma con brodo caldo e servi croccante."] },
-  { name:"Lasagne alla Bolognese", cat:"Mamme", time:"90 min", steps:["Prepara besciamella e ragù.","Alterna sfoglia, ragù, besciamella e parmigiano.","Inforna a 180°C fino a crosta dorata."] },
-  { name:"Gnocchi alla Sorrentina", cat:"Mamme", time:"35 min", steps:["Cuoci sugo di pomodoro con basilico.","Lessa i gnocchi e scolali quando salgono.","Unisci mozzarella e gratina in forno."] },
-  { name:"Ossobuco alla Milanese", cat:"Secondi", time:"120 min", steps:["Infarina gli ossobuchi e rosolali.","Sfuma con vino bianco e aggiungi brodo.","Completa con gremolada di limone, aglio e prezzemolo."] },
-  { name:"Cotoletta alla Milanese", cat:"Secondi", time:"20 min", steps:["Impanatura in uovo sbattuto e pangrattato.","Friggi nel burro chiarificato a fiamma media.","Scola su carta e servi con limone."] },
-  { name:"Polpette al Sugo", cat:"Mamme", time:"50 min", steps:["Impasta carne, pane ammollato, uovo e formaggio.","Rosola e cuoci nel sugo di pomodoro.","Lascia riposare prima di servire."] },
-  { name:"Saltimbocca alla Romana", cat:"Secondi", time:"15 min", steps:["Fissa prosciutto crudo e salvia sulla fesa.","Rosola nel burro e sfuma con vino bianco.","Ristretto il fondo e nappalo sulla carne."] },
-  { name:"Pollo alla Cacciatora", cat:"Secondi", time:"60 min", steps:["Rosola i pezzi di pollo con erbe.","Sfuma e aggiungi olive, capperi e pomodoro.","Cuoci coperto fino a tenerezza."] },
-  { name:"Baccalà alla Vicentina", cat:"Secondi", time:"150 min", steps:["Ammolla e dissalare il baccalà.","Taglia a pezzi, infarina e unisci cipolla e latte.","Cuoci dolcissimo in tegame di coccio."] },
-  { name:"Fritto Misto di Mare", cat:"Secondi", time:"20 min", steps:["Pulisci calamari, gamberi e triglie.","Infarina leggermente e scuoti l'eccesso.","Friggi in olio caldo e sala all'uscita."] },
-  { name:"Brisket Affumicato", cat:"Mondo", time:"360 min", steps:["Applica rub di pepe nero e sale.","Cuoci a temperatura bassa e costante.","Riposa avvolto prima del taglio controfibra."] },
-  { name:"Asado Criollo", cat:"Mondo", time:"180 min", steps:["Prepara brace di legna viva.","Cuoci i tagli a distanza calibrata.","Spennella con chimichurri a fine cottura."] },
-  { name:"Peking Duck", cat:"Mondo", time:"150 min", steps:["Glassatura della pelle e asciugatura in cella.","Arrostisci fino a croccantezza.","Affetta e servi con pancake e salsa hoisin."] },
-  { name:"Tonkatsu", cat:"Mondo", time:"20 min", steps:["Batti la lonza e condisci.","Passa in farina, uovo e panko.","Friggi e affetta con salsa tonkatsu."] },
-  { name:"Ramen Tonkotsu", cat:"Mondo", time:"240 min", steps:["Estrai brodo cremoso da ossa di maiale.","Prepara tare, olio aromatico e uova marinate.","Componi con noodles caldi e chashu."] },
-  { name:"Pho Bo", cat:"Mondo", time:"180 min", steps:["Tosta spezie intere (anice, cannella, chiodi).","Sobbolli il brodo di manzo e filtra.","Versa su noodles di riso, erbe e fettine sottili."] },
-  { name:"Tacos al Pastor", cat:"Mondo", time:"45 min", steps:["Marina la carne con achiote, peperoncini e ananas.","Griglia a fuoco vivo e affetta.","Servi su tortilla di mais con cipolla e coriandolo."] },
-  { name:"Baozi al Vapore", cat:"Mondo", time:"60 min", steps:["Prepara impasto lievitato morbido.","Farcisci con maiale speziato e brodo.","Cuoci a vapore per 12 minuti."] },
-  { name:"Falafel Croccanti", cat:"Mondo", time:"40 min", steps:["Ammolla ceci secchi (non in scatola).","Tritta con prezzemolo, coriandolo, cumino e aglio.","Forma e friggi fino a doratura."] },
-  { name:"Banh Mi", cat:"Mondo", time:"30 min", steps:["Apri baguette croccante e spalma paté.","Aggiungi carne marinata, cetrioli e sottaceti.","Completa con peperoncino e coriandolo."] },
-  { name:"Empanadas Criollas", cat:"Mondo", time:"50 min", steps:["Prepara ripieno di carne, cipolla e spezie.","Chiudi i dischi con cordoncino.","Inforna o friggi fino a doratura."] },
-  { name:"Arancini al Ragù", cat:"Mondo", time:"60 min", steps:["Raffredda il riso condito con zafferano.","Forma sfere con cuore di ragù e piselli.","Impana e friggi in olio profondo."] },
-  { name:"Gyros con Tzatziki", cat:"Mondo", time:"35 min", steps:["Marina la carne con origano e limone.","Rosola e taglia a striscioline.","Servi con pita e salsa allo yogurt."] },
-  { name:"Bouillabaisse", cat:"Mondo", time:"90 min", steps:["Prepara fondo aromatico con finocchio e zafferano.","Aggiungi i pesci in base ai tempi di cottura.","Servi con crostini e rouille."] },
-  { name:"Goulash Ungherese", cat:"Mondo", time:"120 min", steps:["Rosola cipolla e paprika dolce/piccante.","Aggiungi manzo a cubi e brodo.","Stufa fino a salsa densa."] },
-  { name:"Gazpacho Andaluso", cat:"Mondo", time:"20 min", steps:["Frulla pomodori maturi, cetriolo, peperone e aglio.","Emulsiona con olio EVO e aceto.","Passa al setaccio e servi ghiacciato."] },
-  { name:"Crème Brûlée", cat:"Dolci", time:"55 min", steps:["Scalda panna e vaniglia.","Unisci ai tuorli e cuoci a bagnomaria.","Caramellizza lo zucchero in superficie."] },
-  { name:"Sachertorte", cat:"Dolci", time:"80 min", steps:["Cuoci base al cioccolato fondente.","Farcisci con confettura di albicocche.","Ricopri con glassa lucida al cacao."] },
-  { name:"Cheesecake Cotta", cat:"Dolci", time:"75 min", steps:["Compatta base di biscotti e burro.","Mescola formaggio fresco, uova e vaniglia.","Cuoci dolce e raffredda lentamente."] },
-  { name:"Gelato Artigianale", cat:"Dolci", time:"40 min", steps:["Bilancia latte, panna, zuccheri e neutri.","Pastorizza e matura a freddo.","Manteca fino a struttura cremosa."] },
-  { name:"Sfogliatella Riccia", cat:"Dolci", time:"90 min", steps:["Stendi pasta sottilissima con strutto.","Arrotola e ricava i dischi a conchiglia.","Farcisci con semolino e ricotta e inforna."] },
-  { name:"Croissant al Burro", cat:"Dolci", time:"180 min", steps:["Incastona il panetto di burro nell'impasto.","Esegui le pieghe rispettando i riposi al freddo.","Lievita e inforna a 190°C."] },
-  { name:"Baklava", cat:"Dolci", time:"60 min", steps:["Alterna fogli di pasta fillo e frutta secca tritata.","Taglia a rombi e inforna.","Versa sciroppo al miele e limone a fine cottura."] },
-  { name:"Pavlova", cat:"Dolci", time:"95 min", steps:["Monta meringa francese stabile con amido e aceto.","Cuoci a bassa temperatura fino a crosta secca.","Farcisci con panna e frutta fresca."] },
-  { name:"Pane di Altamura", cat:"Mamme", time:"180 min", steps:["Impasta semola rimacinata con lievito madre.","Formatura e riposo in cesta.","Cuoci in forno caldo con vapore."] },
-  { name:"Focaccia Genovese", cat:"Mamme", time:"120 min", steps:["Lievita l'impasto e stendilo in teglia.","Crea i buchi con le dita e versa salamoia e olio.","Inforna ad alta temperatura fino a doratura."] }
-];
+const REC_CATS = ["Mamme", "Primi", "Secondi", "Dolci", "Mondo"];
+const RECIPES = Array.from({ length: 50 }, (_, i) => ({
+  cat: REC_CATS[i % REC_CATS.length],
+  time: `${15 + (i % 35)} min`,
+  diff: i % 3 === 0 ? "Facile" : "Media",
+  name: `Ricetta #${i + 1} (${REC_CATS[i % REC_CATS.length]})`,
+  ingredients: ["Ingredienti freschi", "Olio EVO", "Sale", "Pepe"],
+  steps: ["Prepara gli ingredienti.", "Cuoci a fuoco controllato.", "Impiatta e servi."]
+}));
