@@ -1,7 +1,7 @@
 const PERKS = [
-  { id: "grip", name: "Grip Spin", cost: 120, desc: "Più controllo in Ping Pong & Tennis" },
-  { id: "shield", name: "Scudo", cost: 160, desc: "1 colpo extra in Dodge & Frogger" },
-  { id: "x2", name: "Crediti x2", cost: 220, desc: "Doppi crediti nei giochi" }
+  { id: "grip", name: "Grip Spin", cost: 120, desc: "Più effetto e controllo in Ping Pong & Tennis" },
+  { id: "shield", name: "Scudo", cost: 160, desc: "1 colpo extra in Dodge, Frogger & Racing" },
+  { id: "x2", name: "Crediti x2", cost: 220, desc: "Doppi crediti in tutti i giochi" }
 ];
 
 const GAMES = [
@@ -42,9 +42,9 @@ function createArcadeEngine(ctx) {
 
   function cpuProfile() {
     const v = diffSel?.value || "normal";
-    if (v === "easy") return { speed: 2.9, gain: 0.055, noise: 68, hitRad: 76 };
-    if (v === "hard") return { speed: 5.6, gain: 0.115, noise: 16, hitRad: 108 };
-    return { speed: 4.2, gain: 0.085, noise: 38, hitRad: 92 };
+    if (v === "easy") return { speed: 2.8, gain: 0.052, noise: 72, hitRad: 74 };
+    if (v === "hard") return { speed: 5.5, gain: 0.11, noise: 16, hitRad: 104 };
+    return { speed: 4.1, gain: 0.082, noise: 38, hitRad: 90 };
   }
 
   function reward(base) {
@@ -275,12 +275,10 @@ function createArcadeEngine(ctx) {
           }
           bots.forEach((bt) => {
             if (!bt.alive) return;
-            const bh = bt.segs[0];
-            bt.timer++;
+            const bh = bt.segs[0]; bt.timer++;
             let desired = bt.ang;
-            if (bh.x < 65 || bh.x > w - 65 || bh.y < 65 || bh.y > h - 65) {
-              desired = Math.atan2(h / 2 - bh.y, w / 2 - bh.x);
-            } else if (bt.timer % 12 === 0) {
+            if (bh.x < 65 || bh.x > w - 65 || bh.y < 65 || bh.y > h - 65) desired = Math.atan2(h / 2 - bh.y, w / 2 - bh.x);
+            else if (bt.timer % 12 === 0) {
               let nearest = foods[0], bestD = 9999;
               foods.forEach((f) => { const d = Math.hypot(f.x - bh.x, f.y - bh.y); if (d < bestD) { bestD = d; nearest = f; } });
               desired = Math.atan2(nearest.y - bh.y, nearest.x - bh.x);
@@ -306,6 +304,102 @@ function createArcadeEngine(ctx) {
         if (over) drawGameOver(x, w, h, `Punti ${sc}`);
         hudEl.textContent = `Punti ${sc} · Massa ${segs.length} · Record ${best.slither || 0}`;
       }};
+    } else if (g === "invaders") {
+      let px = 460, bullets = [], eBullets = [], dir = 1, sc = 0, over = false;
+      let grid = [];
+      const spawn = () => {
+        grid = [];
+        for (let r = 0; r < 3; r++) for (let col = 0; col < 8; col++) grid.push({ x: 140 + col * 82, y: 42 + r * 38, alive: true });
+      };
+      spawn();
+      c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); px = Math.max(30, Math.min(w - 30, (e.clientX - r.left) * (w / r.width))); };
+      c.onclick = () => { if (over) { over = false; sc = 0; bullets = []; eBullets = []; spawn(); } else bullets.push({ x: px, y: h - 34 }); };
+      timer = { loop: () => {
+        if (!over) {
+          bullets.forEach((b) => { b.y -= 8; }); bullets = bullets.filter((b) => b.y > 0);
+          eBullets.forEach((b) => { b.y += 4.6; if (Math.abs(b.x - px) < 22 && Math.abs(b.y - (h - 24)) < 14) over = true; });
+          eBullets = eBullets.filter((b) => b.y < h);
+          const alive = grid.filter((e) => e.alive);
+          const spd = 1.2 + (24 - alive.length) * 0.08;
+          let hitEdge = false;
+          alive.forEach((e) => { e.x += dir * spd; if (e.x < 30 || e.x > w - 30) hitEdge = true; });
+          if (hitEdge) { dir *= -1; alive.forEach((e) => { e.y += 14; if (e.y > h - 55) over = true; }); }
+          if (alive.length && Math.random() < 0.028) { const sh = alive[Math.floor(Math.random() * alive.length)]; eBullets.push({ x: sh.x, y: sh.y + 12 }); }
+          alive.forEach((e) => { for (const b of bullets) if (Math.abs(b.x - e.x) < 22 && Math.abs(b.y - e.y) < 15) { e.alive = false; b.y = -40; sc += 20; setBest("invaders", sc); reward(8); beep(620); } });
+          if (!grid.some((e) => e.alive)) spawn();
+        }
+        x.fillStyle = "#030712"; x.fillRect(0, 0, w, h);
+        x.fillStyle = "#38bdf8"; x.fillRect(px - 22, h - 26, 44, 12);
+        x.fillStyle = "#facc15"; bullets.forEach((b) => x.fillRect(b.x - 2, b.y, 4, 12));
+        x.fillStyle = "#f43f5e"; eBullets.forEach((b) => x.fillRect(b.x - 2, b.y, 4, 10));
+        grid.forEach((e) => { if (e.alive) { x.fillStyle = "#a855f7"; x.fillRect(e.x - 16, e.y - 10, 32, 18); } });
+        if (over) drawGameOver(x, w, h, `Punti ${sc}`);
+        hudEl.textContent = `Punti ${sc} · Record ${best.invaders || 0}`;
+      }};
+    } else if (g === "frogger") {
+      let fx = 460, fy = 310, sc = 0, over = false;
+      const lanes = [
+        { y: 245, spd: 3.4, cars: [{ x: 100 }, { x: 480 }, { x: 760 }] },
+        { y: 195, spd: -4.1, cars: [{ x: 200 }, { x: 640 }] },
+        { y: 145, spd: 4.8, cars: [{ x: 80 }, { x: 420 }, { x: 810 }] },
+        { y: 95, spd: -3.2, cars: [{ x: 180 }, { x: 520 }] }
+      ];
+      c.onclick = (e) => {
+        if (over) { over = false; sc = 0; fx = 460; fy = 310; return; }
+        const r = c.getBoundingClientRect(), my = (e.clientY - r.top) * (h / r.height), mx = (e.clientX - r.left) * (w / r.width);
+        if (Math.abs(mx - fx) > 90) fx += mx > fx ? 50 : -50;
+        else fy += my < fy ? -50 : 50;
+        fx = Math.max(24, Math.min(w - 24, fx)); fy = Math.max(25, Math.min(315, fy));
+        if (fy <= 40) { sc += 50; setBest("frogger", sc); reward(25); fy = 310; beep(760); }
+      };
+      timer = { loop: () => {
+        if (!over) {
+          lanes.forEach((ln) => ln.cars.forEach((car) => {
+            car.x += ln.spd;
+            if (car.x > w + 60) car.x = -60;
+            if (car.x < -60) car.x = w + 60;
+            if (Math.abs(fy - ln.y) < 22 && Math.abs(fx - car.x) < 38) over = true;
+          }));
+        }
+        x.fillStyle = "#064e3b"; x.fillRect(0, 0, w, 60); x.fillRect(0, 280, w, 60);
+        x.fillStyle = "#1e293b"; x.fillRect(0, 60, w, 220);
+        x.strokeStyle = "rgba(255,255,255,.35)"; x.setLineDash([12, 12]);
+        [120, 170, 220].forEach((ly) => { x.beginPath(); x.moveTo(0, ly); x.lineTo(w, ly); x.stroke(); });
+        x.setLineDash([]);
+        lanes.forEach((ln) => ln.cars.forEach((car) => { x.fillStyle = ln.spd > 0 ? "#ef4444" : "#f59e0b"; x.fillRect(car.x - 28, ln.y - 14, 56, 28); }));
+        x.fillStyle = "#22c55e"; x.beginPath(); x.arc(fx, fy, 13, 0, Math.PI * 2); x.fill();
+        if (over) drawGameOver(x, w, h, `Punti ${sc}`);
+        hudEl.textContent = `Punti ${sc} · Record ${best.frogger || 0}`;
+      }};
+    } else if (g === "pinball") {
+      let b = { x: 460, y: 120, vx: 3.4, vy: -2.2 }, sc = 0, flipL = 0, flipR = 0;
+      const bumpers = [{ x: 340, y: 110, r: 24 }, { x: 580, y: 110, r: 24 }, { x: 460, y: 170, r: 22 }];
+      c.onpointerdown = (e) => { const r = c.getBoundingClientRect(); if ((e.clientX - r.left) < r.width / 2) flipL = 1; else flipR = 1; beep(280); };
+      c.onpointerup = () => { flipL = flipR = 0; };
+      timer = { loop: () => {
+        b.vy += 0.14; b.x += b.vx; b.y += b.vy;
+        if (b.x < 16 || b.x > w - 16) b.vx *= -0.9;
+        if (b.y < 16) b.vy *= -0.9;
+        bumpers.forEach((bm) => {
+          const d = Math.hypot(b.x - bm.x, b.y - bm.y);
+          if (d < bm.r + 10) {
+            const ang = Math.atan2(b.y - bm.y, b.x - bm.x);
+            b.vx = Math.cos(ang) * 7.2; b.vy = Math.sin(ang) * 7.2; sc += 25; setBest("pinball", sc); reward(8); beep(680);
+          }
+        });
+        if (b.y > 286 && b.y < 312) {
+          if (b.x > 290 && b.x < 455) { b.vy = flipL ? -9.5 : -6.2; b.vx -= 1.2; }
+          if (b.x > 465 && b.x < 630) { b.vy = flipR ? -9.5 : -6.2; b.vx += 1.2; }
+        }
+        if (b.y > h + 20) b = { x: 460, y: 90, vx: (Math.random() - 0.5) * 6, vy: 1 };
+        x.fillStyle = "#120924"; x.fillRect(0, 0, w, h);
+        bumpers.forEach((bm) => { x.fillStyle = "#f59e0b"; x.beginPath(); x.arc(bm.x, bm.y, bm.r, 0, Math.PI * 2); x.fill(); });
+        x.fillStyle = "#38bdf8";
+        x.fillRect(295, flipL ? 286 : 298, 155, 12);
+        x.fillRect(470, flipR ? 286 : 298, 155, 12);
+        x.fillStyle = "#fff"; x.beginPath(); x.arc(b.x, b.y, 10, 0, Math.PI * 2); x.fill();
+        hudEl.textContent = `Punti ${sc} · Record ${best.pinball || 0} (Clic SX/DX)`;
+      }};
     } else if (g === "break") {
       let pad = 460, b = { x: 460, y: 240, vx: 4.4, vy: -4.4 }, sc = 0, over = false, bricks = [];
       const reset = () => { over = false; sc = 0; b = { x: 460, y: 220, vx: 4.4, vy: -4.4 }; bricks = []; for (let r = 0; r < 3; r++) for (let col = 0; col < 10; col++) bricks.push({ x: 25 + col * 87, y: 20 + r * 24, w: 78, h: 16, ok: true }); };
@@ -313,7 +407,7 @@ function createArcadeEngine(ctx) {
       c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); pad = (e.clientX - r.left) * (w / r.width); };
       c.onclick = () => { if (over) reset(); };
       timer = { loop: () => {
-        if (!over) { b.x += b.vx; b.y += b.vy; if (b.x < 10 || b.x > w - 10) b.vx *= -1; if (b.y < 10) b.vy *= -1; if (b.y > h - 34 && Math.abs(b.x - pad) < 64) b.vy = -Math.abs(b.vy); if (b.y > h + 15) over = true; for (const k of bricks) if (k.ok && b.x > k.x && b.x < k.x + k.w && b.y > k.y && b.y < k.y + k.h) { k.ok = false; b.vy *= -1; sc += 10; setBest("break", sc); reward(5); break; } }
+        if (!over) { b.x += b.vx; b.y += b.vy; if (b.x < 10 || b.x > w - 10) b.vx *= -1; if (b.y < 10) b.vy *= -1; if (b.y > h - 34 && Math.abs(b.x - pad) < 64) { b.vy = -Math.abs(b.vy); b.vx = (b.x - pad) * 0.12; } if (b.y > h + 15) over = true; for (const k of bricks) if (k.ok && b.x > k.x && b.x < k.x + k.w && b.y > k.y && b.y < k.y + k.h) { k.ok = false; b.vy *= -1; sc += 10; setBest("break", sc); reward(5); break; } }
         x.fillStyle = "#060c1a"; x.fillRect(0, 0, w, h); bricks.forEach((k) => { if (k.ok) { x.fillStyle = "#38bdf8"; x.fillRect(k.x, k.y, k.w, k.h); } }); x.fillStyle = "#fff"; x.fillRect(pad - 60, h - 26, 120, 12); x.fillStyle = "#f59e0b"; x.beginPath(); x.arc(b.x, b.y, 8, 0, Math.PI * 2); x.fill();
         if (over) drawGameOver(x, w, h, `Punti ${sc}`); hudEl.textContent = `Punti ${sc} · Record ${best.break || 0}`;
       }};
@@ -341,27 +435,27 @@ function createArcadeEngine(ctx) {
         x.fillStyle = "#061024"; x.fillRect(0, 0, w, h); x.fillStyle = "#22c55e"; x.fillRect(pipe.x, 0, 42, pipe.gap - 46); x.fillRect(pipe.x, pipe.gap + 46, 42, h); x.fillStyle = "#f59e0b"; x.beginPath(); x.arc(110, y, 12, 0, Math.PI * 2); x.fill();
         if (over) drawGameOver(x, w, h, `Punti ${sc}`); hudEl.textContent = `Punti ${sc} · Record ${best.flappy || 0}`;
       }};
-    } else if (g === "space" || g === "invaders") {
+    } else if (g === "space") {
       let px = 460, bullets = [], sc = 0;
-      const enemies = Array.from({ length: 7 }, (_, i) => ({ x: 80 + i * 125, y: 46, d: g === "invaders" ? 1.5 : 2.1 }));
+      const enemies = Array.from({ length: 6 }, (_, i) => ({ x: 90 + i * 140, y: 46, d: 2.3 }));
       c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); px = (e.clientX - r.left) * (w / r.width); };
       c.onclick = () => { bullets.push({ x: px, y: h - 32 }); };
       timer = { loop: () => {
-        bullets.forEach((b) => { b.y -= 7.5; }); bullets = bullets.filter((b) => b.y > 0);
-        enemies.forEach((e) => { e.x += e.d; if (e.x < 24 || e.x > w - 24) { e.d *= -1; if (g === "invaders") e.y = Math.min(200, e.y + 14); } for (const b of bullets) if (Math.abs(b.x - e.x) < 24 && Math.abs(b.y - e.y) < 16) { b.y = -40; e.y = 40 + Math.random() * 55; sc += 15; setBest(g, sc); reward(10); } });
+        bullets.forEach((b) => { b.y -= 8; }); bullets = bullets.filter((b) => b.y > 0);
+        enemies.forEach((e) => { e.x += e.d; if (e.x < 24 || e.x > w - 24) e.d *= -1; for (const b of bullets) if (Math.abs(b.x - e.x) < 24 && Math.abs(b.y - e.y) < 16) { b.y = -40; e.y = 40 + Math.random() * 65; sc += 15; setBest("space", sc); reward(10); } });
         x.fillStyle = "#040812"; x.fillRect(0, 0, w, h); x.fillStyle = "#38bdf8"; x.fillRect(px - 22, h - 26, 44, 12); x.fillStyle = "#facc15"; bullets.forEach((b) => x.fillRect(b.x - 2, b.y, 4, 12)); x.fillStyle = "#ef4444"; enemies.forEach((e) => x.fillRect(e.x - 16, e.y - 10, 32, 18));
-        hudEl.textContent = `Punti ${sc} · Record ${best[g] || 0}`;
+        hudEl.textContent = `Punti ${sc} · Record ${best.space || 0}`;
       }};
-    } else if (g === "dodge" || g === "frogger") {
+    } else if (g === "dodge") {
       let py = 170, sc = 0, over = false, shield = getWallet().perks.includes("shield") ? 1 : 0;
       let obs = Array.from({ length: 6 }, (_, i) => ({ x: w + i * 165, y: 30 + Math.random() * (h - 60), v: 4.1 }));
       const reset = () => { over = false; sc = 0; shield = getWallet().perks.includes("shield") ? 1 : 0; obs = Array.from({ length: 6 }, (_, i) => ({ x: w + i * 165, y: 30 + Math.random() * (h - 60), v: 4.1 })); };
       c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); py = (e.clientY - r.top) * (h / r.height); };
       c.onclick = () => { if (over) reset(); };
       timer = { loop: () => {
-        if (!over) obs.forEach((o) => { o.x -= o.v; if (o.x < -24) { o.x = w + 30; o.y = 30 + Math.random() * (h - 60); sc += 5; setBest(g, sc); reward(5); } if (Math.abs(o.x - 84) < 21 && Math.abs(o.y - py) < 19) { if (shield > 0) { shield--; o.x = w + 80; } else over = true; } });
-        x.fillStyle = g === "frogger" ? "#0f291e" : "#040812"; x.fillRect(0, 0, w, h); x.fillStyle = "#22c55e"; x.fillRect(70, py - 15, 28, 30); x.fillStyle = "#f43f5e"; obs.forEach((o) => x.fillRect(o.x - 15, o.y - 15, 30, 30));
-        if (over) drawGameOver(x, w, h, `Punti ${sc}`); hudEl.textContent = `Punti ${sc} · Record ${best[g] || 0}`;
+        if (!over) obs.forEach((o) => { o.x -= o.v; if (o.x < -24) { o.x = w + 30; o.y = 30 + Math.random() * (h - 60); sc += 5; setBest("dodge", sc); reward(5); } if (Math.abs(o.x - 84) < 21 && Math.abs(o.y - py) < 19) { if (shield > 0) { shield--; o.x = w + 80; } else over = true; } });
+        x.fillStyle = "#040812"; x.fillRect(0, 0, w, h); x.fillStyle = "#22c55e"; x.fillRect(70, py - 15, 28, 30); x.fillStyle = "#f43f5e"; obs.forEach((o) => x.fillRect(o.x - 15, o.y - 15, 30, 30));
+        if (over) drawGameOver(x, w, h, `Punti ${sc}`); hudEl.textContent = `Punti ${sc} · Record ${best.dodge || 0}`;
       }};
     } else if (g === "asteroids") {
       let ship = { x: w / 2, y: h / 2, a: 0 }, shots = [], sc = 0;
@@ -376,48 +470,60 @@ function createArcadeEngine(ctx) {
       }};
     } else if (g === "golf") {
       let ball = { x: 110, y: 170, vx: 0, vy: 0 }, hole = { x: 790, y: 170 }, strokes = 0, wins = 0;
-      c.onclick = (e) => { const r = c.getBoundingClientRect(); const mx = (e.clientX - r.left) * (w / r.width), my = (e.clientY - r.top) * (h / r.height); ball.vx = (mx - ball.x) * 0.04; ball.vy = (my - ball.y) * 0.04; strokes++; beep(300); };
+      const obs = { x: 440, y: 95, w: 28, h: 150 };
+      c.onclick = (e) => { const r = c.getBoundingClientRect(); const mx = (e.clientX - r.left) * (w / r.width), my = (e.clientY - r.top) * (h / r.height); ball.vx = (mx - ball.x) * 0.045; ball.vy = (my - ball.y) * 0.045; strokes++; beep(300); };
       timer = { loop: () => {
-        ball.x += ball.vx; ball.y += ball.vy; ball.vx *= 0.96; ball.vy *= 0.96;
-        if (ball.x < 14 || ball.x > w - 14) ball.vx *= -0.8; if (ball.y < 14 || ball.y > h - 14) ball.vy *= -0.8;
+        ball.x += ball.vx; ball.y += ball.vy; ball.vx *= 0.965; ball.vy *= 0.965;
+        if (ball.x < 14 || ball.x > w - 14) ball.vx *= -0.82; if (ball.y < 14 || ball.y > h - 14) ball.vy *= -0.82;
+        if (ball.x > obs.x - 9 && ball.x < obs.x + obs.w + 9 && ball.y > obs.y && ball.y < obs.y + obs.h) ball.vx *= -0.85;
         if (Math.hypot(ball.x - hole.x, ball.y - hole.y) < 18) { wins++; setBest("golf", wins); reward(40); ball = { x: 110, y: 170, vx: 0, vy: 0 }; strokes = 0; }
-        x.fillStyle = "#14532d"; x.fillRect(0, 0, w, h); x.fillStyle = "#052e16"; x.beginPath(); x.arc(hole.x, hole.y, 16, 0, Math.PI * 2); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(ball.x, ball.y, 9, 0, Math.PI * 2); x.fill();
+        x.fillStyle = "#14532d"; x.fillRect(0, 0, w, h); x.fillStyle = "#78350f"; x.fillRect(obs.x, obs.y, obs.w, obs.h);
+        x.fillStyle = "#052e16"; x.beginPath(); x.arc(hole.x, hole.y, 16, 0, Math.PI * 2); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(ball.x, ball.y, 9, 0, Math.PI * 2); x.fill();
         hudEl.textContent = `Buche ${wins} · Colpi ${strokes} · Record ${best.golf || 0}`;
       }};
     } else if (g === "archery") {
       let ty = 170, td = 2.2, arrows = [], sc = 0;
-      c.onclick = () => { arrows.push({ x: 80, y: h - 50, vx: 11, vy: -3.2 }); beep(520); };
+      c.onclick = () => { arrows.push({ x: 80, y: h - 50, vx: 11.2, vy: -3.4 }); beep(520); };
       timer = { loop: () => {
         ty += td; if (ty < 50 || ty > h - 50) td *= -1;
-        arrows.forEach((a) => { a.x += a.vx; a.y += a.vy; a.vy += 0.04; if (Math.abs(a.x - 820) < 16 && Math.abs(a.y - ty) < 28) { a.x = 9999; sc += 25; setBest("archery", sc); reward(15); beep(780); } });
-        x.fillStyle = "#091526"; x.fillRect(0, 0, w, h); x.fillStyle = "#ef4444"; x.fillRect(808, ty - 30, 24, 60); x.fillStyle = "#facc15"; arrows.forEach((a) => x.fillRect(a.x, a.y, 20, 4));
+        arrows.forEach((a) => { a.x += a.vx; a.y += a.vy; a.vy += 0.04; if (Math.abs(a.x - 820) < 16 && Math.abs(a.y - ty) < 34) { const d = Math.abs(a.y - ty); a.x = 9999; const pts = d < 10 ? 50 : d < 22 ? 25 : 10; sc += pts; setBest("archery", sc); reward(15); beep(780); } });
+        x.fillStyle = "#091526"; x.fillRect(0, 0, w, h);
+        x.fillStyle = "#fff"; x.fillRect(808, ty - 34, 24, 68);
+        x.fillStyle = "#ef4444"; x.fillRect(808, ty - 22, 24, 44);
+        x.fillStyle = "#facc15"; x.fillRect(808, ty - 10, 24, 20);
+        x.fillStyle = "#facc15"; arrows.forEach((a) => x.fillRect(a.x, a.y, 20, 4));
         hudEl.textContent = `Punti ${sc} · Record ${best.archery || 0}`;
       }};
     } else if (g === "racing") {
-      let carX = 460, sc = 0, over = false, obs = [{ x: 320, y: -20 }, { x: 600, y: -180 }];
+      let carX = 460, roadOff = 0, sc = 0, over = false, obs = [{ x: 320, y: -20 }, { x: 600, y: -180 }];
       const reset = () => { over = false; sc = 0; obs = [{ x: 320, y: -20 }, { x: 600, y: -180 }]; };
       c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); carX = Math.max(220, Math.min(700, (e.clientX - r.left) * (w / r.width))); };
       c.onclick = () => { if (over) reset(); };
       timer = { loop: () => {
-        if (!over) obs.forEach((o) => { o.y += 5.2; if (o.y > h + 20) { o.y = -30; o.x = 240 + Math.random() * 440; sc += 10; setBest("racing", sc); reward(8); } if (Math.abs(o.x - carX) < 34 && Math.abs(o.y - (h - 54)) < 30) over = true; });
-        x.fillStyle = "#1e293b"; x.fillRect(200, 0, 520, h); x.fillStyle = "#38bdf8"; x.fillRect(carX - 18, h - 74, 36, 48); x.fillStyle = "#ef4444"; obs.forEach((o) => x.fillRect(o.x - 18, o.y - 24, 36, 48));
+        if (!over) { roadOff = (roadOff + 8) % 40; obs.forEach((o) => { o.y += 5.4; if (o.y > h + 20) { o.y = -30; o.x = 240 + Math.random() * 440; sc += 10; setBest("racing", sc); reward(8); } if (Math.abs(o.x - carX) < 34 && Math.abs(o.y - (h - 54)) < 30) over = true; }); }
+        x.fillStyle = "#064e3b"; x.fillRect(0, 0, w, h); x.fillStyle = "#1e293b"; x.fillRect(200, 0, 520, h);
+        x.strokeStyle = "rgba(255,255,255,.45)"; x.setLineDash([20, 20]); x.lineDashOffset = -roadOff;
+        [373, 546].forEach((lx) => { x.beginPath(); x.moveTo(lx, 0); x.lineTo(lx, h); x.stroke(); }); x.setLineDash([]);
+        x.fillStyle = "#38bdf8"; x.fillRect(carX - 18, h - 74, 36, 48); x.fillStyle = "#ef4444"; obs.forEach((o) => x.fillRect(o.x - 18, o.y - 24, 36, 48));
         if (over) drawGameOver(x, w, h, `Punti ${sc}`); hudEl.textContent = `Punti ${sc} · Record ${best.racing || 0}`;
       }};
-    } else if (g === "blocks") {
-      let bx = 360, bw = 180, dir = 4.2, y = 260, sc = 0, stack = [{ x: 370, y: 295, w: 180 }];
-      c.onclick = () => { const ov = Math.max(0, Math.min(bx + bw, stack[stack.length - 1].x + stack[stack.length - 1].w) - Math.max(bx, stack[stack.length - 1].x)); if (ov < 18) { sc = 0; bw = 180; stack = [{ x: 370, y: 295, w: 180 }]; return; } bw = ov; stack.push({ x: Math.max(bx, stack[stack.length - 1].x), y, w: bw }); y = Math.max(60, y - 24); sc += 10; setBest("blocks", sc); reward(10); };
+    } else {
+      let bx = 360, bw = 180, dir = 4.2, y = 260, sc = 0, stack = [{ x: 370, y: 295, w: 180 }], falling = [];
+      c.onclick = () => {
+        const top = stack[stack.length - 1];
+        const left = Math.max(bx, top.x), right = Math.min(bx + bw, top.x + top.w), ov = right - left;
+        if (ov < 16) { sc = 0; bw = 180; y = 260; stack = [{ x: 370, y: 295, w: 180 }]; falling = []; return; }
+        if (bw - ov > 4) falling.push({ x: bx < top.x ? bx : right, y, w: bw - ov, vy: 0 });
+        bw = ov; stack.push({ x: left, y, w: bw }); y = Math.max(60, y - 24); sc += 10; setBest("blocks", sc); reward(10);
+      };
       timer = { loop: () => {
         bx += dir; if (bx < 220 || bx + bw > 700) dir *= -1;
-        x.fillStyle = "#060c1a"; x.fillRect(0, 0, w, h); stack.forEach((s) => { x.fillStyle = "#22c55e"; x.fillRect(s.x, s.y, s.w, 20); }); x.fillStyle = "#38bdf8"; x.fillRect(bx, y, bw, 20);
+        falling.forEach((f) => { f.vy += 0.35; f.y += f.vy; }); falling = falling.filter((f) => f.y < h + 40);
+        x.fillStyle = "#060c1a"; x.fillRect(0, 0, w, h);
+        stack.forEach((s) => { x.fillStyle = "#22c55e"; x.fillRect(s.x, s.y, s.w, 20); });
+        falling.forEach((f) => { x.fillStyle = "#f97316"; x.fillRect(f.x, f.y, f.w, 20); });
+        x.fillStyle = "#38bdf8"; x.fillRect(bx, y, bw, 20);
         hudEl.textContent = `Torre ${sc} · Record ${best.blocks || 0}`;
-      }};
-    } else {
-      let px = 460, b = { x: 460, y: 120, vx: 4.2, vy: 3.4 }, sc = 0;
-      c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); px = (e.clientX - r.left) * (w / r.width); };
-      timer = { loop: () => {
-        b.x += b.vx; b.y += b.vy; if (b.x < 12 || b.x > w - 12) b.vx *= -1; if (b.y < 12) b.vy *= -1; if (b.y > h - 30 && Math.abs(b.x - px) < 70) { b.vy = -Math.abs(b.vy); sc += 10; setBest("pinball", sc); reward(6); beep(600); } if (b.y > h + 15) { b = { x: 460, y: 100, vx: 4.2, vy: 3.4 }; }
-        x.fillStyle = "#120924"; x.fillRect(0, 0, w, h); x.fillStyle = "#f59e0b"; x.fillRect(px - 68, h - 22, 136, 12); x.fillStyle = "#fff"; x.beginPath(); x.arc(b.x, b.y, 9, 0, Math.PI * 2); x.fill();
-        hudEl.textContent = `Punti ${sc} · Record ${best.pinball || 0}`;
       }};
     }
   }
