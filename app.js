@@ -1,3 +1,16 @@
+window.addEventListener("error", (e) => {
+  const aiBody = document.getElementById("aiBody");
+  if (aiBody) {
+    const file = e.filename ? e.filename.split("/").pop() : "script";
+    aiBody.textContent = `Errore JS: ${e.message} (${file}:${e.lineno || ""})`;
+  }
+});
+
+window.addEventListener("unhandledrejection", (e) => {
+  const aiBody = document.getElementById("aiBody");
+  if (aiBody) aiBody.textContent = `Errore rete/AI: ${e.reason?.message || e.reason || "promessa rifiutata"}`;
+});
+
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
@@ -26,16 +39,17 @@ function clipText(txt, max) {
 function beep(f, d = 0.05, t = "sine") {
   if (!audioOn) return;
   try {
-    actx ||= new (AudioContext || webkitAudioContext)();
+    actx ||= new (window.AudioContext || window.webkitAudioContext)();
     const o = actx.createOscillator(), g = actx.createGain();
     o.type = t; o.frequency.value = f; g.gain.value = 0.04;
     o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
   } catch {}
 }
 
-let doom, arcade;
+let doom = null, arcade = null;
 function updateLoopBadge() {
   const b = document.getElementById("loopBadge");
+  if (!b) return;
   if (document.hidden) { b.textContent = "Loop: Pausa"; b.className = "pill warn"; return; }
   if (tab === "doom" && doom?.isRunning()) { b.textContent = "Loop: GTA"; b.className = "pill ok"; return; }
   if (tab === "games" && arcade?.activeGame()) { b.textContent = "Loop: " + arcade.activeGame(); b.className = "pill ok"; return; }
@@ -59,7 +73,8 @@ function searchTopic(topic) {
 
 function saveWallet() {
   store.set("hub50x_wallet_v1", wallet);
-  document.getElementById("walletBadge").textContent = `Crediti: ${wallet.credits} · Gemme: ${wallet.gems}`;
+  const wb = document.getElementById("walletBadge");
+  if (wb) wb.textContent = `Crediti: ${wallet.credits} · Gemme: ${wallet.gems}`;
   const em = wallet.email || fallbackEmail;
   const se = document.getElementById("shopEmail");
   if (se) { se.textContent = em; se.href = "mailto:" + em; }
@@ -74,15 +89,28 @@ function saveWallet() {
   if (kw) kw.textContent = `${wallet.credits} Cr · ${wallet.gems} Gemme`;
   if (kr) kr.textContent = String(wallet.receipts.length);
   if (km) km.textContent = wallet.isOwner ? "Owner VIP" : "Standard";
-  document.getElementById("checkoutUrl").value = wallet.workerUrl || "";
-  document.getElementById("playerIdInput").value = wallet.playerId || "player-demo-1";
-  document.getElementById("contactEmailInput").value = em;
-  document.getElementById("receipts").textContent = "Ricevute: " + (wallet.receipts.map((r) => `${r.id}:${r.pack}`).join(" | ") || "nessuna");
+  const cu = document.getElementById("checkoutUrl");
+  const pi = document.getElementById("playerIdInput");
+  const ce = document.getElementById("contactEmailInput");
+  const rc = document.getElementById("receipts");
+  if (cu) cu.value = wallet.workerUrl || "";
+  if (pi) pi.value = wallet.playerId || "player-demo-1";
+  if (ce) ce.value = em;
+  if (rc) rc.textContent = "Ricevute: " + (wallet.receipts.map((r) => `${r.id}:${r.pack}`).join(" | ") || "nessuna");
   renderWeapons(); renderPerks(); renderIap();
 }
 
-doom = createDoomEngine({ getWallet: () => wallet, saveWallet, beep, getTab: () => tab, isHidden: () => document.hidden, onLoopChange: updateLoopBadge });
-arcade = createArcadeEngine({ getWallet: () => wallet, saveWallet, beep, getTab: () => tab, isHidden: () => document.hidden, onLoopChange: updateLoopBadge });
+try {
+  if (typeof createDoomEngine === "function") {
+    doom = createDoomEngine({ getWallet: () => wallet, saveWallet, beep, getTab: () => tab, isHidden: () => document.hidden, onLoopChange: updateLoopBadge });
+  }
+} catch (err) { console.error("Doom init:", err); }
+
+try {
+  if (typeof createArcadeEngine === "function") {
+    arcade = createArcadeEngine({ getWallet: () => wallet, saveWallet, beep, getTab: () => tab, isHidden: () => document.hidden, onLoopChange: updateLoopBadge });
+  }
+} catch (err) { console.error("Arcade init:", err); }
 
 async function syncBalanceFromWorker() {
   const base = (wallet.workerUrl || "").replace(/\/+$/, "");
@@ -96,7 +124,7 @@ async function syncBalanceFromWorker() {
 }
 
 document.querySelectorAll(".tab").forEach((el) => { el.onclick = () => switchTab(el.dataset.tab); });
-document.addEventListener("visibilitychange", () => { doom.sync(); arcade.sync(); updateLoopBadge(); });
+document.addEventListener("visibilitychange", () => { doom?.sync(); arcade?.sync(); updateLoopBadge(); });
 
 async function jget(u) {
   try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch { return null; }
@@ -107,15 +135,51 @@ const SEARCH_SUGGESTIONS = [
   "Avatar: La via dell'acqua", "Eddy Merckx", "Valentino Rossi", "Carbonara"
 ];
 
-document.getElementById("quickChips").innerHTML = SEARCH_SUGGESTIONS.slice(0, 6)
-  .map((s) => `<button type="button" class="btn sm ghost qchip" data-q="${s}">${s}</button>`).join("");
-document.querySelectorAll(".qchip").forEach((b) => { b.onclick = () => searchTopic(b.dataset.q); });
+const quickChips = document.getElementById("quickChips");
+if (quickChips) {
+  quickChips.innerHTML = SEARCH_SUGGESTIONS.slice(0, 6)
+    .map((s) => `<button type="button" class="btn sm ghost qchip" data-q="${s}">${s}</button>`).join("");
+  quickChips.querySelectorAll(".qchip").forEach((b) => { b.onclick = () => searchTopic(b.dataset.q); });
+}
+
+const KNOWN_GENDER = {
+  "pelé": "M", "michael jordan": "M", "ayrton senna": "M", "stanley kubrick": "M",
+  "eddy merckx": "M", "fausto coppi": "M", "tadej pogačar": "M", "valentino rossi": "M",
+  "muhammad ali": "M", "michael phelps": "M", "karch kiraly": "M", "jon jones": "M",
+  "fernando belasteguín": "M", "serena williams": "F", "katie ledecky": "F",
+  "annemiek van vleuten": "F", "paola egonu": "F", "katie taylor": "F",
+  "amanda nunes": "F", "ana carrasco": "F", "alejandra salazar": "F"
+};
+
+function inferGender(item) {
+  if (item?.gender === "M" || item?.gender === "F" || item?.gender === "U") return item.gender;
+  const k = (item?.name || "").trim().toLowerCase();
+  return KNOWN_GENDER[k] || "U";
+}
+
+const baseRankData = typeof RANKINGS_DATA !== "undefined" ? RANKINGS_DATA : {};
+const rawCats = Array.from(new Set(typeof RANKING_CATS !== "undefined" ? RANKING_CATS : Object.keys(baseRankData)));
+const cats = rawCats.slice(0, 50);
+
+const rData = {};
+cats.forEach((cat) => {
+  const seen = new Set();
+  const list = [];
+  (baseRankData[cat] || []).forEach((x) => {
+    const key = (x?.name || "").trim().toLowerCase();
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    list.push({ ...x, gender: inferGender(x) });
+  });
+  rData[cat] = list;
+});
 
 function collectGoatNames() {
   const out = [];
   Object.values(rData).forEach((arr) => { if (Array.isArray(arr)) arr.forEach((x) => x?.name && out.push(x.name)); });
   return out;
 }
+
 function levenshtein(a, b) {
   a = a.toLowerCase(); b = b.toLowerCase();
   const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
@@ -144,20 +208,25 @@ const qInput = document.getElementById("q");
 if (qInput && !qInput.value) qInput.placeholder = `Es. ${SEARCH_SUGGESTIONS[Math.floor(Math.random() * SEARCH_SUGGESTIONS.length)]}, film, piatto...`;
 
 async function doSearch() {
-  let rawQ = document.getElementById("q").value.trim() || SEARCH_SUGGESTIONS[Math.floor(Math.random() * SEARCH_SUGGESTIONS.length)];
-  document.getElementById("q").value = rawQ;
+  const qEl = document.getElementById("q");
+  let rawQ = (qEl?.value || "").trim() || SEARCH_SUGGESTIONS[Math.floor(Math.random() * SEARCH_SUGGESTIONS.length)];
+  if (qEl) qEl.value = rawQ;
   const fix = await autocorrectQuery(rawQ);
   const q = fix.query;
-  document.getElementById("q").value = q;
+  if (qEl) qEl.value = q;
   const spellBadge = document.getElementById("spellBadge");
-  spellBadge.textContent = fix.corrected ? `Corretto: "${rawQ}" → "${q}"` : "Auto-fix attivo";
-  spellBadge.className = fix.corrected ? "pill ok" : "pill";
+  if (spellBadge) {
+    spellBadge.textContent = fix.corrected ? `Corretto: "${rawQ}" → "${q}"` : "Auto-fix attivo";
+    spellBadge.className = fix.corrected ? "pill ok" : "pill";
+  }
 
   const enc = encodeURIComponent(q);
   const wikiUrl = "https://it.wikipedia.org/wiki/" + enc;
   const gUrl = "https://www.google.com/search?q=" + enc;
   const ytUrl = "https://www.youtube.com/results?search_query=" + enc;
-  document.getElementById("wikiLink").href = wikiUrl; document.getElementById("gLink").href = gUrl; document.getElementById("ytLink").href = ytUrl;
+  document.getElementById("wikiLink").href = wikiUrl;
+  document.getElementById("gLink").href = gUrl;
+  document.getElementById("ytLink").href = ytUrl;
 
   const aiTitle = document.getElementById("aiTitle"), aiBody = document.getElementById("aiBody"), grid = document.getElementById("searchGrid");
   aiTitle.textContent = `Ricerca: "${q}"`; aiBody.textContent = "Interrogazione Wikipedia, DuckDuckGo e OpenLibrary...";
@@ -174,8 +243,7 @@ async function doSearch() {
     cards.push(`<div class="item">${thumb}<span class="pill ok">Wikipedia</span><strong>${w.title}</strong><p class="muted">${clipText(w.extract, 320)}</p><div class="actions"><a href="${w.content_urls?.desktop?.page || wikiUrl}" target="_blank" rel="noopener">Wikipedia →</a><a href="${ytUrl}" target="_blank" rel="noopener">Video →</a></div></div>`);
   }
   if (d?.AbstractText) cards.push(`<div class="item"><span class="pill">DuckDuckGo</span><strong>${d.Heading || q}</strong><p class="muted">${clipText(d.AbstractText, 260)}</p><a href="${d.AbstractURL || gUrl}" target="_blank" rel="noopener">Apri sito →</a></div>`);
-  const books = (b?.docs || []).slice(0, 2);
-  books.forEach((x) => {
+  (b?.docs || []).slice(0, 2).forEach((x) => {
     const cover = x.cover_i ? `<img class="thumb-book" src="https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg" alt="${x.title}" />` : "";
     cards.push(`<div class="item">${cover}<span class="pill">Libro</span><strong>${x.title}</strong><p class="muted">${x.author_name?.[0] || "N/D"}</p><a href="https://openlibrary.org${x.key || ""}" target="_blank" rel="noopener">Scheda →</a></div>`);
   });
@@ -184,41 +252,6 @@ async function doSearch() {
 }
 document.getElementById("searchBtn").onclick = doSearch;
 document.getElementById("q").addEventListener("keydown", (e) => { if (e.key === "Enter") doSearch(); });
-
-// Genere esplicito senza bug: U = opera/oggetto/gruppo, M = maschile, F = femminile
-const KNOWN_GENDER = {
-  "pelé": "M", "michael jordan": "M", "ayrton senna": "M", "stanley kubrick": "M",
-  "eddy merckx": "M", "fausto coppi": "M", "tadej pogačar": "M", "valentino rossi": "M",
-  "muhammad ali": "M", "michael phelps": "M", "karch kiraly": "M", "jon jones": "M",
-  "fernando belasteguín": "M", "serena williams": "F", "katie ledecky": "F",
-  "annemiek van vleuten": "F", "paola egonu": "F", "katie taylor": "F",
-  "amanda nunes": "F", "ana carrasco": "F", "alejandra salazar": "F"
-};
-
-function inferGender(item) {
-  if (item?.gender === "M" || item?.gender === "F" || item?.gender === "U") return item.gender;
-  const k = (item?.name || "").trim().toLowerCase();
-  if (KNOWN_GENDER[k]) return KNOWN_GENDER[k];
-  return "U";
-}
-
-const baseRankData = typeof RANKINGS_DATA !== "undefined" ? RANKINGS_DATA : {};
-const rawCats = Array.from(new Set(typeof RANKING_CATS !== "undefined" ? RANKING_CATS : Object.keys(baseRankData)));
-// Tetto rigido a 50 classifiche (niente 57)
-const cats = rawCats.slice(0, 50);
-
-const rData = {};
-cats.forEach((cat) => {
-  const seen = new Set();
-  const list = [];
-  (baseRankData[cat] || []).forEach((x) => {
-    const key = (x?.name || "").trim().toLowerCase();
-    if (!key || seen.has(key)) return;
-    seen.add(key);
-    list.push({ ...x, gender: inferGender(x) });
-  });
-  rData[cat] = list;
-});
 
 const catSelect = document.getElementById("catSelect");
 cats.forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c; catSelect.appendChild(o); });
@@ -234,9 +267,7 @@ function getCategorySource(cat) {
   return "Archivi ufficiali e enciclopedie";
 }
 
-function genderLabel(g) {
-  return g === "M" ? "Maschile" : g === "F" ? "Femminile" : "Generale / Opera";
-}
+function genderLabel(g) { return g === "M" ? "Maschile" : g === "F" ? "Femminile" : "Generale / Opera"; }
 
 function renderRank() {
   const c = catSelect.value;
@@ -268,66 +299,43 @@ function renderRank() {
 }
 catSelect.onchange = document.getElementById("rankSort").onchange = document.getElementById("rankGender").onchange = document.getElementById("rankSearch").oninput = renderRank;
 
-// Spazio Studio: 10 materie x 5 anni + esercizi
-const STUDY_SUBJECTS = [
-  "Matematica", "Fisica", "Informatica", "Italiano", "Storia",
-  "Filosofia", "Inglese", "Chimica", "Biologia", "Economia & Diritto"
-];
+const STUDY_SUBJECTS = ["Matematica","Fisica","Informatica","Italiano","Storia","Filosofia","Inglese","Chimica","Biologia","Economia & Diritto"];
 const STUDY_TOPICS = {
-  Matematica: ["Insiemi, equazioni e funzioni base", "Sistemi, radicali e geometria analitica", "Esponenziali, logaritmi e trigonometria", "Limiti, continuità e derivate", "Integrali, equazioni differenziali e calcolo delle probabilità"],
-  Fisica: ["Grandezze, vettori e cinematica", "Dinamica, lavoro ed energia", "Termodinamica e onde", "Elettromagnetismo e circuiti", "Relatività ristretta e fisica quantistica"],
-  Informatica: ["Algoritmi, flow-chart e basi binarie", "Strutture dati, array e complessità", "OOP, ricorsione e SQL", "Reti, protocolli HTTP e sicurezza", "API, architetture distribuite e machine learning"],
-  Italiano: ["Figure retoriche, metrica e narratologia", "Umanesimo, Rinascimento e teatro", "Illuminismo, Romanticismo e Leopardi", "Verismo, Decadentismo e Pirandello", "Ermetismo, Neorealismo e narrativa del Novecento"],
-  Storia: ["Civiltà antiche e Roma repubblicana", "Impero romano, Medioevo e feudalesimo", "Età moderna, scoperte e riforme", "Rivoluzioni, Risorgimento e imperialismo", "Novecento, guerre mondiali e globalizzazione"],
-  Filosofia: ["Presocratici, Socrate e Platone", "Aristotele ed Ellenismo", "Scolastica, Rivoluzione scientifica e Cartesio", "Illuminismo, Kant e Idealismo", "Marx, Nietzsche, esistenzialismo e filosofia analitica"],
-  Inglese: ["Grammar A2/B1 e lettura guidata", "Tenses, modali e scrittura descrittiva", "Passive, condizionali e analisi letteraria", "Reported speech, argomentazione e saggio", "Academic English, sintesi critica e dibattito"],
-  Chimica: ["Materia, atomo e tavola periodica", "Legami chimici e stechiometria", "Soluzioni, acidi, basi e termochimica", "Equilibrio chimico e cinetica", "Chimica organica, polimeri e biochimica"],
-  Biologia: ["Cellula, metabolismo e biodiversità", "Tessuti, apparati e omeostasi", "Genetica mendeliana e DNA", "Evoluzione, biotecnologie e fisiologia", "Ecologia, neurobiologia e genomica"],
-  "Economia & Diritto": ["Bisogni, mercato e Costituzione", "Impresa, bilancio e fonti del diritto", "Politica economica e contratti", "Mercati finanziari e diritto del lavoro", "Economia internazionale e diritto europeo"]
+  Matematica: ["Insiemi, equazioni e funzioni base","Sistemi, radicali e geometria analitica","Esponenziali, logaritmi e trigonometria","Limiti, continuità e derivate","Integrali, equazioni differenziali e probabilità"],
+  Fisica: ["Grandezze, vettori e cinematica","Dinamica, lavoro ed energia","Termodinamica e onde","Elettromagnetismo e circuiti","Relatività ristretta e fisica quantistica"],
+  Informatica: ["Algoritmi, flow-chart e basi binarie","Strutture dati, array e complessità","OOP, ricorsione e SQL","Reti, protocolli HTTP e sicurezza","API, architetture distribuite e ML"],
+  Italiano: ["Figure retoriche, metrica e narratologia","Umanesimo, Rinascimento e teatro","Illuminismo, Romanticismo e Leopardi","Verismo, Decadentismo e Pirandello","Ermetismo, Neorealismo e Novecento"],
+  Storia: ["Civiltà antiche e Roma repubblicana","Impero romano, Medioevo e feudalesimo","Età moderna, scoperte e riforme","Rivoluzioni, Risorgimento e imperialismo","Novecento, guerre mondiali e globalizzazione"],
+  Filosofia: ["Presocratici, Socrate e Platone","Aristotele ed Ellenismo","Scolastica, Rivoluzione scientifica e Cartesio","Illuminismo, Kant e Idealismo","Marx, Nietzsche e filosofia analitica"],
+  Inglese: ["Grammar A2/B1 e lettura guidata","Tenses, modali e scrittura descrittiva","Passive, condizionali e analisi letteraria","Reported speech, argomentazione e saggio","Academic English, sintesi critica e dibattito"],
+  Chimica: ["Materia, atomo e tavola periodica","Legami chimici e stechiometria","Soluzioni, acidi, basi e termochimica","Equilibrio chimico e cinetica","Chimica organica, polimeri e biochimica"],
+  Biologia: ["Cellula, metabolismo e biodiversità","Tessuti, apparati e omeostasi","Genetica mendeliana e DNA","Evoluzione, biotecnologie e fisiologia","Ecologia, neurobiologia e genomica"],
+  "Economia & Diritto": ["Bisogni, mercato e Costituzione","Impresa, bilancio e fonti del diritto","Politica economica e contratti","Mercati finanziari e diritto del lavoro","Economia internazionale e diritto europeo"]
 };
-
 const subSel = document.getElementById("studySubject");
 STUDY_SUBJECTS.forEach((s) => { const o = document.createElement("option"); o.value = s; o.textContent = s; subSel.appendChild(o); });
 
 function renderStudy() {
-  const subj = subSel.value;
-  const yr = Number(document.getElementById("studyYear").value);
-  const topic = STUDY_TOPICS[subj][yr - 1];
-  document.getElementById("studyLesson").innerHTML = `
-    <span class="pill ok">${subj} · ${yr}° Anno</span>
-    <strong>Programma: ${topic}</strong>
-    <p class="muted"><strong>Spiegazione guidata:</strong> In ${yr}° anno di ${subj} il focus è su <em>${topic.toLowerCase()}</em>. Parti sempre dalle definizioni formali, collega un esempio concreto e verifica il risultato con un controllo dimensionale o testuale.</p>
-    <div class="actions"><button type="button" class="btn sm ghost" id="studyWikiBtn">Approfondisci su Ricerca &amp; AI →</button></div>`;
+  const subj = subSel.value, yr = Number(document.getElementById("studyYear").value), topic = STUDY_TOPICS[subj][yr - 1];
+  document.getElementById("studyLesson").innerHTML = `<span class="pill ok">${subj} · ${yr}° Anno</span><strong>Programma: ${topic}</strong><p class="muted">Parti dalle definizioni formali, collega un esempio concreto e verifica il risultato.</p><div class="actions"><button type="button" class="btn sm ghost" id="studyWikiBtn">Approfondisci su Ricerca &amp; AI →</button></div>`;
   document.getElementById("studyWikiBtn").onclick = () => searchTopic(`${subj} ${topic}`);
   renderStudyExercise();
 }
-
 function renderStudyExercise() {
-  const subj = subSel.value;
-  const yr = Number(document.getElementById("studyYear").value);
-  const topic = STUDY_TOPICS[subj][yr - 1];
+  const subj = subSel.value, yr = Number(document.getElementById("studyYear").value), topic = STUDY_TOPICS[subj][yr - 1];
   const exBox = document.getElementById("studyExercise");
   const options = [
     { txt: `Applicare la regola centrale di "${topic}" verificando le ipotesi`, ok: true },
     { txt: "Saltare le condizioni di esistenza e usare una formula a memoria", ok: false },
     { txt: "Confondere il contesto storico/tecnico con un altro periodo", ok: false }
   ].sort(() => Math.random() - 0.5);
-  exBox.innerHTML = `
-    <span class="pill gold">Esercizio · ${yr}° Anno</span>
-    <strong>Qual è il metodo corretto per risolvere un problema su "${topic}"?</strong>
-    ${options.map((o) => `<button type="button" class="opt" data-ok="${o.ok ? 1 : 0}">${o.txt}</button>`).join("")}
-    <p class="muted" id="exFeedback" style="margin-top:6px"></p>`;
+  exBox.innerHTML = `<span class="pill gold">Esercizio · ${yr}° Anno</span><strong>Metodo corretto su "${topic}"?</strong>` + options.map((o) => `<button type="button" class="opt" data-ok="${o.ok ? 1 : 0}">${o.txt}</button>`).join("") + `<p class="muted" id="exFeedback" style="margin-top:6px"></p>`;
   exBox.querySelectorAll(".opt").forEach((btn) => {
     btn.onclick = () => {
       exBox.querySelectorAll(".opt").forEach((b) => { b.disabled = true; });
       const fb = document.getElementById("exFeedback");
-      if (btn.dataset.ok === "1") {
-        btn.classList.add("ok"); wallet.credits += 15; saveWallet(); beep(760);
-        fb.textContent = "Corretto (+15 crediti): verificare ipotesi e metodo è sempre il primo passo.";
-      } else {
-        btn.classList.add("no"); exBox.querySelector('[data-ok="1"]').classList.add("ok"); beep(210);
-        fb.textContent = "Non proprio: controlla sempre le ipotesi di partenza prima di calcolare.";
-      }
+      if (btn.dataset.ok === "1") { btn.classList.add("ok"); wallet.credits += 15; saveWallet(); beep(760); fb.textContent = "Corretto (+15 crediti)."; }
+      else { btn.classList.add("no"); exBox.querySelector('[data-ok="1"]').classList.add("ok"); beep(210); fb.textContent = "Controlla sempre le ipotesi di partenza."; }
     };
   });
 }
@@ -397,21 +405,27 @@ const PACKS = [
   { id: "conv", pack: "20 Gemme → 200 Cr", price: "20 Gemme", g: -20, c: 200, note: "Conversione interna" }
 ];
 function renderWeapons() {
-  document.getElementById("weaponGrid").innerHTML = WEAPONS.map((w) => {
+  const wg = document.getElementById("weaponGrid");
+  if (!wg || typeof WEAPONS === "undefined") return;
+  wg.innerHTML = WEAPONS.map((w) => {
     const own = wallet.weapons.includes(w.id), eq = wallet.eq === w.id, lv = wallet.wlv[w.id] || 1, up = wallet.isOwner ? 0 : lv * 110, cost = wallet.isOwner ? 0 : w.cost;
     return `<div class="item"><strong>${w.name} Lv.${lv}</strong><p class="muted">Dmg ${Math.round(w.dmg * (1 + (lv - 1) * 0.25))} · Ammo ${w.ammo}</p>${own ? `<div class="actions"><button type="button" class="btn ${eq ? "ok" : "ghost"} weq" data-id="${w.id}">${eq ? "Equip" : "Usa"}</button>${lv < 5 ? `<button type="button" class="btn gold wup" data-id="${w.id}">${wallet.isOwner ? "Up (GRATIS)" : `Up (${up})`}</button>` : ""}</div>` : `<button type="button" class="btn gold wbuy" data-id="${w.id}">${wallet.isOwner ? "Sblocca (GRATIS)" : `Compra (${cost})`}</button>`}</div>`;
   }).join("");
-  document.querySelectorAll(".weq").forEach((b) => { b.onclick = () => { wallet.eq = b.dataset.id; doom.setAmmoForEq(); saveWallet(); }; });
-  document.querySelectorAll(".wup").forEach((b) => { b.onclick = () => { const id = b.dataset.id, lv = wallet.wlv[id] || 1, c = wallet.isOwner ? 0 : lv * 110; if (wallet.credits < c) return alert("Crediti insufficienti"); wallet.credits -= c; wallet.wlv[id] = lv + 1; saveWallet(); }; });
-  document.querySelectorAll(".wbuy").forEach((b) => { b.onclick = () => { const w = WEAPONS.find((x) => x.id === b.dataset.id); const c = wallet.isOwner ? 0 : w.cost; if (wallet.credits < c) return alert("Crediti insufficienti"); wallet.credits -= c; wallet.weapons.push(w.id); wallet.eq = w.id; doom.setAmmoForEq(); saveWallet(); }; });
+  wg.querySelectorAll(".weq").forEach((b) => { b.onclick = () => { wallet.eq = b.dataset.id; doom?.setAmmoForEq(); saveWallet(); }; });
+  wg.querySelectorAll(".wup").forEach((b) => { b.onclick = () => { const id = b.dataset.id, lv = wallet.wlv[id] || 1, c = wallet.isOwner ? 0 : lv * 110; if (wallet.credits < c) return alert("Crediti insufficienti"); wallet.credits -= c; wallet.wlv[id] = lv + 1; saveWallet(); }; });
+  wg.querySelectorAll(".wbuy").forEach((b) => { b.onclick = () => { const w = WEAPONS.find((x) => x.id === b.dataset.id); const c = wallet.isOwner ? 0 : w.cost; if (wallet.credits < c) return alert("Crediti insufficienti"); wallet.credits -= c; wallet.weapons.push(w.id); wallet.eq = w.id; doom?.setAmmoForEq(); saveWallet(); }; });
 }
 function renderPerks() {
-  document.getElementById("perkGrid").innerHTML = PERKS.map((p) => `<div class="item"><strong>${p.name}</strong><p class="muted">${p.desc}</p>${wallet.perks.includes(p.id) ? `<span class="pill ok">Attivo</span>` : `<button type="button" class="btn gold pb" data-id="${p.id}">${wallet.isOwner ? "Attiva (GRATIS)" : `Compra (${p.cost})`}</button>`}</div>`).join("");
-  document.querySelectorAll(".pb").forEach((b) => { b.onclick = () => { const p = PERKS.find((x) => x.id === b.dataset.id); const c = wallet.isOwner ? 0 : p.cost; if (wallet.credits < c) return alert("Crediti insufficienti"); wallet.credits -= c; wallet.perks.push(p.id); saveWallet(); }; });
+  const pg = document.getElementById("perkGrid");
+  if (!pg || typeof PERKS === "undefined") return;
+  pg.innerHTML = PERKS.map((p) => `<div class="item"><strong>${p.name}</strong><p class="muted">${p.desc}</p>${wallet.perks.includes(p.id) ? `<span class="pill ok">Attivo</span>` : `<button type="button" class="btn gold pb" data-id="${p.id}">${wallet.isOwner ? "Attiva (GRATIS)" : `Compra (${p.cost})`}</button>`}</div>`).join("");
+  pg.querySelectorAll(".pb").forEach((b) => { b.onclick = () => { const p = PERKS.find((x) => x.id === b.dataset.id); const c = wallet.isOwner ? 0 : p.cost; if (wallet.credits < c) return alert("Crediti insufficienti"); wallet.credits -= c; wallet.perks.push(p.id); saveWallet(); }; });
 }
 function renderIap() {
-  document.getElementById("iapGrid").innerHTML = PACKS.map((p) => `<div class="item"><strong>${p.pack}</strong><p class="muted">${p.note}</p><span class="pill gold">${(wallet.isOwner && p.id !== "conv") ? "GRATIS (Owner)" : p.price}</span><button type="button" class="btn gold ib" data-id="${p.id}">${(wallet.isOwner && p.id !== "conv") ? "Riscatta gratis" : "Acquista"}</button></div>`).join("");
-  document.querySelectorAll(".ib").forEach((b) => {
+  const ig = document.getElementById("iapGrid");
+  if (!ig) return;
+  ig.innerHTML = PACKS.map((p) => `<div class="item"><strong>${p.pack}</strong><p class="muted">${p.note}</p><span class="pill gold">${(wallet.isOwner && p.id !== "conv") ? "GRATIS (Owner)" : p.price}</span><button type="button" class="btn gold ib" data-id="${p.id}">${(wallet.isOwner && p.id !== "conv") ? "Riscatta gratis" : "Acquista"}</button></div>`).join("");
+  ig.querySelectorAll(".ib").forEach((b) => {
     b.onclick = async () => {
       const p = PACKS.find((x) => x.id === b.dataset.id);
       if (p.id === "conv") { if (wallet.gems < 20) return alert("Servono 20 gemme"); wallet.gems -= 20; wallet.credits += 200; saveWallet(); return; }
@@ -437,9 +451,12 @@ document.getElementById("saveCfg").onclick = async () => {
   saveWallet(); await syncBalanceFromWorker();
 };
 
-document.getElementById("gameGrid").innerHTML = GAMES.map((g) => `<div class="item"><strong>${g.name}</strong><button type="button" class="btn ok gg" data-g="${g.id}">Gioca</button></div>`).join("");
-document.querySelectorAll(".gg").forEach((b) => { b.onclick = () => arcade.start(b.dataset.g); });
-document.getElementById("stopGameBtn").onclick = () => arcade.stop();
+const gameGrid = document.getElementById("gameGrid");
+if (gameGrid && typeof GAMES !== "undefined") {
+  gameGrid.innerHTML = GAMES.map((g) => `<div class="item"><strong>${g.name}</strong><button type="button" class="btn ok gg" data-g="${g.id}">Gioca</button></div>`).join("");
+  gameGrid.querySelectorAll(".gg").forEach((b) => { b.onclick = () => arcade?.start(b.dataset.g); });
+}
+document.getElementById("stopGameBtn").onclick = () => arcade?.stop();
 
 document.getElementById("audioBtn").onclick = () => { audioOn = !audioOn; document.getElementById("audioBtn").textContent = "Audio: " + (audioOn ? "ON" : "OFF"); };
-saveWallet(); renderRank(); renderVid(); renderRec(); renderStudy(); nextQuiz(); doom.loadLevel(0); doSearch(); updateLoopBadge(); syncBalanceFromWorker();
+saveWallet(); renderRank(); renderVid(); renderRec(); renderStudy(); nextQuiz(); doom?.loadLevel(0); doSearch(); updateLoopBadge(); syncBalanceFromWorker();
