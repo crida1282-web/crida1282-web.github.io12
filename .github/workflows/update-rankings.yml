@@ -3,7 +3,7 @@ name: Update Rankings
 on:
   schedule:
     - cron: "0 6 * * 1" # Ogni lunedì alle 06:00 UTC
-  workflow_dispatch: # Permette anche l'avvio manuale da GitHub
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -20,33 +20,45 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Update data.json
+      - name: Update lastUpdated inside index.html
         run: |
           python - <<'EOF'
           import json
+          import re
           from datetime import datetime, timezone
+          from pathlib import Path
 
-          path = "data.json"
-          with open(path, "r", encoding="utf-8") as f:
-              data = json.load(f)
+          html_path = Path("index.html")
+          if not html_path.exists():
+              raise SystemExit("index.html non trovato nella root del repository.")
 
-          # Qui puoi collegare in futuro fetch/API esterne per aggiornare le voci.
-          # Intanto aggiorna la data di controllo/sincronizzazione.
+          html = html_path.read_text(encoding="utf-8")
+          pattern = re.compile(
+              r'(<script\b[^>]*\bid=["\']rankings-data["\'][^>]*>)(.*?)(</script>)',
+              re.DOTALL | re.IGNORECASE,
+          )
+          match = pattern.search(html)
+          if not match:
+              raise SystemExit("Blocco rankings-data non trovato in index.html.")
+
+          raw_json = match.group(2).strip().replace("<\\/script>", "</script>")
+          data = json.loads(raw_json)
           data["lastUpdated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-          with open(path, "w", encoding="utf-8") as f:
-              json.dump(data, f, ensure_ascii=False, indent=2)
-              f.write("\n")
+          dumped = json.dumps(data, ensure_ascii=False, indent=2)
+          safe_json = dumped.replace("</script>", "<\\/script>")
+          new_html = pattern.sub(rf"\1\n{safe_json}\n  \3", html, count=1)
+          html_path.write_text(new_html, encoding="utf-8")
           EOF
 
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet data.json; then
-            echo "Nessuna modifica in data.json"
+          if git diff --quiet -- index.html; then
+            echo "Nessuna modifica in index.html"
           else
-            git add data.json
-            git commit -m "chore: aggiorna data.json automaticamente"
+            git add index.html
+            git commit -m "chore: aggiorna data classifiche in index.html"
             git push
           fi
