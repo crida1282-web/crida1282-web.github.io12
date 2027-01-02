@@ -145,7 +145,7 @@
     .col { border-radius: 11px; padding: 0.95rem; border: 1px solid var(--border); }
     .col.critic { background: var(--critic-bg); }
     .col.public { background: var(--public-bg); }
-    .col h3 { font-size: 0.92rem; font-weight: 800; margin-bottom: 0.15rem; }
+    .col h3 { font-size: 0.92rem; font-weight: 800; margin-bottom: 0.35rem; }
     .col.critic h3 { color: var(--critic); }
     .col.public h3 { color: var(--public); }
     .col .source { font-size: 0.76rem; color: var(--muted); margin-bottom: 0.7rem; display: block; }
@@ -168,6 +168,38 @@
     .item-title { font-weight: 700; display: block; }
     .item-desc { color: var(--muted); font-size: 0.82rem; }
     .empty { text-align: center; padding: 2.5rem 1rem; color: var(--muted); background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
+
+    .web-results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0.9rem;
+    }
+    .web-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .web-card img {
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .web-card a {
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .web-card a:hover { text-decoration: underline; }
+    .web-card p { font-size: 0.82rem; color: var(--muted); }
+    .web-meta { font-size: 0.74rem; color: var(--muted); word-break: break-word; }
+
     footer {
       max-width: 1200px;
       margin: 0 auto;
@@ -181,7 +213,7 @@
       gap: 0.75rem;
     }
     @media print {
-      header, .controls, .actions { display: none !important; }
+      header, .controls, .actions, #web-ai-search { display: none !important; }
       body { background: #fff; color: #000; }
       .card { break-inside: avoid; box-shadow: none; border-color: #ccc; }
     }
@@ -203,9 +235,22 @@
   </header>
 
   <main>
+    <section class="card" id="web-ai-search" style="margin-bottom: 1.5rem;">
+      <div class="card-header">
+        <h2 class="card-title">Ricerca Globale + Riassunto AI</h2>
+        <span class="badge">Web &amp; Immagini</span>
+      </div>
+      <form id="web-search-form" style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1rem;">
+        <input id="web-query" class="search-input" type="search" placeholder="Cerca qualsiasi cosa sul web (anche fuori dalle classifiche)..." required />
+        <button class="btn active" type="submit">Cerca con AI</button>
+      </form>
+      <div id="ai-summary" class="col critic" style="display:none; margin-bottom:1rem;"></div>
+      <div id="web-results" class="web-results-grid"></div>
+    </section>
+
     <section class="controls">
       <div class="search-row">
-        <input id="search-input" class="search-input" type="search" placeholder="Cerca categoria, titolo, autore, atleta o parola chiave..." aria-label="Cerca nelle classifiche" />
+        <input id="search-input" class="search-input" type="search" placeholder="Filtra le 50 classifiche per categoria, titolo, autore o atleta..." aria-label="Cerca nelle classifiche" />
         <span class="stats" id="stats-label">Caricamento...</span>
       </div>
       <div class="filters" id="filter-buttons"></div>
@@ -215,43 +260,2575 @@
   </main>
 
   <footer>
-    <span>L'Atlante Assoluto — File unico autoportante (HTML + dati JSON integrati)</span>
+    <span>L'Atlante Assoluto — File unico autoportante + Ricerca Globale AI</span>
     <span id="last-updated">Ultimo aggiornamento: —</span>
   </footer>
 
   <script id="rankings-data" type="application/json">
-  {
-    "title": "L'Atlante Assoluto",
-    "subtitle": "Le 50 classifiche definitive: Critica & Ranking Ufficiali vs. Pubblico & Fan",
-    "lastUpdated": "2027-01-02",
-    "categories": [
-      {
-        "id": 1,
-        "name": "Videogiochi (Tutte le piattaforme)",
-        "macroArea": "Tech & Giochi",
-        "criticSource": "Metacritic / Riviste storiche",
-        "publicSource": "User Score / Sondaggi globali",
-        "critic": [
-          { "title": "The Legend of Zelda: Ocarina of Time", "desc": "Punto di svolta per il game design 3D e l'avventura." },
-          { "title": "Super Mario Galaxy", "desc": "Platform acclamato per l'uso inventivo della gravità sui pianeti." },
-          { "title": "Grand Theft Auto V", "desc": "Open world monumentale lodato per varietà e regia." },
-          { "title": "Baldur's Gate 3", "desc": "GDR fantasy premiato per libertà di scelta e reattività del mondo." },
-          { "title": "SoulCalibur", "desc": "Picchiaduro 3D rivoluzionario per fluidità e grafica all'uscita." }
-        ],
-        "public": [
-          { "title": "The Witcher 3: Wild Hunt", "desc": "Amato per la profondità delle missioni secondarie e della trama." },
-          { "title": "Red Dead Redemption 2", "desc": "Venerato per realismo, dettagli e arco narrativo western." },
-          { "title": "Dark Souls", "desc": "Cult popolare per la sfida appagante e il level design interconnesso." },
-          { "title": "The Last of Us", "desc": "Amatissimo per la carica emotiva e il rapporto tra Joel ed Ellie." },
-          { "title": "Minecraft", "desc": "Fenomeno generazionale per la creatività libera senza limiti." }
-        ]
-      }
-    ]
-  }
+{
+  "title": "L'Atlante Assoluto",
+  "subtitle": "Le 50 classifiche definitive: Critica & Ranking Ufficiali vs. Pubblico & Fan",
+  "lastUpdated": "2027-01-02",
+  "categories": [
+    {
+      "id": 1,
+      "name": "Videogiochi (Tutte le piattaforme)",
+      "macroArea": "Tech & Giochi",
+      "criticSource": "Metacritic / Riviste storiche",
+      "publicSource": "User Score / Sondaggi globali",
+      "critic": [
+        {
+          "title": "The Legend of Zelda: Ocarina of Time",
+          "desc": "Punto di svolta per il game design 3D e l'avventura."
+        },
+        {
+          "title": "Super Mario Galaxy",
+          "desc": "Platform acclamato per l'uso inventivo della gravità sui pianeti."
+        },
+        {
+          "title": "Grand Theft Auto V",
+          "desc": "Open world monumentale lodato per varietà e regia."
+        },
+        {
+          "title": "Baldur's Gate 3",
+          "desc": "GDR fantasy premiato per libertà di scelta e reattività del mondo."
+        },
+        {
+          "title": "SoulCalibur",
+          "desc": "Picchiaduro 3D rivoluzionario per fluidità e grafica all'uscita."
+        }
+      ],
+      "public": [
+        {
+          "title": "The Witcher 3: Wild Hunt",
+          "desc": "Amato per la profondità delle missioni secondarie e della trama."
+        },
+        {
+          "title": "Red Dead Redemption 2",
+          "desc": "Venerato per realismo, dettagli e arco narrativo western."
+        },
+        {
+          "title": "Dark Souls",
+          "desc": "Cult popolare per la sfida appagante e il level design interconnesso."
+        },
+        {
+          "title": "The Last of Us",
+          "desc": "Amatissimo per la carica emotiva e il rapporto tra Joel ed Ellie."
+        },
+        {
+          "title": "Minecraft",
+          "desc": "Fenomeno generazionale per la creatività libera senza limiti."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Cinema",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Metascore / Sight & Sound",
+      "publicSource": "IMDb Top 250",
+      "critic": [
+        {
+          "title": "Quarto potere",
+          "desc": "Capolavoro di Orson Welles sul potere mediatico e la fotografia."
+        },
+        {
+          "title": "La donna che visse due volte",
+          "desc": "Thriller di Hitchcock sull'ossessione e l'identità."
+        },
+        {
+          "title": "Il padrino",
+          "desc": "Dramma mafioso di riferimento assoluto per regia e sceneggiatura."
+        },
+        {
+          "title": "2001: Odissea nello spazio",
+          "desc": "Fantascienza filosofica rivoluzionaria per tecnica e visione."
+        },
+        {
+          "title": "Tokyo Story",
+          "desc": "Ritratto minimalista e profondo dei rapporti familiari di Yasujirō Ozu."
+        }
+      ],
+      "public": [
+        {
+          "title": "Le ali della libertà",
+          "desc": "Dramma carcerario simbolo di speranza e amicizia."
+        },
+        {
+          "title": "Il padrino",
+          "desc": "Punto d'incontro raro tra giurie di esperti e pubblico di massa."
+        },
+        {
+          "title": "Il cavaliere oscuro",
+          "desc": "Cinecomic cupo con il celebre Joker di Heath Ledger."
+        },
+        {
+          "title": "Schindler's List",
+          "desc": "Opera storica intensa sull'Olocausto firmata da Spielberg."
+        },
+        {
+          "title": "Pulp Fiction",
+          "desc": "Cult di Tarantino amato per dialoghi brillanti e struttura non lineare."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Sport (Atleti iconici)",
+      "macroArea": "Sport & Motori",
+      "criticSource": "Trofei, statistiche, giurie",
+      "publicSource": "Popolarità globale e tifosi",
+      "critic": [
+        {
+          "title": "Michael Jordan",
+          "desc": "Vertice del basket per 6 titoli NBA e dominio statistico nelle finali."
+        },
+        {
+          "title": "Novak Djokovic",
+          "desc": "Leader nel tennis per Grande Slam e settimane da numero 1 ATP."
+        },
+        {
+          "title": "Lionel Messi",
+          "desc": "Recordman di Palloni d'Oro, assist e longevità ai massimi livelli."
+        },
+        {
+          "title": "Michael Phelps",
+          "desc": "L'olimpionico più decorato di sempre nel nuoto."
+        },
+        {
+          "title": "Wayne Gretzky",
+          "desc": "Statistiche nell'hockey su ghiaccio ritenute praticamente imbattibili."
+        }
+      ],
+      "public": [
+        {
+          "title": "Diego Armando Maradona",
+          "desc": "Idolo eterno per carisma, genio calcistico e legame emotivo."
+        },
+        {
+          "title": "Muhammad Ali",
+          "desc": "Simbolo culturale e sportivo oltre i confini del pugilato."
+        },
+        {
+          "title": "Cristiano Ronaldo",
+          "desc": "Fenomeno globale per etica del lavoro, seguito e record di gol."
+        },
+        {
+          "title": "Valentino Rossi",
+          "desc": "Icona capace di avvicinare il grande pubblico al motociclismo."
+        },
+        {
+          "title": "Usain Bolt",
+          "desc": "Velocista amato in tutto il mondo per record e spettacolarità."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Serie TV",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Metacritic / Emmy",
+      "publicSource": "IMDb Top 250 TV",
+      "critic": [
+        {
+          "title": "I Soprano",
+          "desc": "L'opera che ha inaugurato l'era moderna della TV d'autore."
+        },
+        {
+          "title": "The Wire",
+          "desc": "Analisi corale e lucido ritratto sociale di Baltimora."
+        },
+        {
+          "title": "Mad Men",
+          "desc": "Raffinato affresco degli anni '60 attraverso il mondo pubblicitario."
+        },
+        {
+          "title": "Breaking Bad",
+          "desc": "Elogiata per progressione narrativa e regia impeccabile."
+        },
+        {
+          "title": "Twin Peaks",
+          "desc": "Rivoluzione surreale firmata da David Lynch."
+        }
+      ],
+      "public": [
+        {
+          "title": "Breaking Bad",
+          "desc": "In vetta per tensione crescente e finale indimenticabile."
+        },
+        {
+          "title": "Band of Brothers",
+          "desc": "Miniserie bellica amata per realismo e intensità emotiva."
+        },
+        {
+          "title": "Chernobyl",
+          "desc": "Racconto storico avvincente come un thriller angosciante."
+        },
+        {
+          "title": "Il Trono di Spade",
+          "desc": "Fenomeno fantasy globale per intrighi e scala produttiva."
+        },
+        {
+          "title": "Better Call Saul",
+          "desc": "Spin-off apprezzato dal pubblico per profondità e scrittura."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Musica (Album)",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Rolling Stone / Metacritic",
+      "publicSource": "Rate Your Music / Sondaggi",
+      "critic": [
+        {
+          "title": "What's Going On (Marvin Gaye)",
+          "desc": "Concept soul d'impegno sociale e arrangiamenti ricchi."
+        },
+        {
+          "title": "Pet Sounds (The Beach Boys)",
+          "desc": "Vertice assoluto di produzione e armonie pop."
+        },
+        {
+          "title": "Blue (Joni Mitchell)",
+          "desc": "Capolavoro cantautorale di intimità e scrittura."
+        },
+        {
+          "title": "To Pimp a Butterfly (Kendrick Lamar)",
+          "desc": "Fusione magistrale di hip-hop, jazz e politica."
+        },
+        {
+          "title": "Revolver (The Beatles)",
+          "desc": "Svolta psichedelica e sperimentale del rock moderno."
+        }
+      ],
+      "public": [
+        {
+          "title": "OK Computer (Radiohead)",
+          "desc": "Amatissimo per l'atmosfera profetica sull'alienazione moderna."
+        },
+        {
+          "title": "The Dark Side of the Moon (Pink Floyd)",
+          "desc": "Classico trasversale tra generazioni."
+        },
+        {
+          "title": "Wish You Were Here (Pink Floyd)",
+          "desc": "Votato per intensità melodica ed emotiva."
+        },
+        {
+          "title": "In Rainbows (Radiohead)",
+          "desc": "Apprezzato per cura sonora e vicinanza agli ascoltatori."
+        },
+        {
+          "title": "Abbey Road (The Beatles)",
+          "desc": "Celebre per la sua suite finale e le melodie iconiche."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Libri e Letteratura",
+      "macroArea": "Arte & Cultura",
+      "criticSource": "Accademia / Premi letterari",
+      "publicSource": "Goodreads / Classifiche lettori",
+      "critic": [
+        {
+          "title": "Alla ricerca del tempo perduto (Proust)",
+          "desc": "Indagine monumentale sulla memoria e sul tempo."
+        },
+        {
+          "title": "Ulisse (Joyce)",
+          "desc": "Rivoluzione linguistica basata sul flusso di coscienza."
+        },
+        {
+          "title": "Guerra e pace (Tolstoj)",
+          "desc": "Affresco epico e psicologico dell'Europa napoleonica."
+        },
+        {
+          "title": "Don Chisciotte (Cervantes)",
+          "desc": "Considerato il primo vero romanzo moderno."
+        },
+        {
+          "title": "Cent'anni di solitudine (García Márquez)",
+          "desc": "Capolavoro del realismo magico."
+        }
+      ],
+      "public": [
+        {
+          "title": "Il Signore degli Anelli (Tolkien)",
+          "desc": "Saga fantasy amata per mitologia e profondità."
+        },
+        {
+          "title": "1984 (Orwell)",
+          "desc": "Romanzo distopico costantemente votato tra i più rilevanti."
+        },
+        {
+          "title": "Orgoglio e pregiudizio (Austen)",
+          "desc": "Classico romantico adorato per ironia e personaggi."
+        },
+        {
+          "title": "Il Piccolo Principe (Saint-Exupéry)",
+          "desc": "Fiaba filosofica trasversale per ogni età."
+        },
+        {
+          "title": "Harry Potter e la Pietra Filosofale (Rowling)",
+          "desc": "Porta d'ingresso alla lettura per milioni di persone."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Anime",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Riviste di settore / Premi animazione",
+      "publicSource": "MyAnimeList / AniList",
+      "critic": [
+        {
+          "title": "Neon Genesis Evangelion",
+          "desc": "Decostruzione psicologica del genere mecha."
+        },
+        {
+          "title": "Cowboy Bebop",
+          "desc": "Regia cinematografica, temi adulti e colonna sonora jazz."
+        },
+        {
+          "title": "Serial Experiments Lain",
+          "desc": "Opera cyberpunk profetica sull'identità digitale."
+        },
+        {
+          "title": "Monster",
+          "desc": "Thriller psicologico maturo e curato nei minimi dettagli."
+        },
+        {
+          "title": "Tatami Galaxy",
+          "desc": "Sperimentazione visiva e narrativa sul rimpianto."
+        }
+      ],
+      "public": [
+        {
+          "title": "Fullmetal Alchemist: Brotherhood",
+          "desc": "Equilibrio esemplare tra azione, dramma e finale."
+        },
+        {
+          "title": "Attack on Titan",
+          "desc": "Fenomeno globale per ritmo, misteri e temi politici."
+        },
+        {
+          "title": "Steins;Gate",
+          "desc": "Fantascienza sui viaggi nel tempo amatissima dai fan."
+        },
+        {
+          "title": "Hunter x Hunter (2011)",
+          "desc": "Shonen elogiato per profondità e scrittura dei personaggi."
+        },
+        {
+          "title": "Frieren: Beyond Journey's End",
+          "desc": "Fantasy malinconico rapidamente salito ai vertici popolari."
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Manga",
+      "macroArea": "Arte & Cultura",
+      "criticSource": "Premi culturali / Critica fumettistica",
+      "publicSource": "MyAnimeList / Lettori",
+      "critic": [
+        {
+          "title": "Akira (Otomo)",
+          "desc": "Cyberpunk fondamentale per disegno cinematografico e influenza."
+        },
+        {
+          "title": "Phoenix (Tezuka)",
+          "desc": "Ciclo filosofico sulla reincarnazione e la condizione umana."
+        },
+        {
+          "title": "Nausicaä della Valle del Vento (Miyazaki)",
+          "desc": "Epopea ecologista più complessa del film omonimo."
+        },
+        {
+          "title": "Pluto (Urasawa)",
+          "desc": "Rilettura adulta e investigativa di un classico della fantascienza."
+        },
+        {
+          "title": "Gen di Hiroshima (Nakazawa)",
+          "desc": "Testimonianza storica di forte impatto."
+        }
+      ],
+      "public": [
+        {
+          "title": "Berserk (Miura)",
+          "desc": "Dark fantasy venerato per il tratto dettagliato e la tragicità."
+        },
+        {
+          "title": "One Piece (Oda)",
+          "desc": "Avventura amata per world-building e longevità."
+        },
+        {
+          "title": "Vagabond (Inoue)",
+          "desc": "Racconto introspettivo sulla via del samurai e l'arte visiva."
+        },
+        {
+          "title": "Vinland Saga (Yukimura)",
+          "desc": "Evoluzione potente da epopea vichinga a dramma pacifista."
+        },
+        {
+          "title": "Slam Dunk (Inoue)",
+          "desc": "Manga sportivo culto per umorismo, ritmo e crescita personale."
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Fumetti Occidentali / Graphic Novel",
+      "macroArea": "Arte & Cultura",
+      "criticSource": "Premi Eisner / Time",
+      "publicSource": "Goodreads / Community",
+      "critic": [
+        {
+          "title": "Watchmen (Moore / Gibbons)",
+          "desc": "Decostruzione adulta dei supereroi."
+        },
+        {
+          "title": "Maus (Spiegelman)",
+          "desc": "Unico fumetto vincitore del Premio Pulitzer."
+        },
+        {
+          "title": "Persepolis (Satrapi)",
+          "desc": "Autobiografia intensa sulla rivoluzione iraniana."
+        },
+        {
+          "title": "Jimmy Corrigan (Ware)",
+          "desc": "Sperimentazione grafica e racconto malinconico."
+        },
+        {
+          "title": "Contract with God (Eisner)",
+          "desc": "Pietra miliare che ha consacrato il termine graphic novel."
+        }
+      ],
+      "public": [
+        {
+          "title": "The Sandman (Gaiman)",
+          "desc": "Saga onirica e mitologica amata per eleganza narrativa."
+        },
+        {
+          "title": "Batman: Il ritorno del Cavaliere Oscuro (Miller)",
+          "desc": "Opera che ha reso il mito più cupo e realistico."
+        },
+        {
+          "title": "Saga (Vaughan / Staples)",
+          "desc": "Space opera moderna acclamata per ritmo e personaggi."
+        },
+        {
+          "title": "Batman: Year One (Miller / Mazzucchelli)",
+          "desc": "Origini del personaggio scritte con taglio noir."
+        },
+        {
+          "title": "V per Vendetta (Moore / Lloyd)",
+          "desc": "Distopia politica divenuta simbolo culturale."
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Teatro e Musical",
+      "macroArea": "Arte & Cultura",
+      "criticSource": "Tony Awards / Olivier Awards",
+      "publicSource": "Biglietteria / Longevità",
+      "critic": [
+        {
+          "title": "Hamilton",
+          "desc": "Musical hip-hop lodato per innovazione storica e musicale."
+        },
+        {
+          "title": "Sweeney Todd",
+          "desc": "Partitura complessa e teatrale firmata da Sondheim."
+        },
+        {
+          "title": "Amleto (Shakespeare)",
+          "desc": "Tragedia vertice della drammaturgia occidentale."
+        },
+        {
+          "title": "Morte di un commesso viaggiatore (Miller)",
+          "desc": "Critica incisiva al sogno americano."
+        },
+        {
+          "title": "Aspettando Godot (Beckett)",
+          "desc": "Capolavoro del teatro dell'assurdo."
+        }
+      ],
+      "public": [
+        {
+          "title": "Il Fantasma dell'Opera",
+          "desc": "Record storico di rappresentazioni e melodie iconiche."
+        },
+        {
+          "title": "Il Re Leone",
+          "desc": "Spettacolo visivo di grande richiamo per tutte le età."
+        },
+        {
+          "title": "Les Misérables",
+          "desc": "Amatissimo per coralità, pathos e brani memorabili."
+        },
+        {
+          "title": "Wicked",
+          "desc": "Fenomeno pop-teatrale sulla storia inedita del mondo di Oz."
+        },
+        {
+          "title": "Mamma Mia!",
+          "desc": "Musical leggero trascinato dal repertorio degli ABBA."
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Documentari",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Metacritic / Sight & Sound",
+      "publicSource": "IMDb / Streaming",
+      "critic": [
+        {
+          "title": "Hoop Dreams",
+          "desc": "Ritratto sociale e sportivo straordinariamente lucido."
+        },
+        {
+          "title": "Shoah",
+          "desc": "Monumentale testimonianza orale sull'Olocausto."
+        },
+        {
+          "title": "The Act of Killing",
+          "desc": "Indagine disturbante sul potere e la memoria storica."
+        },
+        {
+          "title": "Man with a Movie Camera",
+          "desc": "Sinfonia visiva rivoluzionaria del cinema muto."
+        },
+        {
+          "title": "Grey Gardens",
+          "desc": "Ritratto intimo e indimenticabile sul declino e l'eccentricità."
+        }
+      ],
+      "public": [
+        {
+          "title": "Planet Earth II",
+          "desc": "Serie naturalistica d'impatto visivo straordinario."
+        },
+        {
+          "title": "Free Solo",
+          "desc": "Tensione pura seguendo la scalata senza corde di Alex Honnold."
+        },
+        {
+          "title": "The Last Dance",
+          "desc": "Miniserie su Michael Jordan seguita come un evento globale."
+        },
+        {
+          "title": "My Octopus Teacher",
+          "desc": "Storia emozionante sul legame tra uomo e natura."
+        },
+        {
+          "title": "Blackfish",
+          "desc": "Inchiesta molto condivisa che ha cambiato la percezione sui parchi marini."
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Film d'Animazione",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Metacritic / Oscar",
+      "publicSource": "IMDb / Letterboxd",
+      "critic": [
+        {
+          "title": "La città incantata",
+          "desc": "Capolavoro onirico di Hayao Miyazaki e Studio Ghibli."
+        },
+        {
+          "title": "Toy Story",
+          "desc": "Rivoluzione tecnologica e narrativa dell'animazione digitale."
+        },
+        {
+          "title": "Una tomba per le lucciole",
+          "desc": "Dramma bellico di straordinaria potenza emotiva."
+        },
+        {
+          "title": "WALL•E",
+          "desc": "Fantascienza ecologista raccontata quasi senza dialoghi."
+        },
+        {
+          "title": "Ratatouille",
+          "desc": "Elogio della passione artistica e culinaria diretto da Brad Bird."
+        }
+      ],
+      "public": [
+        {
+          "title": "Il Re Leone (1994)",
+          "desc": "Classico intramontabile per colonna sonora ed emozione."
+        },
+        {
+          "title": "Spider-Man: Un nuovo universo",
+          "desc": "Amato per stile visivo esplosivo e ritmo."
+        },
+        {
+          "title": "Coco",
+          "desc": "Apprezzato per l'omaggio alla famiglia e alla cultura messicana."
+        },
+        {
+          "title": "Il mio vicino Totoro",
+          "desc": "Film simbolo di dolcezza e nostalgia per tutte le età."
+        },
+        {
+          "title": "Your Name.",
+          "desc": "Successo anime che unisce romanticismo e fantascienza."
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Podcast",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Pulitzer / Webby Awards",
+      "publicSource": "Spotify / Apple Podcasts",
+      "critic": [
+        {
+          "title": "Serial",
+          "desc": "Ha trasformato il podcasting in fenomeno giornalistico di massa."
+        },
+        {
+          "title": "Radiolab",
+          "desc": "Riferimento per montaggio sonoro e divulgazione scientifica."
+        },
+        {
+          "title": "This American Life",
+          "desc": "Maestro di storytelling audio e giornalismo narrativo."
+        },
+        {
+          "title": "In the Dark",
+          "desc": "Inchiesta premiata per il rigore e l'impatto giudiziario."
+        },
+        {
+          "title": "99% Invisible",
+          "desc": "Approfondimento sul design e sull'architettura invisibile."
+        }
+      ],
+      "public": [
+        {
+          "title": "The Joe Rogan Experience",
+          "desc": "Tra i più ascoltati al mondo per le lunghe conversazioni."
+        },
+        {
+          "title": "Crime Junkie",
+          "desc": "Leader globale nella cronaca nera raccontata in modo diretto."
+        },
+        {
+          "title": "The Daily",
+          "desc": "Il punto informativo quotidiano più seguito dal pubblico internazionale."
+        },
+        {
+          "title": "Call Her Daddy",
+          "desc": "Fenomeno pop incentrato su relazioni e cultura contemporanea."
+        },
+        {
+          "title": "Indagini (Italia)",
+          "desc": "Molto seguito per rigore e chiarezza sui grandi casi di cronaca."
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Giochi da Tavolo",
+      "macroArea": "Tech & Giochi",
+      "criticSource": "Spiel des Jahres / Giurie di settore",
+      "publicSource": "BoardGameGeek Top",
+      "critic": [
+        {
+          "title": "Wingspan",
+          "desc": "Elogiato per eleganza meccanica e illustrazioni naturalistiche."
+        },
+        {
+          "title": "Azul",
+          "desc": "Gioco astratto pulito e intuitivo nel piazzamento tessere."
+        },
+        {
+          "title": "Cascadia",
+          "desc": "Gestione ecosistemi accessibile e ben bilanciata."
+        },
+        {
+          "title": "7 Wonders",
+          "desc": "Sistema di draft rapido e strategico fino a sette giocatori."
+        },
+        {
+          "title": "Dominion",
+          "desc": "Capostipite della meccanica di deck-building."
+        }
+      ],
+      "public": [
+        {
+          "title": "Brass: Birmingham",
+          "desc": "Gestionale economico profondissimo e molto valutato."
+        },
+        {
+          "title": "Pandemic Legacy: Season 1",
+          "desc": "Esperienza cooperativa con evoluzione narrativa unica."
+        },
+        {
+          "title": "Gloomhaven",
+          "desc": "Campagna tattica monumentale per amanti del fantasy."
+        },
+        {
+          "title": "Ark Nova",
+          "desc": "Gestionale di zoo moderno amatissimo dalla community."
+        },
+        {
+          "title": "Terraforming Mars",
+          "desc": "Strategico a tema spaziale con enorme rigiocabilità."
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Architettura (Opere Iconiche)",
+      "macroArea": "Arte & Cultura",
+      "criticSource": "Pritzker / Storici dell'arte",
+      "publicSource": "Sondaggi turistici / Popolarità",
+      "critic": [
+        {
+          "title": "Casa sulla cascata (Frank Lloyd Wright)",
+          "desc": "Simbolo dell'architettura organica."
+        },
+        {
+          "title": "Museo Guggenheim (Bilbao, Gehry)",
+          "desc": "Icona del decostruttivismo contemporaneo."
+        },
+        {
+          "title": "Pantheon (Roma)",
+          "desc": "Capolavoro assoluto dell'ingegneria della cupola in calcestruzzo."
+        },
+        {
+          "title": "Padiglione di Barcellona (Mies van der Rohe)",
+          "desc": "Manifesto del razionalismo moderno."
+        },
+        {
+          "title": "Cappella di Notre-Dame-du-Haut (Le Corbusier)",
+          "desc": "Esempio di forma scultorea e luce."
+        }
+      ],
+    "public": [
+        {
+          "title": "Sagrada Família (Gaudí)",
+          "desc": "Ammirata per l'originalità fiabesca e il gioco di luci."
+        },
+        {
+          "title": "Colosseo (Roma)",
+          "desc": "Monumento più riconoscibile della storia antica."
+        },
+        {
+          "title": "Torre Eiffel (Parigi)",
+          "desc": "Simbolo universale di romanticismo e ingegneria."
+        },
+        {
+          "title": "Taj Mahal (Agra)",
+          "desc": "Celebrato globalmente per armonia, marmo e storia d'amore."
+        },
+        {
+          "title": "Machu Picchu (Perù)",
+          "desc": "Fascino misterioso immerso tra le vette andine."
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Pittura e Arti Visive",
+      "macroArea": "Arte & Cultura",
+      "criticSource": "Storici dell'arte / Musei",
+      "publicSource": "Affluenza / Gradimento popolare",
+      "critic": [
+        {
+          "title": "Guernica (Picasso)",
+          "desc": "Potentissimo manifesto artistico contro gli orrori della guerra."
+        },
+        {
+          "title": "Las Meninas (Velázquez)",
+          "desc": "Capolavoro sulla prospettiva e sul ruolo dell'osservatore."
+        },
+        {
+          "title": "La Scuola di Atene (Raffaello)",
+          "desc": "Sintesi perfetta dell'armonia rinascimentale."
+        },
+        {
+          "title": "La ronda di notte (Rembrandt)",
+          "desc": "Rivoluzione nell'uso della luce e del dinamismo."
+        },
+        {
+          "title": "Ninfee (Monet)",
+          "desc": "Vertice assoluto dell'impressionismo francese."
+        }
+      ],
+      "public": [
+        {
+          "title": "La Gioconda (Leonardo)",
+          "desc": "Il quadro più celebre e visitato del pianeta."
+        },
+        {
+          "title": "Notte stellata (Van Gogh)",
+          "desc": "Amatissima per l'energia emotiva del colore."
+        },
+        {
+          "title": "L'urlo (Munch)",
+          "desc": "Icona immediata dell'angoscia e dell'età moderna."
+        },
+        {
+          "title": "La ragazza con l'orecchino di perla (Vermeer)",
+          "desc": "Fascino intramontabile nello sguardo."
+        },
+        {
+          "title": "Il bacio (Klimt)",
+          "desc": "Molto apprezzato per sensualità e dorature decorative."
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Fotografia (Autori Iconici)",
+      "macroArea": "Arte & Cultura",
+      "criticSource": "Istituzioni / Critici d'arte",
+      "publicSource": "Riconoscibilità e affezione",
+      "critic": [
+        {
+          "title": "Henri Cartier-Bresson",
+          "desc": "Padre del 'momento decisivo' nella street photography."
+        },
+        {
+          "title": "Ansel Adams",
+          "desc": "Maestro assoluto del bianco e nero paesaggistico."
+        },
+        {
+          "title": "Robert Capa",
+          "desc": "Riferimento storico per il fotogiornalismo di guerra."
+        },
+        {
+          "title": "Cindy Sherman",
+          "desc": "Autrice concettuale centrale sull'identità e il ritratto."
+        },
+        {
+          "title": "Walker Evans",
+          "desc": "Documentarista chiave della Grande Depressione."
+        }
+      ],
+      "public": [
+        {
+          "title": "Steve McCurry",
+          "desc": "Celeberrimo per il ritratto della 'Ragazza afgana'."
+        },
+        {
+          "title": "Sebastião Salgado",
+          "desc": "Amato per la solennità visiva dei suoi reportage umani."
+        },
+        {
+          "title": "Annie Leibovitz",
+          "desc": "Nota al grande pubblico per i ritratti delle star."
+        },
+        {
+          "title": "Vivian Maier",
+          "desc": "Storia affascinante della bambinaia scoperta postuma."
+        },
+        {
+          "title": "National Geographic photographers",
+          "desc": "Icone collettive della fotografia naturalistica."
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Danza e Balletto",
+      "macroArea": "Arte & Cultura",
+      "criticSource": "Accademie / Teatri storici",
+      "publicSource": "Biglietteria / Tradizione",
+      "critic": [
+        {
+          "title": "Il lago dei cigni",
+          "desc": "Apice tecnico ed espressivo del repertorio classico."
+        },
+        {
+          "title": "La sagra della primavera",
+          "desc": "Svolta ritmica e coreografica del Novecento."
+        },
+        {
+          "title": "Café Müller (Pina Bausch)",
+          "desc": "Rivoluzione del teatro-danza contemporaneo."
+        },
+        {
+          "title": "Romeo e Giulietta (Prokof'ev)",
+          "desc": "Potenza drammaturgica tra le più intense."
+        },
+        {
+          "title": "Apollo (Balanchine)",
+          "desc": "Fondamenta del balletto neoclassico."
+        }
+      ],
+      "public": [
+        {
+          "title": "Lo schiaccianoci",
+          "desc": "Il balletto natalizio più seguito dalle famiglie."
+        },
+        {
+          "title": "Giselle",
+          "desc": "Amato per il romanticismo tragico e la prova attoriale."
+        },
+        {
+          "title": "La bella addormentata",
+          "desc": "Fiaba fastosa tra le preferite dal grande pubblico."
+        },
+        {
+          "title": "Don Chisciotte",
+          "desc": "Energia, acrobazie e brio spagnolo."
+        },
+        {
+          "title": "Boléro (Béjart)",
+          "desc": "Coreografia ipnotica di grande richiamo popolare."
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Opera Lirica",
+      "macroArea": "Arte & Cultura",
+      "criticSource": "Musicologi / Riviste liriche",
+      "publicSource": "Frequenza nei cartelloni",
+      "critic": [
+        {
+          "title": "Le nozze di Figaro (Mozart)",
+          "desc": "Miracolo di ritmo teatrale e perfezione musicale."
+        },
+        {
+          "title": "Tristano e Isotta (Wagner)",
+          "desc": "Rivoluzione armonica decisiva per la musica moderna."
+        },
+        {
+          "title": "Don Giovanni (Mozart)",
+          "desc": "Fusione unica di commedia e dramma metafisico."
+        },
+        {
+          "title": "Otello (Verdi)",
+          "desc": "Vertice della maturità drammatica verdiana."
+        },
+        {
+          "title": "Wozzeck (Berg)",
+          "desc": "Capolavoro espressionista del Novecento."
+        }
+      ],
+      "public": [
+        {
+          "title": "La traviata (Verdi)",
+          "desc": "Amatissima per melodie celebri e dramma intimo."
+        },
+        {
+          "title": "Carmen (Bizet)",
+          "desc": "Tra le più eseguite per temi travolgenti e vitalità."
+        },
+        {
+          "title": "La bohème (Puccini)",
+          "desc": "Capace di commuovere generazioni di spettatori."
+        },
+        {
+          "title": "Turandot (Puccini)",
+          "desc": "Famosa in tutto il mondo grazie a Nessun dorma."
+        },
+        {
+          "title": "Il barbiere di Siviglia (Rossini)",
+          "desc": "Commedia vivace e accessibile a tutti."
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Stand-up Comedy",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Rolling Stone / Premi di settore",
+      "publicSource": "Tour / Streaming",
+      "critic": [
+        {
+          "title": "Richard Pryor",
+          "desc": "Pioniere nell'uso crudo, personale e sociale della comicità."
+        },
+        {
+          "title": "George Carlin",
+          "desc": "Maestro di satira su linguaggio, politica e ipocrisie."
+        },
+        {
+          "title": "Lenny Bruce",
+          "desc": "Simbolo di libertà di espressione sul palco."
+        },
+        {
+          "title": "Chris Rock",
+          "desc": "Ritmo serrato e analisi tagliente della società americana."
+        },
+        {
+          "title": "Maria Bamford",
+          "desc": "Celebrata per originalità espressiva e temi mentali."
+        }
+      ],
+      "public": [
+        {
+          "title": "Dave Chappelle",
+          "desc": "Seguitissimo per carisma e stile narrativo provocatorio."
+        },
+        {
+          "title": "Ricky Gervais",
+          "desc": "Apprezzato globalmente per ironia cinica e diretta."
+        },
+        {
+          "title": "Kevin Hart",
+          "desc": "Successo mondiale di pubblico per energia fisica e autoironia."
+        },
+        {
+          "title": "Bill Burr",
+          "desc": "Amato per gli sfoghi taglienti e la schiettezza."
+        },
+        {
+          "title": "Bo Burnham",
+          "desc": "Fenomeno streaming per l'unione di comicità, musica e regia."
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Cucina / Ristoranti nel Mondo",
+      "macroArea": "Lifestyle & Viaggi",
+      "criticSource": "Guida Michelin / 50 Best",
+      "publicSource": "Recensioni / Tradizione popolare",
+      "critic": [
+        {
+          "title": "Noma (Copenaghen)",
+          "desc": "Riferimento mondiale per la nuova cucina nordica."
+        },
+        {
+          "title": "Osteria Francescana (Modena)",
+          "desc": "Tradizione emiliana riletta in chiave artistica."
+        },
+        {
+          "title": "El Celler de Can Roca (Girona)",
+          "desc": "Creatività tecnica e calore familiare."
+        },
+        {
+          "title": "Central (Lima)",
+          "desc": "Esplorazione verticale della biodiversità peruviana."
+        },
+        {
+          "title": "Mirazur (Mentone)",
+          "desc": "Cucina biodinamica sospesa tra mare e montagna."
+        }
+      ],
+      "public": [
+        {
+          "title": "Pizza napoletana",
+          "desc": "La cucina popolare più amata e imitata nel mondo."
+        },
+        {
+          "title": "Ramen e street food giapponese",
+          "desc": "Esperienze accessibili e ricche di gusto."
+        },
+        {
+          "title": "Tacos messicani autentici",
+          "desc": "Conquista dei viaggiatori per semplicità e intensità."
+        },
+        {
+          "title": "Trattorie romane tradizionali",
+          "desc": "Celebri per convivialità e primi piatti iconici."
+        },
+        {
+          "title": "Gelaterie artigianali italiane",
+          "desc": "Piaceri universali tra i più votati dai turisti."
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Auto e Motori (Modelli Iconici)",
+      "macroArea": "Sport & Motori",
+      "criticSource": "Ingegneria / Riviste specializzate",
+      "publicSource": "Sondaggi / Affezione",
+      "critic": [
+        {
+          "title": "Porsche 911",
+          "desc": "Simbolo di coerenza evolutiva e precisione di guida."
+        },
+        {
+          "title": "McLaren F1",
+          "desc": "Ritenuta l'apice assoluto delle supercar analogiche."
+        },
+    {
+          "title": "Citroën DS",
+          "desc": "Rivoluzione tecnologica e di design del Novecento."
+        },
+        {
+          "title": "Jaguar E-Type",
+          "desc": "Celebrata per le proporzioni estetiche senza tempo."
+        },
+        {
+          "title": "Mazda MX-5",
+          "desc": "Elogiata per semplicità meccanica e puro piacere di guida."
+        }
+      ],
+      "public": [
+        {
+          "title": "Ferrari F40",
+          "desc": "Sogno automobilistico emotivo per intere generazioni."
+        },
+        {
+          "title": "Ford Mustang",
+          "desc": "Icona pop resa celebre da cinema e cultura americana."
+        },
+        {
+          "title": "Volkswagen Maggiolino",
+          "desc": "Auto del popolo entrata nell'immaginario collettivo."
+        },
+        {
+          "title": "Fiat 500 (storica)",
+          "desc": "Simbolo di libertà e stile italiano accessibile."
+        },
+        {
+          "title": "Toyota Supra MK4",
+          "desc": "Cult popolare legato al tuning e al cinema d'azione."
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Smartphone e Tecnologia Consumer",
+      "macroArea": "Tech & Giochi",
+      "criticSource": "Design / Impatto storico",
+      "publicSource": "Gradimento / Affezione utenti",
+      "critic": [
+        {
+          "title": "iPhone (2007)",
+          "desc": "Ha ridefinito l'interfaccia tattile e l'ecosistema mobile."
+        },
+        {
+          "title": "Sony Walkman",
+          "desc": "Rivoluzione culturale della musica portatile."
+        },
+        {
+          "title": "Macintosh 128K",
+          "desc": "Ha portato l'interfaccia grafica nelle case."
+        },
+        {
+          "title": "iPod",
+          "desc": "Svolta decisiva nella distribuzione e nell'ascolto digitale."
+        },
+        {
+          "title": "Nokia 3310",
+          "desc": "Esempio di design essenziale, solidità e affidabilità."
+        }
+      ],
+      "public": [
+        {
+          "title": "iPhone 4 / 13 Pro",
+          "desc": "Spesso ricordati come i modelli più equilibrati e iconici."
+        },
+        {
+          "title": "Samsung Galaxy S2 / Ultra",
+          "desc": "Apprezzati per display, versatilità e potenza."
+        },
+        {
+          "title": "BlackBerry Bold",
+          "desc": "Icona amata da chi rimpiange la tastiera fisica."
+        },
+        {
+          "title": "Motorola Razr V3",
+          "desc": "Il telefono a conchiglia simbolo estetico degli anni 2000."
+        },
+        {
+          "title": "Google Nexus / Pixel",
+          "desc": "Scelta di culto tra gli appassionati Android."
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Giochi di Carte Collezionabili",
+      "macroArea": "Tech & Giochi",
+      "criticSource": "Game design / Scena competitiva",
+      "publicSource": "Community / Collezionismo",
+      "critic": [
+        {
+          "title": "Magic: The Gathering",
+          "desc": "Capostipite insuperato per profondità regolistica."
+        },
+        {
+          "title": "Android: Netrunner",
+          "desc": "Celebrato per design asimmetrico brillante."
+        },
+        {
+          "title": "Pokémon TCG",
+          "desc": "Bilanciamento riuscito tra immediatezza e tornei."
+        },
+        {
+          "title": "Flesh and Blood",
+          "desc": "Lodato dai designer per il ritmo tattico serrato."
+        },
+        {
+          "title": "Legend of the Five Rings",
+          "desc": "Apprezzato per l'intreccio tra meccaniche e narrativa."
+        }
+      ],
+      "public": [
+        {
+          "title": "Pokémon TCG",
+          "desc": "Leader indiscusso per collezionismo e popolarità globale."
+        },
+        {
+          "title": "Yu-Gi-Oh!",
+          "desc": "Amatissimo per combo esplosive e legame con l'anime."
+        },
+        {
+          "title": "Magic: The Gathering",
+          "desc": "Community fedelissima attiva da oltre trent'anni."
+        },
+        {
+          "title": "One Piece Card Game",
+          "desc": "Rapido successo grazie al marchio e a partite dinamiche."
+        },
+        {
+          "title": "Disney Lorcana",
+          "desc": "Apprezzato dal pubblico trasversale e dalle famiglie."
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Parchi a Tema",
+      "macroArea": "Lifestyle & Viaggi",
+      "criticSource": "Premi TEA / Architettura",
+      "publicSource": "Affluenza / Recensioni",
+      "critic": [
+        {
+          "title": "Tokyo DisneySea",
+          "desc": "Vertice mondiale per scenografie e cura del dettaglio."
+        },
+        {
+          "title": "Europa-Park",
+          "desc": "Riferimento europeo per gestione, ordine e varietà."
+        },
+        {
+          "title": "Efteling",
+          "desc": "Lodato per l'atmosfera fiabesca europea e l'artigianalità."
+        },
+        {
+          "title": "Universal's Islands of Adventure",
+          "desc": "Eccellenza tecnologica nelle attrazioni."
+        },
+        {
+          "title": "Dollywood",
+          "desc": "Premiato per accoglienza, spettacoli e atmosfera."
+        }
+      ],
+      "public": [
+        {
+          "title": "Magic Kingdom (Orlando)",
+          "desc": "Il parco più visitato al mondo e simbolo Disney."
+        },
+        {
+          "title": "Disneyland (California)",
+          "desc": "Luogo originale ricco di fascino nostalgico."
+        },
+        {
+          "title": "Disneyland Paris",
+          "desc": "Meta preferita dalle famiglie in Europa."
+        },
+        {
+          "title": "Universal Studios Japan",
+          "desc": "Amato per aree dedicate a Nintendo e cinema."
+        },
+        {
+          "title": "Gardaland (Italia)",
+          "desc": "Punto di riferimento nazionale per il divertimento."
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Destinazioni Turistiche / Città",
+      "macroArea": "Lifestyle & Viaggi",
+      "criticSource": "Patrimonio / Guide culturali",
+      "publicSource": "Sondaggi viaggiatori",
+      "critic": [
+        {
+          "title": "Kyoto",
+          "desc": "Esempio unico di preservazione storica, templi e giardini."
+        },
+        {
+          "title": "Firenze",
+          "desc": "Cuore del Rinascimento e concentrato d'arte mondiale."
+        },
+        {
+          "title": "Venezia",
+          "desc": "Irripetibile capolavoro urbano e architettonico sull'acqua."
+        },
+        {
+          "title": "Istanbul",
+          "desc": "Ponte millenario tra civiltà europea e asiatica."
+        },
+        {
+          "title": "Atene",
+          "desc": "Culla storica della filosofia, del teatro e della democrazia."
+        }
+      ],
+      "public": [
+        {
+          "title": "Tokyo",
+          "desc": "Adorata per sicurezza, cucina, ordine e contrasti moderni."
+        },
+        {
+          "title": "Roma",
+          "desc": "Costantemente in vetta per atmosfera e storia a cielo aperto."
+        },
+        {
+          "title": "Parigi",
+          "desc": "Fascino romantico, musei iconici e vita culturale."
+        },
+        {
+          "title": "New York",
+          "desc": "L'energia unica della metropoli più citata al mondo."
+        },
+        {
+          "title": "Londra",
+          "desc": "Molto apprezzata per multiculturalità, parchi e gratuità dei musei."
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Canzoni / Singoli Musicali",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Rolling Stone / Riviste storiche",
+      "publicSource": "Sondaggi / Streaming",
+      "critic": [
+        {
+          "title": "Like a Rolling Stone (Bob Dylan)",
+          "desc": "Svolta per testi, durata e attitudine rock."
+        },
+        {
+          "title": "Respect (Aretha Franklin)",
+          "desc": "Inno soul di forza, voce ed emancipazione."
+        },
+        {
+          "title": "A Change Is Gonna Come (Sam Cooke)",
+          "desc": "Intensità civile e purezza melodica."
+        },
+        {
+          "title": "Smells Like Teen Spirit (Nirvana)",
+          "desc": "Rottura generazionale degli anni '90."
+        },
+        {
+          "title": "Strawberry Fields Forever (The Beatles)",
+          "desc": "Innovazione sonora in studio."
+        }
+      ],
+      "public": [
+        {
+          "title": "Bohemian Rhapsody (Queen)",
+          "desc": "La canzone più votata per teatralità e originalità."
+        },
+        {
+          "title": "Billie Jean (Michael Jackson)",
+          "desc": "Ritmo e produzione pop universali."
+        },
+        {
+          "title": "Stairway to Heaven (Led Zeppelin)",
+          "desc": "Crescendo rock entrato nella storia."
+        },
+        {
+          "title": "Hotel California (Eagles)",
+          "desc": "Assolo e atmosfera tra i più amati di sempre."
+        },
+        {
+          "title": "Imagine (John Lennon)",
+          "desc": "Messaggio di pace che attraversa tutte le epoche."
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "Registi Cinematografici",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Sight & Sound / Riviste",
+      "publicSource": "IMDb / Popolarità",
+      "critic": [
+        {
+          "title": "Stanley Kubrick",
+          "desc": "Perfezionismo visivo in generi completamente diversi."
+        },
+        {
+          "title": "Alfred Hitchcock",
+          "desc": "Architetto della suspense e del montaggio psicologico."
+        },
+        {
+          "title": "Akira Kurosawa",
+          "desc": "Maestro assoluto del movimento e della composizione."
+        },
+        {
+          "title": "Federico Fellini",
+          "desc": "Visionario del sogno, del ricordo e dello spettacolo."
+        },
+        {
+          "title": "Ingmar Bergman",
+          "desc": "Indagine profondissima dell'animo umano."
+        }
+      ],
+      "public": [
+        {
+          "title": "Christopher Nolan",
+          "desc": "Unisce spettacolo grandioso e trame ambiziose."
+        },
+        {
+          "title": "Steven Spielberg",
+          "desc": "Campione di incassi e maestro del senso di meraviglia."
+        },
+        {
+          "title": "Quentin Tarantino",
+          "desc": "Amato per stile inconfondibile e cinefilia contagiosa."
+        },
+    {
+          "title": "Martin Scorsese",
+          "desc": "Energia ritmica e ritratti indelebili di antieroi."
+        },
+        {
+          "title": "James Cameron",
+          "desc": "Capace di trasformare ogni uscita in evento globale."
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Attori e Attrici",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Oscar / Critica teatrale e cinefila",
+      "publicSource": "Popolarità globale",
+      "critic": [
+        {
+          "title": "Meryl Streep",
+          "desc": "Versatilità tecnica e padronanza vocale senza pari."
+        },
+        {
+          "title": "Daniel Day-Lewis",
+          "desc": "Massima intensità interpretativa tramite il metodo."
+        },
+        {
+          "title": "Marlon Brando",
+          "desc": "Rivoluzione recitativa del cinema americano."
+        },
+        {
+          "title": "Katharine Hepburn",
+          "desc": "Record di Oscar e presenza magnetica sullo schermo."
+        },
+        {
+          "title": "Robert De Niro",
+          "desc": "Trasformismo assoluto nei suoi ruoli storici."
+        }
+      ],
+      "public": [
+        {
+          "title": "Tom Hanks",
+          "desc": "Simbolo di umanità e credibilità trasversale."
+        },
+        {
+          "title": "Keanu Reeves",
+          "desc": "Icona d'azione molto amata anche per la semplicità personale."
+        },
+        {
+          "title": "Leonardo DiCaprio",
+          "desc": "Carisma continuo tra grandi drammi e blockbuster."
+        },
+        {
+          "title": "Denzel Washington",
+          "desc": "Presenza scenica autorevole e molto seguita."
+        },
+        {
+          "title": "Robin Williams",
+          "desc": "Ricordato con enorme affetto per genio comico e dolcezza."
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Console di Videogiochi",
+      "macroArea": "Tech & Giochi",
+      "criticSource": "Impatto storico / Riviste tech",
+      "publicSource": "Vendite / Affezione generazionale",
+      "critic": [
+        {
+          "title": "Super Nintendo (SNES)",
+          "desc": "Equilibrio tecnico e catalogo 2D irripetibile."
+        },
+        {
+          "title": "Nintendo Switch",
+          "desc": "Innovazione ibrida tra casa e portabilità."
+        },
+        {
+          "title": "PlayStation (PS1)",
+          "desc": "Ha sdoganato il videogioco 3D verso un pubblico adulto."
+        },
+        {
+          "title": "Nintendo 64",
+          "desc": "Fondamenta del controllo analogico e dei mondi tridimensionali."
+        },
+        {
+          "title": "Game Boy",
+          "desc": "Rivoluzione del gioco portatile accessibile ovunque."
+        }
+      ],
+      "public": [
+        {
+          "title": "PlayStation 2",
+          "desc": "La più venduta della storia, legata a un catalogo sterminato."
+        },
+        {
+          "title": "Nintendo DS",
+          "desc": "Compagna quotidiana di milioni di giocatori di ogni età."
+        },
+        {
+          "title": "Nintendo Switch",
+          "desc": "Successo trasversale in famiglie e appassionati."
+        },
+        {
+          "title": "PlayStation 4",
+          "desc": "Console simbolo della generazione moderna e delle esclusive narrative."
+        },
+        {
+          "title": "Nintendo Wii",
+          "desc": "Fenomeno sociale grazie ai controlli di movimento intuitivi."
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Colonne Sonore Cinematografiche",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Oscar / Riviste di settore / AFI",
+      "publicSource": "Streaming / Sondaggi fan",
+      "critic": [
+        {
+          "title": "Il buono, il brutto, il cattivo (Ennio Morricone)",
+          "desc": "Unione geniale di fischi, cori e chitarre."
+        },
+        {
+          "title": "Psyco (Bernard Herrmann)",
+          "desc": "Archi taglienti e nervosi diventati sinonimo di suspense."
+        },
+        {
+          "title": "Quarto potere (Bernard Herrmann)",
+          "desc": "Partitura sinfonica lodata per il contrappunto psicologico."
+        },
+        {
+          "title": "Blade Runner (Vangelis)",
+          "desc": "Sintetizzatori analogici che hanno inventato il suono cyberpunk."
+        },
+        {
+          "title": "Schindler's List (John Williams)",
+          "desc": "Tema al violino di rara sobrietà e intensità emotiva."
+        }
+      ],
+      "public": [
+        {
+          "title": "Star Wars (John Williams)",
+          "desc": "La fanfara sinfonica più riconoscibile nella storia del cinema."
+        },
+        {
+          "title": "Interstellar (Hans Zimmer)",
+          "desc": "Uso maestoso dell'organo a canne amato per potenza ed emozione."
+        },
+        {
+          "title": "Il Signore degli Anelli (Howard Shore)",
+          "desc": "Leitmotiv epici che accompagnano la Terra di Mezzo."
+        },
+        {
+          "title": "Pirati dei Caraibi (Hans Zimmer / Klaus Badelt)",
+          "desc": "Tema d'avventura travolgente."
+        },
+        {
+          "title": "Il Gladiatore (Hans Zimmer / Lisa Gerrard)",
+          "desc": "Fusione epica e malinconica."
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "Squadre di Calcio (Club Storici)",
+      "macroArea": "Sport & Motori",
+      "criticSource": "Trofei, UEFA, FIFA",
+      "publicSource": "Tifoserie / Popolarità globale",
+      "critic": [
+        {
+          "title": "Real Madrid",
+          "desc": "Record assoluto di Champions League e continuità storica al vertice."
+        },
+        {
+          "title": "AC Milan",
+          "desc": "Sette Coppe dei Campioni e una rivoluzione tattica firmata Sacchi e Ancelotti."
+        },
+        {
+          "title": "FC Barcelona",
+          "desc": "Simbolo del tiki-taka e di una delle squadre più dominanti mai viste."
+        },
+        {
+          "title": "Bayern Monaco",
+          "desc": "Egemonia costante in Germania e sei trionfi europei."
+        },
+        {
+          "title": "Liverpool",
+          "desc": "Tradizione leggendaria in Europa e identità calcistica riconoscibile."
+        }
+      ],
+      "public": [
+        {
+          "title": "Real Madrid",
+          "desc": "Seguito globale enorme legato a campioni iconici e rimonte epiche."
+        },
+        {
+          "title": "FC Barcelona",
+          "desc": "Fascino universale legato all'era Messi e al gioco offensivo."
+        },
+        {
+          "title": "Manchester United",
+          "desc": "Tra i club più tifati al pianeta grazie all'eredità della Premier."
+        },
+        {
+          "title": "Boca Juniors",
+          "desc": "Passione viscerale alla Bombonera amata anche fuori dall'Argentina."
+        },
+        {
+          "title": "Borussia Dortmund",
+          "desc": "Celebre presso i tifosi neutrali per il Muro Giallo."
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Formula 1 (Piloti Iconici)",
+      "macroArea": "Sport & Motori",
+      "criticSource": "Titoli, vittorie, statistiche",
+      "publicSource": "Popolarità e leggenda",
+      "critic": [
+        {
+          "title": "Lewis Hamilton",
+          "desc": "Record storico di vittorie e pole position, sette titoli mondiali."
+        },
+        {
+          "title": "Michael Schumacher",
+          "desc": "Sette titoli e una dominanza metodica che ha segnato un'epoca."
+        },
+        {
+          "title": "Juan Manuel Fangio",
+          "desc": "Cinque mondiali negli anni '50 con percentuale di vittorie imbattuta."
+        },
+        {
+          "title": "Alain Prost",
+          "desc": "Il Professore, quattro titoli grazie a strategia e precisione chirurgica."
+        },
+        {
+          "title": "Max Verstappen",
+          "desc": "Dominio statistico moderno unito a velocità pura sul giro."
+        }
+      ],
+      "public": [
+        {
+          "title": "Ayrton Senna",
+          "desc": "Il pilota più venerato di sempre per carisma e guida sul bagnato."
+        },
+        {
+          "title": "Michael Schumacher",
+          "desc": "Icona assoluta per i tifosi Ferrari di tutto il mondo."
+        },
+        {
+          "title": "Niki Lauda",
+          "desc": "Amato per il coraggio sovrumano e l'intelligenza fredda."
+        },
+        {
+          "title": "Kimi Räikkönen",
+          "desc": "Cult popolare grazie al talento puro e alla personalità ironica."
+        },
+        {
+          "title": "Fernando Alonso",
+          "desc": "Rispettato dai fan per longevità e grinta."
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Musica Classica (Brani e Sinfonie)",
+      "macroArea": "Arte & Cultura",
+      "criticSource": "Musicologi / BBC Music Magazine",
+      "publicSource": "Ascolti / Classifiche popolari",
+      "critic": [
+        {
+          "title": "Passione secondo Matteo (Bach)",
+          "desc": "Vertice assoluto della musica sacra e polifonica."
+        },
+        {
+          "title": "Sinfonia n. 3 'Eroica' (Beethoven)",
+          "desc": "Rottura formale che ha inaugurato il Romanticismo sinfonico."
+        },
+        {
+          "title": "La sagra della primavera (Stravinskij)",
+          "desc": "Scossone ritmico e armonico fondamentale per il Novecento."
+        },
+        {
+          "title": "Sinfonia n. 41 'Jupiter' (Mozart)",
+          "desc": "Equilibrio formale e contrappunto esemplari."
+        },
+        {
+          "title": "La Mer (Debussy)",
+          "desc": "Riferimento impressionista per timbri e orchestrazione."
+        }
+      ],
+      "public": [
+        {
+          "title": "Sinfonia n. 9 (Beethoven)",
+          "desc": "Celebrata universalmente per l'emozionante Inno alla Gioia."
+        },
+        {
+          "title": "Le quattro stagioni (Vivaldi)",
+          "desc": "Immediata, evocativa e tra le partiture più eseguite al mondo."
+        },
+        {
+          "title": "Per Elisa (Beethoven)",
+          "desc": "Melodia per pianoforte conosciuta in ogni casa."
+        },
+        {
+          "title": "Notturno op. 9 n. 2 (Chopin)",
+          "desc": "Intimo e romantico, tra i brani più amati in streaming."
+        },
+        {
+          "title": "Boléro (Ravel)",
+          "desc": "Crescendo ipnotico irresistibile per ogni ascoltatore."
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Poesia e Poeti",
+      "macroArea": "Arte & Cultura",
+      "criticSource": "Accademia / Premi Nobel",
+      "publicSource": "Letture / Citazioni popolari",
+      "critic": [
+        {
+          "title": "Dante Alighieri",
+          "desc": "Architetto della Divina Commedia, vertice della letteratura mondiale."
+        },
+    {
+          "title": "Omero",
+          "desc": "Fondatore dell'epica occidentale con Iliade e Odissea."
+        },
+        {
+          "title": "Charles Baudelaire",
+          "desc": "Padre della poesia moderna urbana con I fiori del male."
+        },
+        {
+          "title": "Rainer Maria Rilke",
+          "desc": "Intensità filosofica e musicale nelle Elegie duinesi."
+        },
+        {
+          "title": "T.S. Eliot",
+          "desc": "Rivoluzione modernista incarnata da La terra desolata."
+        }
+      ],
+      "public": [
+        {
+          "title": "Giacomo Leopardi",
+          "desc": "Amato per la sensibilità esistenziale e la purezza de L'infinito."
+        },
+        {
+          "title": "Pablo Neruda",
+          "desc": "Voce universale della poesia d'amore e di passione civile."
+        },
+        {
+          "title": "Emily Dickinson",
+          "desc": "Versi brevi, intensi e modernissimi letti da generazioni."
+        },
+        {
+          "title": "Edgar Allan Poe",
+          "desc": "Fascino gotico e musicale di capolavori come Il corvo."
+        },
+        {
+          "title": "Rumi",
+          "desc": "Poeta mistico persiano tra gli autori più citati online."
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "Scultura e Opere Plastiche",
+      "macroArea": "Arte & Cultura",
+      "criticSource": "Storici dell'arte / Accademie",
+      "publicSource": "Affluenza / Iconicità",
+      "critic": [
+        {
+          "title": "David (Michelangelo)",
+          "desc": "Perfezione anatomica e tensione psicologica del Rinascimento."
+        },
+        {
+          "title": "L'estasi di santa Teresa (Bernini)",
+          "desc": "Apice della teatralità e della luce barocca."
+        },
+        {
+          "title": "Pietà (Michelangelo)",
+          "desc": "Equilibrio formale ed espressivo senza eguali nel marmo."
+        },
+        {
+          "title": "Il pensatore (Rodin)",
+          "desc": "Svolta espressiva verso la scultura moderna."
+        },
+        {
+          "title": "Laocoonte e i suoi figli",
+          "desc": "Virtuosismo ellenistico nella resa del dolore e del movimento."
+        }
+      ],
+      "public": [
+        {
+          "title": "Venere di Milo",
+          "desc": "Simbolo eterno di bellezza classica esposto al Louvre."
+        },
+        {
+          "title": "David (Michelangelo)",
+          "desc": "Una delle attrazioni più fotografate al mondo a Firenze."
+        },
+        {
+          "title": "Statua della Libertà",
+          "desc": "Icona globale di accoglienza e libertà."
+        },
+        {
+          "title": "Cristo Redentore (Rio)",
+          "desc": "Monumento spettacolare simbolo del Brasile."
+        },
+        {
+          "title": "Nike di Samotracia",
+          "desc": "Dinamismo drammatico che incanta i visitatori al Louvre."
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "Musei del Mondo",
+      "macroArea": "Lifestyle & Viaggi",
+      "criticSource": "Collezioni / Valore curatoriale",
+      "publicSource": "Visitatori / Recensioni",
+      "critic": [
+        {
+          "title": "Museo del Louvre (Parigi)",
+          "desc": "La più vasta e completa collezione storico-artistica."
+        },
+        {
+          "title": "British Museum (Londra)",
+          "desc": "Patrimonio archeologico globale di portata inestimabile."
+        },
+        {
+          "title": "Galleria degli Uffizi (Firenze)",
+          "desc": "Raccolta rinascimentale unica al mondo."
+        },
+        {
+          "title": "Museo del Prado (Madrid)",
+          "desc": "Vertice assoluto per pittura spagnola ed europea."
+        },
+        {
+          "title": "MoMA (New York)",
+          "desc": "Tempio indiscusso dell'arte moderna e contemporanea."
+        }
+      ],
+      "public": [
+        {
+          "title": "Museo del Louvre (Parigi)",
+          "desc": "Il più visitato al mondo, trainato dalla Gioconda."
+        },
+        {
+          "title": "Musei Vaticani (Città del Vaticano)",
+          "desc": "Esperienza indimenticabile culminante nella Cappella Sistina."
+        },
+        {
+          "title": "Metropolitan Museum of Art (New York)",
+          "desc": "Amato per varietà enciclopedica e spazi monumentali."
+        },
+        {
+          "title": "Museo Egizio (Torino / Il Cairo)",
+          "desc": "Tra le tappe più amate da adulti e bambini."
+        },
+        {
+          "title": "Museo Van Gogh (Amsterdam)",
+          "desc": "Percorso intimo ed emozionante tra i più prenotati."
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "Giochi di Ruolo Cartacei (GDR)",
+      "macroArea": "Tech & Giochi",
+      "criticSource": "Game design / Premi Ennie",
+      "publicSource": "Community / Diffusione",
+      "critic": [
+        {
+          "title": "Dungeons & Dragons",
+          "desc": "Il sistema fondatore che ha creato il linguaggio dei GDR."
+        },
+        {
+          "title": "Il Richiamo di Cthulhu",
+          "desc": "Riferimento assoluto per l'investigazione horror psicologica."
+        },
+        {
+          "title": "Blades in the Dark",
+          "desc": "Lodato per le meccaniche innovative sui colpi criminali."
+        },
+        {
+          "title": "Cyberpunk 2020 / Red",
+          "desc": "Icona distopica che ha ispirato romanzi, film e videogiochi."
+        },
+        {
+          "title": "Apocalypse World",
+          "desc": "Motore narrativo che ha rivoluzionato il game design indie."
+        }
+      ],
+      "public": [
+        {
+          "title": "Dungeons & Dragons 5ª Edizione",
+          "desc": "Dominatore assoluto per numero di giocatori e campagne."
+        },
+        {
+          "title": "Pathfinder",
+          "desc": "Alternativa amata da chi cerca profondità tattica."
+        },
+        {
+          "title": "Il Richiamo di Cthulhu",
+          "desc": "Community fedelissima per l'atmosfera lovecraftiana."
+        },
+        {
+          "title": "Vampiri: La Masquerade",
+          "desc": "Cult gotico incentrato su intrighi e dramma personale."
+        },
+        {
+          "title": "Cyberpunk Red",
+          "desc": "Molto popolare grazie alla spinta videoludica e anime."
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "Film di Fantascienza",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Metascore / Sight & Sound",
+      "publicSource": "IMDb / Gradimento globale",
+      "critic": [
+        {
+          "title": "2001: Odissea nello spazio",
+          "desc": "Visione filosofica e tecnica rimasta ineguagliata."
+        },
+        {
+          "title": "Blade Runner",
+          "desc": "Riflessione poetica e noir su identità e IA."
+        },
+        {
+          "title": "Stalker (Tarkovskij)",
+          "desc": "Opera meditativa e metaforica sulla natura umana."
+        },
+        {
+          "title": "Metropolis (Fritz Lang)",
+          "desc": "Architettura distopica pionieristica del cinema muto."
+        },
+        {
+          "title": "Arrival (Villeneuve)",
+          "desc": "Fantascienza linguistica acclamata per rigore ed emozione."
+        }
+      ],
+      "public": [
+        {
+          "title": "Interstellar",
+          "desc": "Amatissimo per spettacolarità spaziale e legame familiare."
+        },
+        {
+          "title": "Matrix",
+          "desc": "Rivoluzione estetica e concettuale degli anni Duemila."
+        },
+        {
+          "title": "L'Impero colpisce ancora",
+          "desc": "Il capitolo più votato dai fan di Star Wars."
+        },
+        {
+          "title": "Ritorno al futuro",
+          "desc": "Commedia sci-fi perfetta amata da ogni generazione."
+        },
+        {
+          "title": "Dune: Parte Due",
+          "desc": "Epopea moderna applaudita per scala visiva e suono."
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "Film Horror",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Metascore / Riviste specializzate",
+      "publicSource": "IMDb / Streaming",
+      "critic": [
+        {
+          "title": "Psyco (Hitchcock)",
+          "desc": "La svolta fondativa del thriller-horror psicologico moderno."
+        },
+        {
+          "title": "Shining (Kubrick)",
+          "desc": "Angoscia geometrica e follia in un hotel isolato."
+        },
+        {
+          "title": "La cosa (Carpenter)",
+          "desc": "Paranoia ed effetti pratici allo stato puro."
+        },
+        {
+          "title": "L'esorcista (Friedkin)",
+          "desc": "Realismo crudo e terrore spirituale di enorme impatto."
+        },
+        {
+          "title": "Scappa - Get Out (Peele)",
+          "desc": "Horror sociale acclamato per sceneggiatura e satira."
+        }
+      ],
+      "public": [
+        {
+          "title": "Alien",
+          "desc": "Perfetta fusione di terrore claustrofobico e fantascienza."
+        },
+        {
+          "title": "Shining",
+          "desc": "Votato per atmosfera ipnotica e prova di Jack Nicholson."
+        },
+        {
+          "title": "Il silenzio degli innocenti",
+          "desc": "Thriller-horror cult trainato da Hannibal Lecter."
+        },
+        {
+          "title": "L'evocazione - The Conjuring",
+          "desc": "Fenomeno popolare per ritmo e tensione classica."
+        },
+        {
+          "title": "Scream",
+          "desc": "Slasher autoironico adorato da più generazioni."
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "Film Comici e Commedie",
+      "macroArea": "Intrattenimento",
+      "criticSource": "AFI / Riviste di settore",
+      "publicSource": "Popolarità / Cult",
+      "critic": [
+        {
+          "title": "A qualcuno piace caldo (Wilder)",
+          "desc": "Equilibrio comico perfetto tra travestimenti e dialoghi."
+        },
+        {
+          "title": "Il dottor Stranamore (Kubrick)",
+          "desc": "Satira nerissima e geniale sulla Guerra Fredda."
+        },
+        {
+          "title": "Io e Annie (Woody Allen)",
+          "desc": "Commedia romantica brillante che ha cambiato il genere."
+        },
+        {
+          "title": "Tempi moderni (Chaplin)",
+          "desc": "Umorismo fisico e critica sociale senza tempo."
+        },
+        {
+          "title": "Ricomincio da capo (Ramis)",
+          "desc": "Commedia esistenziale diventata modello narrativo."
+        }
+      ],
+      "public": [
+        {
+          "title": "Monty Python e il Sacro Graal",
+          "desc": "Umorismo surreale britannico citatissimo dai fan."
+        },
+        {
+          "title": "Una notte da leoni",
+          "desc": "Successo travolgente per ritmo e gag estreme."
+        },
+        {
+          "title": "Fantozzi (Italia)",
+          "desc": "Ritratto satirico amaramente immortale della società italiana."
+        },
+        {
+          "title": "Superbad",
+          "desc": "Commedia generazionale amatissima per dialoghi e autenticità."
+        },
+        {
+          "title": "Frankenstein Junior",
+          "desc": "Parodia perfetta firmata Mel Brooks adorata da decenni."
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "Sport Invernali (Atleti Iconici)",
+      "macroArea": "Sport & Motori",
+      "criticSource": "Coppe del Mondo / Ori olimpici",
+      "publicSource": "Carisma / Affezione dei tifosi",
+      "critic": [
+        {
+          "title": "Mikaela Shiffrin",
+          "desc": "Record assoluto di vittorie nella Coppa del Mondo di sci alpino."
+        },
+        {
+          "title": "Ingemar Stenmark",
+          "desc": "Tecnica pura e 86 vittorie storiche tra slalom e gigante."
+        },
+        {
+          "title": "Marit Bjørgen",
+          "desc": "La fondista più medagliata nella storia delle Olimpiadi invernali."
+        },
+        {
+          "title": "Ole Einar Bjørndalen",
+          "desc": "Leggenda assoluta del biathlon per longevità e trionfi."
+        },
+        {
+          "title": "Marcel Hirscher",
+          "desc": "Otto sfere di cristallo consecutive nello sci alpino maschile."
+        }
+      ],
+      "public": [
+        {
+          "title": "Alberto Tomba",
+          "desc": "Fenomeno mediatico e sportivo che ha incollato l'Italia alla TV."
+        },
+        {
+          "title": "Lindsey Vonn",
+          "desc": "Amata per grinta, velocità estrema e capacità di rialzarsi."
+        },
+        {
+          "title": "Shaun White",
+          "desc": "Volto globale dello snowboard e della cultura degli X Games."
+        },
+        {
+          "title": "Federica Brignone",
+          "desc": "Molto apprezzata dal pubblico italiano per versatilità."
+        },
+        {
+          "title": "Yuzuru Hanyu",
+          "desc": "Icona planetaria del pattinaggio artistico per grazia."
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "Videogiochi di Strategia",
+      "macroArea": "Tech & Giochi",
+      "criticSource": "Metacritic / Riviste di settore",
+      "publicSource": "Community / Longevità",
+      "critic": [
+        {
+          "title": "Civilization IV / VI",
+          "desc": "Il massimo esempio di strategia a turni storica e profondità."
+        },
+        {
+          "title": "StarCraft II",
+          "desc": "Punto di riferimento per bilanciamento competitivo in tempo reale."
+        },
+        {
+          "title": "XCOM 2",
+          "desc": "Tattica a turni acclamata per tensione e personalizzazione."
+        },
+        {
+          "title": "Company of Heroes",
+          "desc": "Rivoluzione nella fisica e nella distruzione ambientale tattica."
+        },
+        {
+          "title": "Total War: Shogun 2",
+          "desc": "Sintesi di gestione imperiale e battaglie campali."
+        }
+      ],
+      "public": [
+        {
+          "title": "Age of Empires II",
+          "desc": "Immortale grazie a tornei, aggiornamenti e nostalgia."
+        },
+        {
+          "title": "Heroes of Might and Magic III",
+          "desc": "Cult eterno amato per estetica, musica e rigiocabilità."
+        },
+        {
+          "title": "StarCraft: Brood War",
+          "desc": "Fondamento degli eSports e gioco venerato dalla community."
+        },
+        {
+          "title": "Crusader Kings III",
+          "desc": "Amatissimo per le storie dinastiche imprevedibili."
+        },
+        {
+          "title": "Factorio",
+          "desc": "Venerato dagli utenti per l'automazione ingegneristica."
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "Videogiochi Indie",
+      "macroArea": "Tech & Giochi",
+      "criticSource": "Metacritic / Premi BAFTA e TGA",
+      "publicSource": "Steam / Vendite / Fanbase",
+      "critic": [
+        {
+          "title": "Disco Elysium",
+          "desc": "Scrittura e libertà di ruolo paragonate ai migliori romanzi."
+        },
+        {
+          "title": "Hades",
+          "desc": "Roguelike acclamato per ritmo, arte e narrazione integrata."
+        },
+        {
+          "title": "Celeste",
+          "desc": "Platform di precisione premiato per level design e tema emotivo."
+        },
+        {
+          "title": "Inside",
+          "desc": "Atmosfera distopica minimale narrata per immagini."
+        },
+        {
+          "title": "Undertale",
+          "desc": "Sovversione brillante delle regole del gioco di ruolo classico."
+        }
+      ],
+      "public": [
+        {
+          "title": "Hollow Knight",
+          "desc": "Metroidvania venerato per atmosfera, sfida e contenuti."
+        },
+        {
+          "title": "Stardew Valley",
+          "desc": "Simulatore agricolo rilassante tra i più amati di sempre."
+        },
+        {
+          "title": "Terraria",
+          "desc": "Sandbox d'avventura ricchissimo con una community gigantesca."
+        },
+        {
+          "title": "Cuphead",
+          "desc": "Adorato per l'animazione anni '30 disegnata a mano."
+        },
+        {
+          "title": "Balatro",
+          "desc": "Fenomeno amato per l'immediatezza ipnotica in chiave poker."
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "Cantanti e Voci Storiche",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Rolling Stone / Critica vocale",
+      "publicSource": "Gradimento / Mito globale",
+      "critic": [
+        {
+          "title": "Aretha Franklin",
+          "desc": "La Regina del Soul, vetta insuperata per potenza ed espressività."
+        },
+        {
+          "title": "Whitney Houston",
+          "desc": "Estensione, controllo tecnico e timbro cristallino."
+        },
+        {
+          "title": "Sam Cooke",
+          "desc": "Eleganza melodica e purezza vocale fondative per il soul."
+        },
+        {
+          "title": "Ray Charles",
+          "desc": "Sintesi rivoluzionaria di gospel, blues, jazz e pop."
+        },
+        {
+          "title": "Billie Holiday",
+          "desc": "Fraseggio intimo e capacità emotiva inimitabile nel jazz."
+        }
+      ],
+      "public": [
+        {
+          "title": "Freddie Mercury",
+          "desc": "Presenza scenica leggendaria tra rock e opera."
+        },
+        {
+          "title": "Michael Jackson",
+          "desc": "Re del Pop amato trasversalmente per voce, ballo e carisma."
+        },
+        {
+          "title": "Mina (Italia)",
+          "desc": "Riconosciuta dal pubblico per estensione e versatilità."
+        },
+        {
+          "title": "Elvis Presley",
+          "desc": "Icona culturale eterna che ha reso il rock mondiale."
+        },
+        {
+          "title": "Adele",
+          "desc": "Voce moderna capace di emozionare platee enormi."
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "Band Musicali",
+      "macroArea": "Intrattenimento",
+      "criticSource": "Rolling Stone / Storici della musica",
+      "publicSource": "Popolarità / Vendite / Concerti",
+      "critic": [
+        {
+          "title": "The Beatles",
+          "desc": "Hanno riscritto le regole della composizione pop-rock."
+        },
+        {
+          "title": "The Velvet Underground",
+          "desc": "Influenza enorme sull'arte rock, punk e alternativa."
+        },
+        {
+          "title": "Radiohead",
+          "desc": "Evoluzione artistica continua tra chitarre ed elettronica."
+        },
+        {
+          "title": "Pink Floyd",
+          "desc": "Pionieri del rock concettuale e del suono spaziale."
+        },
+        {
+          "title": "The Clash",
+          "desc": "Energia punk fusa con impegno politico e stili globali."
+        }
+      ],
+      "public": [
+        {
+          "title": "Queen",
+          "desc": "Cult assoluto per ritornelli da stadio e legame emotivo."
+        },
+        {
+          "title": "The Beatles",
+          "desc": "Catalogo intramontabile ascoltato da più generazioni."
+        },
+        {
+          "title": "Led Zeppelin",
+          "desc": "Simbolo del rock potente, riff leggendari e live memorabili."
+        },
+        {
+          "title": "Pink Floyd",
+          "desc": "Dischi costantemente in cima alle preferenze degli utenti."
+        },
+        {
+          "title": "AC/DC",
+          "desc": "Adorati per coerenza, energia immediata e concerti travolgenti."
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "Vini e Denominazioni Iconiche",
+      "macroArea": "Lifestyle & Viaggi",
+      "criticSource": "Enologi / Guide internazionali",
+      "publicSource": "Diffusione / Preferenze comuni",
+      "critic": [
+        {
+          "title": "Romanée-Conti (Borgogna)",
+          "desc": "Ritenuto l'apice assoluto del Pinot Nero."
+        },
+        {
+          "title": "Château Margaux (Bordeaux)",
+          "desc": "Eleganza, longevità e complessità aromatica esemplari."
+        },
+        {
+          "title": "Barolo Monfortino (Piemonte)",
+          "desc": "Espressione austera e monumentale del Nebbiolo."
+        },
+        {
+          "title": "Sassicaia (Toscana)",
+          "desc": "Rivoluzione dei Supertuscan riconosciuta globalmente."
+        },
+        {
+          "title": "Krug Grande Cuvée (Champagne)",
+          "desc": "Riferimento mondiale per profondità e bollicine."
+        }
+      ],
+      "public": [
+        {
+          "title": "Prosecco",
+          "desc": "Bollicina fresca e accessibile tra le più vendute al mondo."
+        },
+        {
+          "title": "Chianti Classico",
+          "desc": "Simbolo immediato della tradizione italiana a tavola."
+        },
+        {
+          "title": "Brunello di Montalcino",
+          "desc": "Amato dagli appassionati per struttura e prestigio."
+        },
+        {
+          "title": "Primitivo di Manduria",
+          "desc": "Apprezzato per morbidezza, frutto maturo e rotondità."
+        },
+        {
+          "title": "Malbec argentino",
+          "desc": "Scelta popolare a livello globale per gusto pieno."
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "Orologi Iconici",
+      "macroArea": "Lifestyle & Viaggi",
+      "criticSource": "Alta orologeria / Collezionisti storici",
+      "publicSource": "Riconoscibilità / Desiderio popolare",
+      "critic": [
+        {
+          "title": "Patek Philippe Calatrava / Nautilus",
+          "desc": "Riferimento di rifinitura meccanica e prestigio."
+        },
+        {
+          "title": "Audemars Piguet Royal Oak",
+          "desc": "Ha rivoluzionato l'orologio sportivo di lusso."
+        },
+        {
+          "title": "Jaeger-LeCoultre Reverso",
+          "desc": "Eleganza Art Déco unita a una cassa girevole ingegnosa."
+        },
+        {
+          "title": "A. Lange & Söhne Datograph",
+          "desc": "Lodato dai tecnici per l'architettura del movimento."
+        },
+        {
+          "title": "Vacheron Constantin Historiques",
+          "desc": "Eredità ininterrotta di artigianato elvetico."
+        }
+      ],
+      "public": [
+        {
+          "title": "Rolex Submariner",
+          "desc": "L'orologio subacqueo più iconico e desiderato al mondo."
+        },
+        {
+          "title": "Omega Speedmaster Moonwatch",
+          "desc": "Celebre come l'orologio andato sulla Luna."
+        },
+        {
+          "title": "Casio G-Shock",
+          "desc": "Amato da milioni di utenti per indistruttibilità e stile urban."
+        },
+        {
+          "title": "Casio F-91W",
+          "desc": "Icona pop intramontabile per semplicità ed essenzialità."
+        },
+        {
+          "title": "Seiko 5 / SKX",
+          "desc": "Porta d'ingresso adorata per gli orologi meccanici."
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "Design Industriale e Oggetti Iconici",
+      "macroArea": "Arte & Cultura",
+      "criticSource": "Musei del design / Compasso d'Oro",
+      "publicSource": "Diffusione / Cultura quotidiana",
+      "critic": [
+        {
+          "title": "Lampada Arco (Castiglioni)",
+          "desc": "Equilibrio geniale tra scultura e funzione domestica."
+        },
+        {
+          "title": "Poltrona Lounge Chair (Eames)",
+          "desc": "Sintesi perfetta di comfort, legno curvato e pelle."
+        },
+        {
+          "title": "Lampada Tizio (Sapper)",
+          "desc": "Innovazione minimalista nel bilanciamento dei contrappesi."
+        },
+        {
+          "title": "Spremisagrumi Juicy Salif (Starck)",
+          "desc": "Oggetto-manifesto del design postmoderno."
+        },
+        {
+          "title": "Sedia Wassily (Breuer)",
+          "desc": "Pioniera nell'uso del tubolare d'acciaio piegato."
+        }
+      ],
+      "public": [
+        {
+          "title": "Moka Express (Bialetti)",
+          "desc": "Presente in milioni di cucine, simbolo del design italiano."
+        },
+        {
+          "title": "Vespa (Piaggio)",
+          "desc": "Icona di libertà e bellezza funzionale riconosciuta ovunque."
+        },
+        {
+          "title": "Sedia IKEA Poäng / Libreria Billy",
+          "desc": "Oggetti democratizzatori entrati in ogni casa."
+        },
+        {
+          "title": "Polaroid SX-70",
+          "desc": "Fascino istantaneo amato anche nell'era digitale."
+        },
+        {
+          "title": "Bic Cristal",
+          "desc": "Penna trasparente rimasta invariata per decenni."
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "name": "Parchi Nazionali e Meraviglie Naturali",
+      "macroArea": "Lifestyle & Viaggi",
+      "criticSource": "Conservazione / Valore geologico UNESCO",
+      "publicSource": "Viaggiatori / Scatti iconici",
+      "critic": [
+        {
+          "title": "Yellowstone (USA)",
+          "desc": "Il primo parco nazionale al mondo, scrigno geotermico unico."
+        },
+        {
+          "title": "Galápagos (Ecuador)",
+          "desc": "Laboratorio vivente dell'evoluzione e della biodiversità."
+        },
+        {
+          "title": "Serengeti (Tanzania)",
+          "desc": "Teatro della più grande migrazione terrestre di mammiferi."
+        },
+        {
+          "title": "Fiordland (Nuova Zelanda)",
+          "desc": "Paesaggio glaciale di straordinario valore ecologico."
+        },
+        {
+          "title": "Dolomiti (Italia)",
+          "desc": "Architettura geologica unica al mondo tutelata dall'UNESCO."
+        }
+      ],
+      "public": [
+        {
+          "title": "Grand Canyon (USA)",
+          "desc": "Impatto visivo vertiginoso tra i più visitati del pianeta."
+        },
+        {
+          "title": "Parco Nazionale di Banff (Canada)",
+          "desc": "Laghi turchesi e cime innevate amatissimi dai viaggiatori."
+        },
+        {
+          "title": "Yosemite (USA)",
+          "desc": "Pareti di granito e cascate maestose."
+        },
+        {
+          "title": "Torres del Paine (Cile)",
+          "desc": "Meta leggendaria per gli amanti del trekking e della natura."
+        },
+        {
+          "title": "Cinque Terre (Italia)",
+          "desc": "Borghi sospesi sul mare tra le cartoline più condivise."
+        }
+      ]
+    }
+  ]
+},
   </script>
 
   <script>
     const FALLBACK_URL = "./data.json";
+    // Sostituisci con l'URL del tuo Cloudflare Worker dopo averlo pubblicato
+    const SEARCH_ENDPOINT = "https://TUO-WORKER.tuodominio.workers.dev/search";
+
     let allData = JSON.parse(document.getElementById("rankings-data").textContent);
     let activeArea = "Tutte";
 
@@ -263,6 +2840,11 @@
     const themeToggle = document.getElementById("theme-toggle");
     const printBtn = document.getElementById("print-btn");
     const exportBtn = document.getElementById("export-btn");
+
+    const webForm = document.getElementById("web-search-form");
+    const webQuery = document.getElementById("web-query");
+    const aiSummaryEl = document.getElementById("ai-summary");
+    const webResultsEl = document.getElementById("web-results");
 
     themeToggle.addEventListener("click", () => {
       const root = document.documentElement;
@@ -287,12 +2869,75 @@
     searchInput.addEventListener("input", render);
 
     function escapeHtml(str) {
-      return String(str)
+      return String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+    function safeUrl(url) {
+      try {
+        const u = new URL(url);
+        return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "#";
+      } catch (_) {
+        return "#";
+      }
+    }
+
+    webForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const q = webQuery.value.trim();
+      if (!q) return;
+
+      if (SEARCH_ENDPOINT.includes("TUO-WORKER")) {
+        aiSummaryEl.style.display = "block";
+        aiSummaryEl.innerHTML = `
+          <h3>Configurazione mancante</h3>
+          <p>Crea prima il Cloudflare Worker e sostituisci <code>SEARCH_ENDPOINT</code> in <code>index.html</code>.</p>
+        `;
+        return;
+      }
+
+      aiSummaryEl.style.display = "block";
+      aiSummaryEl.innerHTML = "<h3>Riassunto AI</h3><p>Ricerca sul web e sintesi in corso...</p>";
+      webResultsEl.innerHTML = "";
+
+      try {
+        const res = await fetch(`${SEARCH_ENDPOINT}?q=${encodeURIComponent(q)}`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        aiSummaryEl.innerHTML = `
+          <h3>Riassunto AI</h3>
+          <p>${escapeHtml(data.summary || "Nessun riassunto disponibile.")}</p>
+        `;
+
+        const items = Array.isArray(data.results) ? data.results : [];
+        if (items.length === 0) {
+          webResultsEl.innerHTML = `<div class="empty">Nessun sito trovato per "<strong>${escapeHtml(q)}</strong>".</div>`;
+          return;
+        }
+
+        webResultsEl.innerHTML = items.map(item => {
+          const href = safeUrl(item.url);
+          const img = item.image ? safeUrl(item.image) : "";
+          return `
+            <article class="web-card">
+              ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(item.title || "")}" loading="lazy" referrerpolicy="no-referrer" />` : ""}
+              <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title || href)}</a>
+              <p>${escapeHtml(item.snippet || "")}</p>
+              <span class="web-meta">${escapeHtml(item.source || href)}</span>
+            </article>
+          `;
+        }).join("");
+      } catch (err) {
+        aiSummaryEl.innerHTML = `
+          <h3>Errore di ricerca</h3>
+          <p>Non è stato possibile completare la ricerca (${escapeHtml(err.message)}).</p>
+        `;
+      }
+    });
 
     function buildFilters(categories) {
       const areas = ["Tutte", ...new Set(categories.map(c => c.macroArea))];
