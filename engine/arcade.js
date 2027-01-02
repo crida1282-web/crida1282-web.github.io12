@@ -40,9 +40,11 @@ function createArcadeEngine(ctx) {
   let best = {};
   try { best = JSON.parse(localStorage.getItem("hub50x_best_v1") || "{}"); } catch {}
 
-  function cpuFactor() {
+  function cpuProfile() {
     const v = diffSel?.value || "normal";
-    return v === "easy" ? 0.58 : v === "hard" ? 0.92 : 0.75;
+    if (v === "easy") return { speed: 2.9, gain: 0.055, noise: 68, hitRad: 76 };
+    if (v === "hard") return { speed: 5.6, gain: 0.115, noise: 16, hitRad: 108 };
+    return { speed: 4.2, gain: 0.085, noise: 38, hitRad: 92 };
   }
 
   function reward(base) {
@@ -80,7 +82,7 @@ function createArcadeEngine(ctx) {
   }
 
   function drawGameOver(x, w, h, label) {
-    x.fillStyle = "rgba(2,6,23,.82)"; x.fillRect(0, 0, w, h);
+    x.fillStyle = "rgba(2,6,23,.84)"; x.fillRect(0, 0, w, h);
     x.fillStyle = "#f87171"; x.font = "bold 34px system-ui,sans-serif"; x.textAlign = "center";
     x.fillText(`GAME OVER · ${label}`, w / 2, h / 2 - 10);
     x.fillStyle = "#e2e8f0"; x.font = "15px system-ui,sans-serif";
@@ -173,27 +175,34 @@ function createArcadeEngine(ctx) {
     const c = document.getElementById("arcCanvas"), x = c.getContext("2d");
 
     if (g === "pong") {
-      let padX = 460, cpuX = 460, prevX = 460, spin = 0, sc = [0, 0], cpuMissTimer = 0;
-      let ball = { x: 460, y: -16, z: 0.45, vx: 2.3, vy: 1.2, vz: 0.013, s: 0 };
+      let padX = 460, cpuX = 460, prevX = 460, spin = 0, sc = [0, 0], cpuTarget = 460, cpuStamina = 1;
+      let ball = { x: 460, y: -16, z: 0.45, vx: 2.5, vy: 1.2, vz: 0.013, s: 0 };
       const movePad = (e) => { const r = c.getBoundingClientRect(); prevX = padX; padX = Math.max(150, Math.min(770, (e.clientX - r.left) * (w / r.width))); spin = (padX - prevX) * 0.08; };
       c.onpointerdown = c.onpointermove = movePad;
       timer = { loop: () => {
-        const cf = cpuFactor(), grip = getWallet().perks.includes("grip") ? 1.3 : 1;
-        cpuMissTimer = (cpuMissTimer + 1) % 95;
-        const targetCpu = cpuMissTimer < 16 ? ball.x + (Math.sin(cpuMissTimer) * 95) : ball.x;
-        cpuX += Math.max(-4.5 * cf, Math.min(4.5 * cf, (targetCpu - cpuX) * 0.075 * cf));
-        ball.vx = Math.max(-5.6, Math.min(5.6, ball.vx + ball.s * 0.025));
+        const prof = cpuProfile(), grip = getWallet().perks.includes("grip") ? 1.3 : 1;
+        if (ball.vz < 0 && Math.random() < 0.04) {
+          const eta = Math.max(1, ball.z / Math.abs(ball.vz));
+          const predX = ball.x + ball.vx * eta * 0.65;
+          cpuStamina = Math.max(0.55, cpuStamina - 0.002);
+          cpuTarget = Math.max(220, Math.min(700, predX + (Math.random() - 0.5) * prof.noise * 2));
+        } else if (ball.vz > 0) {
+          cpuStamina = Math.min(1, cpuStamina + 0.006);
+          cpuTarget = 460 + Math.sin(performance.now() * 0.002) * 40;
+        }
+        cpuX += Math.max(-prof.speed * cpuStamina, Math.min(prof.speed * cpuStamina, (cpuTarget - cpuX) * prof.gain));
+        ball.vx = Math.max(-5.8, Math.min(5.8, ball.vx + ball.s * 0.025));
         ball.x += ball.vx; ball.y = Math.max(-92, Math.min(0, ball.y + ball.vy)); ball.z += ball.vz; ball.vy += 0.14;
         if (ball.y >= 0) { ball.y = 0; ball.vy = -4.0; }
         if (ball.x < 170) { ball.x = 170; ball.vx = Math.abs(ball.vx); }
         if (ball.x > 750) { ball.x = 750; ball.vx = -Math.abs(ball.vx); }
         if (ball.z <= 0.09 && ball.vz < 0) {
-          if (Math.abs(ball.x - cpuX) < 92 * cf + 25) { ball.vz = 0.013; ball.vx = (460 - ball.x) * 0.013 + (Math.random() - 0.5) * 1.8; ball.vy = -3.6; beep(420); }
-          else { sc[0]++; setBest("pong", sc[0]); reward(35); ball = { x: 460, y: -22, z: 0.5, vx: -2.2, vy: -2.0, vz: 0.013, s: 0 }; }
+          if (Math.abs(ball.x - cpuX) < prof.hitRad) { ball.vz = 0.013; ball.vx = (460 - ball.x) * 0.015 + (Math.random() - 0.5) * 2.1; ball.vy = -3.7; beep(420); }
+          else { sc[0]++; setBest("pong", sc[0]); reward(35); ball = { x: 460, y: -22, z: 0.5, vx: -2.3, vy: -2.0, vz: 0.013, s: 0 }; }
         }
         if (ball.z >= 0.96 && ball.vz > 0) {
           if (Math.abs(ball.x - padX) < 134) { ball.vz = -0.013; ball.s = Math.max(-2.5, Math.min(2.5, spin * grip)); ball.vx = (ball.x - padX) * 0.024 + ball.s * 0.6; ball.vy = -4.0; beep(640); }
-          else { sc[1]++; ball = { x: 460, y: -22, z: 0.5, vx: 2.2, vy: -2.0, vz: -0.013, s: 0 }; }
+          else { sc[1]++; ball = { x: 460, y: -22, z: 0.5, vx: 2.3, vy: -2.0, vz: -0.013, s: 0 }; }
         }
         const bg = x.createRadialGradient(460, 40, 30, 460, 180, 560);
         bg.addColorStop(0, "#1d4ed8"); bg.addColorStop(1, "#020617");
@@ -211,49 +220,52 @@ function createArcadeEngine(ctx) {
         hudEl.textContent = `Tu ${sc[0]} - ${sc[1]} CPU · Record ${best.pong || 0}`;
       }};
     } else if (g === "tennis") {
-      let py = 170, cy = 170, sc = [0, 0], rally = 0, b = { x: 460, y: 170, vx: 4.4, vy: 2.3 };
+      let py = 170, cy = 170, sc = [0, 0], sets = [0, 0], rally = 0, cpuAim = 170, b = { x: 460, y: 170, vx: 4.5, vy: 2.3 };
       c.onpointerdown = c.onpointermove = (e) => { const r = c.getBoundingClientRect(); py = Math.max(46, Math.min(h - 46, (e.clientY - r.top) * (h / r.height))); };
       timer = { loop: () => {
-        const cf = cpuFactor();
-        const aimY = b.vx > 0 ? b.y + Math.sin(rally * 1.4) * (28 / cf) : h / 2;
-        cy += Math.max(-3.6 * cf, Math.min(3.6 * cf, (aimY - cy) * 0.065 * cf));
-        cy = Math.max(46, Math.min(h - 46, cy));
+        const prof = cpuProfile();
+        if (b.vx > 0 && Math.random() < 0.05) {
+          const eta = (w - 70 - b.x) / Math.max(0.5, b.vx);
+          cpuAim = Math.max(46, Math.min(h - 46, b.y + b.vy * eta * 0.7 + (Math.random() - 0.5) * prof.noise));
+        } else if (b.vx < 0) cpuAim = h / 2;
+        cy += Math.max(-prof.speed, Math.min(prof.speed, (cpuAim - cy) * prof.gain));
         b.x += b.vx; b.y += b.vy;
         if (b.y < 30 || b.y > h - 30) b.vy *= -1;
-        if (b.x < 70 && Math.abs(b.y - py) < 48) { b.vx = Math.min(7.2, Math.abs(b.vx) * 1.03); b.vy += (b.y - py) * 0.06; rally++; beep(540); }
-        if (b.x > w - 70 && Math.abs(b.y - cy) < 40) { b.vx = -Math.max(4.0, Math.abs(b.vx) * 0.98); rally++; beep(430); }
-        if (b.x < 22) { sc[1]++; rally = 0; b = { x: 460, y: 170, vx: 4.4, vy: 2.2 }; }
-        if (b.x > w - 22) { sc[0]++; setBest("tennis", sc[0]); reward(35); rally = 0; b = { x: 460, y: 170, vx: -4.4, vy: -2.2 }; }
+        if (b.x < 70 && Math.abs(b.y - py) < 48) { b.vx = Math.min(7.4, Math.abs(b.vx) * 1.04); b.vy += (b.y - py) * 0.065; rally++; beep(540); }
+        if (b.x > w - 70 && Math.abs(b.y - cy) < 38) { b.vx = -Math.max(4.2, Math.abs(b.vx) * 0.98); b.vy += (Math.random() - 0.5) * 1.4; rally++; beep(430); }
+        if (b.x < 22) { sc[1]++; rally = 0; if (sc[1] >= 6 && sc[1] - sc[0] >= 2) { sets[1]++; sc = [0, 0]; } b = { x: 460, y: 170, vx: 4.5, vy: 2.2 }; }
+        if (b.x > w - 22) { sc[0]++; setBest("tennis", sets[0] * 10 + sc[0]); reward(35); rally = 0; if (sc[0] >= 6 && sc[0] - sc[1] >= 2) { sets[0]++; sc = [0, 0]; } b = { x: 460, y: 170, vx: -4.5, vy: -2.2 }; }
         const clay = x.createLinearGradient(0, 0, 0, h);
         clay.addColorStop(0, "#c2410c"); clay.addColorStop(0.5, "#9a3412"); clay.addColorStop(1, "#7c2d12");
         x.fillStyle = clay; x.fillRect(0, 0, w, h);
         x.strokeStyle = "rgba(255,255,255,.9)"; x.lineWidth = 3; x.strokeRect(34, 24, w - 68, h - 48);
         x.setLineDash([7, 7]); x.beginPath(); x.moveTo(w / 2, 24); x.lineTo(w / 2, h - 24); x.stroke(); x.setLineDash([]);
-        x.fillStyle = "#f8fafc"; x.fillRect(46, py - 44, 13, 88); x.fillRect(w - 59, cy - 38, 13, 76);
+        x.fillStyle = "#f8fafc"; x.fillRect(46, py - 44, 13, 88); x.fillRect(w - 59, cy - 36, 13, 72);
         const br = x.createRadialGradient(b.x - 2, b.y - 2, 1, b.x, b.y, 10);
         br.addColorStop(0, "#ecfccb"); br.addColorStop(1, "#84cc16");
         x.fillStyle = br; x.beginPath(); x.arc(b.x, b.y, 9.5, 0, Math.PI * 2); x.fill();
-        hudEl.textContent = `Tu ${sc[0]} - ${sc[1]} CPU · Scambio ${rally} · Record ${best.tennis || 0}`;
+        hudEl.textContent = `Set ${sets[0]}-${sets[1]} · Game ${sc[0]}-${sc[1]} · Scambio ${rally}`;
       }};
     } else if (g === "slither") {
       const segs = Array.from({ length: 16 }, (_, i) => ({ x: 300 - i * 8, y: 170 }));
       const bots = [
-        { segs: Array.from({ length: 10 }, (_, i) => ({ x: 700, y: 90 + i * 7 })), ang: Math.PI, alive: true },
-        { segs: Array.from({ length: 10 }, (_, i) => ({ x: 760, y: 240 - i * 7 })), ang: Math.PI, alive: true }
+        { segs: Array.from({ length: 12 }, (_, i) => ({ x: 700, y: 90 + i * 7 })), ang: Math.PI, alive: true, timer: 0 },
+        { segs: Array.from({ length: 12 }, (_, i) => ({ x: 760, y: 240 - i * 7 })), ang: Math.PI, alive: true, timer: 0 }
       ];
       let ang = 0, sc = 0, over = false, boost = false;
-      const foods = Array.from({ length: 22 }, () => ({ x: 30 + Math.random() * (w - 60), y: 30 + Math.random() * (h - 60), v: Math.random() < 0.2 ? 20 : 10 }));
-      const reset = () => { over = false; sc = 0; segs.splice(0, segs.length, ...Array.from({ length: 16 }, (_, i) => ({ x: 300 - i * 8, y: 170 }))); bots.forEach((bt) => { bt.alive = true; bt.segs = Array.from({ length: 10 }, (_, i) => ({ x: 700, y: 90 + i * 7 })); }); };
-      c.onpointerdown = (e) => { if (over) { reset(); return; } boost = true; const r = c.getBoundingClientRect(); ang = Math.atan2((e.clientY - r.top) * (h / r.height) - segs[0].y, (e.clientX - r.left) * (w / r.width) - segs[0].x); };
-      c.onpointermove = (e) => { const r = c.getBoundingClientRect(); ang = Math.atan2((e.clientY - r.top) * (h / r.height) - segs[0].y, (e.clientX - r.left) * (w / r.width) - segs[0].x); };
+      const foods = Array.from({ length: 24 }, () => ({ x: 30 + Math.random() * (w - 60), y: 30 + Math.random() * (h - 60), v: Math.random() < 0.22 ? 20 : 10 }));
+      const reset = () => { over = false; sc = 0; segs.splice(0, segs.length, ...Array.from({ length: 16 }, (_, i) => ({ x: 300 - i * 8, y: 170 }))); bots.forEach((bt) => { bt.alive = true; bt.segs = Array.from({ length: 12 }, (_, i) => ({ x: 700, y: 90 + i * 7 })); }); };
+      const steerTo = (e) => { const r = c.getBoundingClientRect(); const tx = (e.clientX - r.left) * (w / r.width), ty = (e.clientY - r.top) * (h / r.height); const target = Math.atan2(ty - segs[0].y, tx - segs[0].x); let diff = target - ang; while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2; ang += Math.max(-0.22, Math.min(0.22, diff)); };
+      c.onpointerdown = (e) => { if (over) { reset(); return; } boost = true; steerTo(e); };
+      c.onpointermove = (e) => { if (e.buttons || e.pointerType === "touch") steerTo(e); };
       c.onpointerup = () => { boost = false; };
       timer = { loop: () => {
         if (!over) {
-          const spd = boost && segs.length > 8 ? 4.8 : 3.2;
+          const spd = boost && segs.length > 8 ? 4.6 : 3.1;
           const nx = segs[0].x + Math.cos(ang) * spd, ny = segs[0].y + Math.sin(ang) * spd;
           if (nx < 12 || nx > w - 12 || ny < 12 || ny > h - 12) over = true;
           segs.unshift({ x: nx, y: ny });
-          if (boost && segs.length > 8 && Math.random() < 0.15) segs.pop();
+          if (boost && segs.length > 8 && Math.random() < 0.14) segs.pop();
           for (const f of foods) {
             if (Math.hypot(segs[0].x - f.x, segs[0].y - f.y) < 18) {
               sc += f.v; setBest("slither", sc); reward(8);
@@ -264,9 +276,17 @@ function createArcadeEngine(ctx) {
           bots.forEach((bt) => {
             if (!bt.alive) return;
             const bh = bt.segs[0];
-            let nearest = foods[0], bestD = 9999;
-            foods.forEach((f) => { const d = Math.hypot(f.x - bh.x, f.y - bh.y); if (d < bestD) { bestD = d; nearest = f; } });
-            bt.ang = Math.atan2(nearest.y - bh.y, nearest.x - bh.x);
+            bt.timer++;
+            let desired = bt.ang;
+            if (bh.x < 65 || bh.x > w - 65 || bh.y < 65 || bh.y > h - 65) {
+              desired = Math.atan2(h / 2 - bh.y, w / 2 - bh.x);
+            } else if (bt.timer % 12 === 0) {
+              let nearest = foods[0], bestD = 9999;
+              foods.forEach((f) => { const d = Math.hypot(f.x - bh.x, f.y - bh.y); if (d < bestD) { bestD = d; nearest = f; } });
+              desired = Math.atan2(nearest.y - bh.y, nearest.x - bh.x);
+            }
+            let diff = desired - bt.ang; while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2;
+            bt.ang += Math.max(-0.14, Math.min(0.14, diff));
             bt.segs.unshift({ x: Math.max(16, Math.min(w - 16, bh.x + Math.cos(bt.ang) * 2.2)), y: Math.max(16, Math.min(h - 16, bh.y + Math.sin(bt.ang) * 2.2)) });
             bt.segs.pop();
             if (bt.segs.slice(1).some((p) => Math.hypot(p.x - segs[0].x, p.y - segs[0].y) < 11)) over = true;
