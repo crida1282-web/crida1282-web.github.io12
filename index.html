@@ -12,7 +12,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Hub 50x</h1>
-        <p>50×10 GOAT · 50 video · 50 quiz · 50 ricette · 10 giochi · Doom 3D</p>
+        <p>50+ GOAT · 50 video · 20 giochi · Doom 3D · Studio 1°–5° · 50 quiz · 50 ricette</p>
       </div>
       <div class="hud-pills">
         <span id="walletBadge" class="pill gold">Crediti: 500 · Gemme: 0</span>
@@ -26,7 +26,8 @@
       <button class="tab" data-tab="rankings" type="button">Classifiche</button>
       <button class="tab" data-tab="videos" type="button">Video (50)</button>
       <button class="tab" data-tab="doom" type="button">Doom 3D</button>
-      <button class="tab" data-tab="games" type="button">Giochi (10)</button>
+      <button class="tab" data-tab="games" type="button">Giochi (20)</button>
+      <button class="tab" data-tab="study" type="button">Studio (1°–5°)</button>
       <button class="tab" data-tab="quiz" type="button">Quiz (50)</button>
       <button class="tab" data-tab="recipes" type="button">Ricette (50)</button>
       <button class="tab" data-tab="shop" type="button">Shop &amp; Monetizzazione</button>
@@ -64,7 +65,7 @@
             <option value="critic">Critica</option>
             <option value="gap">Divario</option>
           </select>
-          <input id="rankSearch" type="search" placeholder="Filtra tra i 10 GOAT..." />
+          <input id="rankSearch" type="search" placeholder="Filtra GOAT, epoca, impresa o fonte..." />
           <span id="rankMeta" class="muted"></span>
         </div>
         <div id="rankGrid" class="grid rich"></div>
@@ -127,14 +128,40 @@
 
         <div id="arcadeLobby" class="card">
           <div class="card-head">
-            <strong>Arcade — 10 giochi (1 loop attivo)</strong>
-            <span class="pill">Record salvati</span>
+            <strong>Arcade — 20 giochi (CPU bilanciata · 1 loop attivo)</strong>
+            <select id="cpuDiff">
+              <option value="easy">CPU: Facile (battibile)</option>
+              <option value="normal" selected>CPU: Normale</option>
+              <option value="hard">CPU: Sfidante</option>
+            </select>
           </div>
           <div id="gameGrid" class="grid compact"></div>
           <details class="armory">
             <summary>Perk permanenti</summary>
             <div id="perkGrid" class="grid compact" style="margin-top:8px"></div>
           </details>
+        </div>
+      </section>
+
+      <section id="tab-study" class="panel">
+        <div class="card">
+          <div class="card-head">
+            <strong>Spazio Studio — Superiori (1°–5° Anno)</strong>
+            <span id="studyBadge" class="pill ok">10 Materie · Esercizi</span>
+          </div>
+          <div class="toolbar">
+            <select id="studySubject"></select>
+            <select id="studyYear">
+              <option value="1">1° Anno</option>
+              <option value="2">2° Anno</option>
+              <option value="3">3° Anno</option>
+              <option value="4">4° Anno</option>
+              <option value="5">5° Anno</option>
+            </select>
+            <button id="studyExerciseBtn" class="btn gold" type="button">Nuovo esercizio</button>
+          </div>
+          <div id="studyLesson" class="item"></div>
+          <div id="studyExercise" class="item"></div>
         </div>
       </section>
 
