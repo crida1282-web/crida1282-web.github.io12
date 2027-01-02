@@ -3,8 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Hub 50x — Classifiche GOAT da Fonti Reali, Arcade 3D &amp; Ricerca AI</title>
-  <meta name="google-site-verification" content="kxM5Kb3DL2kq7Pq3_orPMCjDukJi98Pd0Ivc12C7P3Y" />
+  <title>Hub 50x — Classifiche GOAT, Open World, Arcade &amp; Ricerca AI</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -12,7 +11,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Hub 50x</h1>
-        <p>50+ GOAT · 50 video · 20 giochi · Doom 3D · Studio 1°–5° · 50 quiz · 50 ricette</p>
+        <p>50 GOAT · 50 video · 20 giochi · GTA Mode · Studio 1°–5° · 50 quiz · 50 ricette</p>
       </div>
       <div class="hud-pills">
         <span id="walletBadge" class="pill gold">Crediti: 500 · Gemme: 0</span>
@@ -23,14 +22,14 @@
 
     <nav class="tabs" id="tabs" aria-label="Sezioni">
       <button class="tab active" data-tab="search" type="button">Ricerca &amp; AI</button>
-      <button class="tab" data-tab="rankings" type="button">Classifiche</button>
+      <button class="tab" data-tab="rankings" type="button">Classifiche (50)</button>
       <button class="tab" data-tab="videos" type="button">Video (50)</button>
-      <button class="tab" data-tab="doom" type="button">Doom 3D</button>
+      <button class="tab" data-tab="doom" type="button">GTA Mode</button>
       <button class="tab" data-tab="games" type="button">Giochi (20)</button>
       <button class="tab" data-tab="study" type="button">Studio (1°–5°)</button>
       <button class="tab" data-tab="quiz" type="button">Quiz (50)</button>
       <button class="tab" data-tab="recipes" type="button">Ricette (50)</button>
-      <button class="tab" data-tab="shop" type="button">Shop &amp; Monetizzazione</button>
+      <button class="tab" data-tab="shop" type="button">Shop</button>
     </nav>
 
     <section class="searchbar card">
@@ -50,7 +49,7 @@
             <strong id="aiTitle">Riassunto AI</strong>
             <span id="spellBadge" class="pill">Auto-fix attivo</span>
           </div>
-          <p id="aiBody" class="muted">Caricamento...</p>
+          <p id="aiBody" class="muted">Pronto.</p>
           <div id="quickChips" class="actions"></div>
         </div>
         <div id="searchGrid" class="grid"></div>
@@ -66,11 +65,12 @@
             <option value="gap">Divario</option>
           </select>
           <select id="rankGender">
-            <option value="all">M + F</option>
+            <option value="all">Tutti (M/F/U)</option>
             <option value="M">Maschile</option>
             <option value="F">Femminile</option>
+            <option value="U">Generale / Opera</option>
           </select>
-          <input id="rankSearch" type="search" placeholder="Filtra GOAT, epoca, impresa o fonte..." />
+          <input id="rankSearch" type="search" placeholder="Filtra nome, bio o fonte..." />
           <span id="rankMeta" class="muted"></span>
         </div>
         <div id="rankGrid" class="grid rich"></div>
@@ -95,12 +95,12 @@
       <section id="tab-doom" class="panel">
         <div class="card">
           <div class="toolbar">
-            <button id="doomBtn" class="btn" type="button">Avvia Doom 3D</button>
+            <button id="doomBtn" class="btn" type="button">Avvia GTA Mode</button>
             <button id="doomReload" class="btn ghost" type="button">Ricarica (R)</button>
             <button id="doomMed" class="btn ok" type="button">Medkit (40)</button>
             <button id="doomArm" class="btn gold" type="button">Armatura (60)</button>
             <select id="doomLv"></select>
-            <span id="doomHud" class="pill">Pronto</span>
+            <span id="doomHud" class="pill">Pronto · F = Auto/Piedi</span>
           </div>
           <div class="stage-wrap">
             <canvas id="doomCanvas" width="960" height="480"></canvas>
@@ -133,9 +133,9 @@
 
         <div id="arcadeLobby" class="card">
           <div class="card-head">
-            <strong>Arcade — 20 giochi (CPU bilanciata · 1 loop attivo)</strong>
+            <strong>Arcade — 20 giochi</strong>
             <select id="cpuDiff">
-              <option value="easy">CPU: Facile (battibile)</option>
+              <option value="easy">CPU: Facile</option>
               <option value="normal" selected>CPU: Normale</option>
               <option value="hard">CPU: Sfidante</option>
             </select>
@@ -152,7 +152,7 @@
         <div class="card">
           <div class="card-head">
             <strong>Spazio Studio — Superiori (1°–5° Anno)</strong>
-            <span id="studyBadge" class="pill ok">10 Materie · Esercizi</span>
+            <span class="pill ok">10 Materie</span>
           </div>
           <div class="toolbar">
             <select id="studySubject"></select>
@@ -205,60 +205,27 @@
       </section>
 
       <section id="tab-shop" class="panel">
-        <div class="card revenue-hero">
+        <div class="card">
           <div class="card-head">
             <div>
-              <strong>Shop, Monetizzazione &amp; Revenue Hub</strong>
-              <p class="muted">Contatto business &amp; pagamenti: <a id="shopEmail" href="mailto:dagostinoger76@gmail.com">dagostinoger76@gmail.com</a></p>
+              <strong>Shop &amp; Monetizzazione</strong>
+              <p class="muted">Contatto: <a id="shopEmail" href="mailto:dagostinoger76@gmail.com">dagostinoger76@gmail.com</a></p>
             </div>
-            <span id="ownerBadge" class="pill warn">Utente Standard (A pagamento)</span>
+            <span id="ownerBadge" class="pill warn">Standard</span>
           </div>
-          <div class="kpi-row">
-            <div class="kpi"><span class="muted">Saldo utente</span><strong id="kpiWallet">500 Cr · 0 Gemme</strong></div>
-            <div class="kpi"><span class="muted">Ricevute locali</span><strong id="kpiReceipts">0</strong></div>
-            <div class="kpi"><span class="muted">Modalità</span><strong id="kpiMode">Standard</strong></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <strong>Accesso Owner / VIP (Gratis per te)</strong>
-            <span class="pill">Verifica lato Worker consigliata</span>
-          </div>
-          <p class="muted">In un sito statico il PIN locale è solo per comodità: per bloccare davvero gli altri utenti usa una whitelist/firma sul Cloudflare Worker.</p>
           <div class="toolbar">
-            <input id="ownerCodeInput" type="password" placeholder="Codice Owner (es. OWNER-50X)" />
+            <input id="ownerCodeInput" type="password" placeholder="Codice Owner (OWNER-50X)" />
             <button id="ownerToggleBtn" class="btn gold" type="button">Attiva/Disattiva Owner</button>
           </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <strong>Pacchetti Gemme, VIP &amp; Conversioni</strong>
-            <span class="pill gold">Stripe Checkout</span>
-          </div>
-          <div id="iapGrid" class="grid revenue-grid"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <strong>Configurazione Cloudflare Worker &amp; Ricevute</strong>
-            <span class="pill ok">KV Sync</span>
-          </div>
-          <div class="toolbar">
-            <input id="playerIdInput" type="text" value="player-demo-1" placeholder="Player ID" />
-            <input id="checkoutUrl" type="url" placeholder="Worker Base URL (https://...)" />
-            <input id="contactEmailInput" type="email" value="dagostinoger76@gmail.com" placeholder="Email business" />
-            <button id="saveCfg" class="btn ok" type="button">Salva &amp; Sync</button>
-          </div>
-          <div id="receipts" class="muted"></div>
+          <div id="iapGrid" class="grid compact"></div>
+          <p id="receipts" class="muted">Ricevute: nessuna</p>
         </div>
       </section>
     </main>
 
     <footer class="footer">
       <span>Hub 50x</span>
-      <span>GitHub Pages · Architettura modulare</span>
+      <span>GitHub Pages · Build autonoma</span>
     </footer>
   </div>
 
